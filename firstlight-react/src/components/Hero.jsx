@@ -644,7 +644,7 @@ export default function Hero() {
         <span ref={el('rays')} className="sk-rays" aria-hidden="true"></span>
         <span ref={el('sun')} className="sk-sun" aria-hidden="true"></span>
         <span ref={el('flash')} className="sk-flash" aria-hidden="true"></span>
-        <img ref={el('logo')} className="sk-logo" src="/brand/lastframe-light.png" alt="" aria-hidden="true" />
+        <img ref={el('logo')} className="sk-logo" src="/brand/logo-light.svg" alt="" aria-hidden="true" />
         <span ref={el('skip')} className="sk-skip" aria-hidden="true">Skip ▸</span>
 
         {/* the hero itself */}

@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 220 220" width="220" height="220" role="img" aria-label="LastFrame">
 <defs>
-<clipPath id="ca"><polygon points="0,0 120,0 120,40 0,80"/></clipPath>
-<clipPath id="cb"><polygon points="0,88 120,48 120,120 0,120"/></clipPath>
-<mask id="m"><rect x="-10" y="-10" width="140" height="140" fill="#fff"/><polygon points="48,38 84,60 48,82" fill="#000"/></mask>
+<linearGradient id="gA" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#FFD66B"/><stop offset="0.5" stop-color="#F5A623"/><stop offset="1" stop-color="#D9700A"/></linearGradient>
+<linearGradient id="gA2" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#FFB830"/><stop offset="1" stop-color="#E4720A"/></linearGradient>
 </defs>
-<g clip-path="url(#ca)"><circle cx="60" cy="60" r="52" fill="#E39B17" mask="url(#m)"/></g>
-<g clip-path="url(#cb)"><g transform="translate(7,3)"><circle cx="60" cy="60" r="52" fill="#111111" mask="url(#m)"/></g></g>
+<g transform="translate(100,100) rotate(0) translate(0,-76)"><rect x="-15" y="-26" width="30" height="52" rx="10" fill="url(#gA)"/></g>
+<g transform="translate(100,100) rotate(-45) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-90) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-135) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-180) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-225) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-270) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<g transform="translate(100,100) rotate(-315) translate(0,-76)"><rect x="-13" y="-23" width="26" height="46" rx="10" fill="#B06A00"/></g>
+<path d="M89 78 L124 100 L89 122 Z" fill="url(#gA2)" stroke="url(#gA2)" stroke-width="9" stroke-linejoin="round"/>
 </svg>

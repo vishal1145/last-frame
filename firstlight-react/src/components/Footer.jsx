@@ -21,7 +21,7 @@ export default function Footer() {
 
       <div className="cred">
         <div className="cred-lead">
-          <p className="cred-brand"><img src="/brand/lastframe.png" alt="LastFrame" width="1862" height="500" loading="lazy" decoding="async" /></p>
+          <p className="cred-brand"><img src="/brand/logo.svg" alt="LastFrame" width="809" height="228" loading="lazy" decoding="async" /></p>
           <p className="cred-tag">advertisement videos, made in-house</p>
         </div>
         {/* one row of links (2026-11-26): the Studio / Office / Legal columns were removed */}

@@ -13,6 +13,7 @@ import Process from './components/Process.jsx'
 import RoughCut from './components/RoughCut.jsx'
 import Contact from './components/Contact.jsx'
 import { tilesA, tilesA2 } from './data.js'
+import { watchSections } from './analytics.js'
 
 // Hidden for now, not removed: set to true to bring a section back
 const SHOW_NOW_PLAYING = false
@@ -40,7 +41,8 @@ export default function App() {
     mo.observe(document.body, { childList: true, subtree: true })
     // arriving from another page with #section: React renders after the browser's own jump, so do it here
     if (location.hash) document.fonts.ready.then(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' }))
-    return () => { io.disconnect(); mo.disconnect() }
+    const stopSections = watchSections() // Google Analytics: which sections get seen
+    return () => { io.disconnect(); mo.disconnect(); stopSections() }
   }, [])
 
   return (

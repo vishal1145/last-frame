@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { track } from '../analytics.js'
 import { EMAIL } from '../data.js'
 import { WA_URL } from './Nav.jsx'
 import Footer from './Footer.jsx'
@@ -69,6 +70,8 @@ function BriefForm({ live, shape }) {
       `Name: ${g('name')}`, `Email: ${g('email')}`, `Phone: ${g('phone')}`, `Company: ${g('company')}`,
       `Looking for: ${g('looking')}`, `Runs on: ${shape.use} (${shape.label})`, '', g('message'),
     ].join('\n')
+    // the one conversion on the site — mark generate_lead as a key event in GA to see it in the reports
+    track('generate_lead', { method: 'email', looking_for: g('looking') || 'Ad film' })
     window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     setSent(true)
   }
