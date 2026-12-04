@@ -74,10 +74,17 @@ const FILMS = [
 const N = FILMS.length
 // the settled tunnel's own films (2026-11-25: "new and clean video not blur"): sharp 1280×720 Mixkit clips (Free licence,
 // mixkit.co/license) in public/video/tunnel/ — the old ones were 480×270/960×540 copies that smeared on the near frames
+const two0 = (n) => String(n).padStart(2, '0')
 const TN = (n, title, dir = 'tunnel') => ({ title, poster: `/video/${dir}/${n}.jpg`, clip: `/video/${dir}/${n}.mp4` })
 // 26 different films ("duplicate video hta kar sb me new video"): the tunnel lays 8 consecutive ones round each ring, so the
 // three rings nearest the camera never repeat a clip. The 720p ones lead; the six 480p stock clips fill the far end of the list.
-const TUNNEL_FILMS = [TN('soda', 'The Pour'), TN('fashion', 'Studio Fashion'), TN('launch', 'The Launch'), TN('social', 'Social Reel'),
+// 2026-12-04 (user: "jo real video hamne use kiya hai uske thode thode part kaat kar hero ke videos replace karo"): every film in the
+// hero is now a cut from the studio's own two films - 13 x ~5 s from Barbarik (real/b01..b13) and 13 from Snow Gate (real/s01..s13),
+// 1280x720, silent, in public/video/real/. The stock list they replaced is kept below as TUNNEL_STOCK.
+const REAL = Array.from({ length: 26 }, (_, i) => { const sn = i % 2 === 1, n = (sn ? 's' : 'b') + two0((i >> 1) + 1); return TN(n, sn ? 'Snow Gate' : 'Barbarik', 'real') })
+const TUNNEL_FILMS = REAL
+// eslint-disable-next-line no-unused-vars
+const TUNNEL_STOCK = [TN('soda', 'The Pour'), TN('fashion', 'Studio Fashion'), TN('launch', 'The Launch'), TN('social', 'Social Reel'),
   TN('explainer', 'The Explainer'), TN('brand', 'Fresh Press'), TN('food', 'Food Film'), TN('beauty', 'Beauty Close-Up'), TN('chocolate', 'Dark Chocolate'),
   TN('edit', 'The Edit Suite', 'work'), TN('studio2', 'Studio Light', 'work'), TN('snowgate', 'Snow Gate', 'work'), TN('interview', 'The Interview', 'work'),
   TN('perfume', 'Perfume', 'work'), TN('sneakers', 'Sneakers', 'work'), TN('unboxing', 'Unboxing', 'work'), TN('coffee', 'Coffee', 'work'),
@@ -110,7 +117,7 @@ const OPEN_VF = true
 // logo): the shutter closes on the corridor (an amber-rimmed iris), and on black the mark's ring lights pill by pill, the
 // wordmark wipes in, and the running REC timecode stops on "CUT" — the last frame. false brings the sun + rays back.
 // what the camera is shooting behind each word ("this is not feel like studio section"): the set, the shoot, the edit suite
-const VF_SHOTS = ['tunnel/explainer', 'hero/main', 'work/edit', 'tunnel/social', 'tunnel/fashion']
+const VF_SHOTS = ['real/b02', 'real/s04', 'real/b06', 'real/s09', 'real/b13'] // was: 'tunnel/explainer', 'hero/main', 'work/edit', 'tunnel/social', 'tunnel/fashion'
 const CUT_REVEAL = true
 const VF_BEATS = [['DEMOS', 1000], ['LAUNCH FILMS', 1900], ['EXPLAINERS', 2800], ['APP TRAILERS', 3700], ['ACTION', 4600]]
 // the letter the camera flies through at the end of each take: [index in the word, where across that letter] — a solid stem
@@ -141,11 +148,11 @@ const SETTLED_RIBBON = false // off 2026-11-23: the ribbon in the settled hero w
 // night stage, glass assembles into a clean screen per film, shatters toward the camera, the last one falls into the point the
 // logo flares from. false = the 2D glass ribbon on the greige studio
 const SHARDS_3D = true
-const SHARD_FILMS = [FILMS[0], FILMS.find((f) => /Runway/.test(f.title)) || FILMS[1], STOCK[0]].filter(Boolean)
+const SHARD_FILMS = [REAL[6], REAL[5], REAL[18]] // Barbarik (the horse ride), Snow Gate (the gate), Barbarik (the last light); was FILMS[0], Runway, STOCK[0]
 // the clouds we punch through: set round the middle (never on it), each flies outward as it grows, so the view opens
 const CLOUDS = Array.from({ length: 9 }, (_, i) => { const a = i * 2.4 + .6, r = .15 + (i % 3) * .055; return { x: 50 + Math.cos(a) * r * 125, y: 50 + Math.sin(a) * r * 100, w: 300 + ((i * 131) % 380) } })
 const FLY = CORR.map((_, i) => { const r = prng(100 + i); return { sgn: i % 2 ? 1 : -1, xr: .24 + r() * .1, yr: (r() - .5) * .26, ry: 12 + r() * 12, rz: (r() - .5) * 6, z: -(900 + i * GAP) } })
-const CUT_FILMS = CORR.slice(0, 7) // the frames that run past before the last one
+const CUT_FILMS = [REAL[0], REAL[1], REAL[8], REAL[7], REAL[12], REAL[17], REAL[22]] // was CORR.slice(0, 7) // the frames that run past before the last one
 // the frames after the logo ("logo ke bad blank dikh rha hai … video aisa jo in poore me na ho"): clips used nowhere else on the site, playing
 // later the same day: "logo ke baad video aise na ho, last me logo" — nothing follows the logo: the film itself ends after it
 const CUT_TAIL = []
