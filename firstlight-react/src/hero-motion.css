@@ -6,7 +6,7 @@
    ========================================================================== */
 
 #call.hx-sky{--hb0:#04060E;--hb1:#090C1A;--hb2:#0C0F17;--hglow:255,190,120;--hember:232,120,50;--hdark:3,4,9;position:relative;height:100vh;height:100svh;min-height:560px;padding:0;overflow:hidden;overflow:clip;isolation:isolate;display:block;
-  background:var(--hb0) linear-gradient(180deg,var(--hb0) 0%,var(--hb2) 45%,var(--hb1) 100%);color:#F2F1EC;--p:0;--rail:72px;--sx:50%;--sy:47%;--hot:#E8A013;--hot-2:#FFC46E;--nav:64px;cursor:none}
+  background:var(--hb0) linear-gradient(180deg,var(--hb0) 0%,var(--hb2) 45%,var(--hb1) 100%);color:#F2F1EC;--p:0;--rail:72px;--sx:50%;--sy:47%;--hot:#E8A013;--hot-2:#E8A013;--nav:64px;cursor:none}
 #call.hx-sky *{cursor:none}
 @media(pointer:coarse){#call.hx-sky,#call.hx-sky *{cursor:auto}}
 #call.hx-sky.ident{cursor:pointer}
@@ -51,7 +51,7 @@ html.hx-lock,html.hx-lock body{overflow:hidden;touch-action:none;overscroll-beha
 #call.day .sk-ring-cap b{color:var(--amber-deep)}
 #call.day .sk-card .face::after{background:#F1E4E2}
 #call.day .sk-ring-shadow{background:radial-gradient(closest-side,rgba(70,45,35,.35),rgba(70,45,35,0) 72%)}
-#call.day .vf-btn{box-shadow:0 14px 34px -14px rgba(185,119,8,.6)}
+#call.day .vf-btn{box-shadow:0 14px 34px -14px rgba(232,160,19,.6)}
 #call.day .hx-grain{opacity:.05}
 #call.day .sk-count button{color:rgba(25,26,22,.5)}#call.day .sk-count button.on,#call.day .sk-count button:hover{color:var(--amber-deep)}
 /* the nav over the day stage shows the ink wordmark */
@@ -109,13 +109,13 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 /* the sunrise rim on the earth as we close in (--rim from Hero.jsx) */
 .sk-globe::after{content:"";position:absolute;inset:20.4%;z-index:3;border-radius:50%;opacity:calc(.32 + var(--rim,0) * .68);pointer-events:none;box-shadow:-14px -12px 36px 4px rgba(255,214,160,.6),inset 18px 14px 40px rgba(255,214,160,.28)}
 /* India: the studio's beacon, and the pings that ride out from it (r + opacity from Hero.jsx) */
-.sk-india{fill:none;stroke:var(--hot-2);stroke-width:.7;stroke-linecap:round;filter:drop-shadow(0 0 1.4px rgba(255,196,110,1)) drop-shadow(0 0 5px rgba(232,160,19,.65))}
-.sk-ping{fill:none;stroke:#FFC46E;stroke-width:.3;opacity:0;filter:drop-shadow(0 0 1px rgba(255,196,110,.8))}
+.sk-india{fill:none;stroke:var(--hot-2);stroke-width:.7;stroke-linecap:round;filter:drop-shadow(0 0 1.4px rgba(232,160,19,1)) drop-shadow(0 0 5px rgba(232,160,19,.65))}
+.sk-ping{fill:none;stroke:#E8A013;stroke-width:.3;opacity:0;filter:drop-shadow(0 0 1px rgba(232,160,19,.8))}
 /* ---------- the viewfinder opening (OPEN_VF in Hero.jsx): shot through the camera ---------- */
 .opn{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;overflow:hidden;--m:clamp(18px,4.2vmin,44px);background:radial-gradient(120% 90% at 50% 50%,rgba(var(--hdark),0) 40%,rgba(var(--hdark),.7) 100%),linear-gradient(180deg,var(--hb0) 0%,var(--hb1) 55%,var(--hb2) 100%)}
 /* film light leaking in: warm, slow, behind everything */
 .opn-leak{position:absolute;inset:-25%;will-change:transform;
-  background:radial-gradient(38% 30% at 22% 30%,rgba(232,160,19,.2),transparent 70%),radial-gradient(30% 26% at 80% 72%,rgba(232,96,40,.14),transparent 70%),radial-gradient(22% 20% at 66% 18%,rgba(255,196,110,.08),transparent 70%)}
+  background:radial-gradient(38% 30% at 22% 30%,rgba(232,160,19,.2),transparent 70%),radial-gradient(30% 26% at 80% 72%,rgba(232,96,40,.14),transparent 70%),radial-gradient(22% 20% at 66% 18%,rgba(232,160,19,.08),transparent 70%)}
 /* the word in the gate: racks from soft to sharp (--df 1 → 0), with the lens fringing while it is soft */
 /* the take, full frame, under a black plate with the word punched out of it (the canvas) */
 .opn-shot{position:absolute;inset:0;will-change:transform}
@@ -190,7 +190,7 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
   opacity:0;background:#000;overflow:hidden;will-change:transform,opacity;backface-visibility:hidden;
   outline:1px solid rgba(255,255,255,.2);outline-offset:-1px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 50px -10px rgba(232,160,19,.15)}
 .sk-fly img,.sk-fly video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.sk-fly.sk-thru{--fw:clamp(320px,38vw,600px);outline-color:rgba(255,196,110,.45)} /* the film the camera flies straight through */
+.sk-fly.sk-thru{--fw:clamp(320px,38vw,600px);outline-color:rgba(232,160,19,.45)} /* the film the camera flies straight through */
 .sk-fly::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),transparent 35%,rgba(0,0,0,.6));pointer-events:none}
 .sk-fly::after{content:"";position:absolute;inset:0;background:#06050a;opacity:var(--dim,0);pointer-events:none}
 .sk-fly b{position:absolute;left:12px;top:10px;z-index:1;font:500 9.5px/1 var(--mono);letter-spacing:.22em;color:var(--hot-2)}
@@ -206,8 +206,8 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
     rgba(249,197,213,0) 54deg 61deg,rgba(249,197,213,.15) 61deg 64deg,rgba(249,197,213,0) 64deg 72deg);
   -webkit-mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 30%,transparent 62%);mask-image:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.6) 30%,transparent 62%)}
 .sk-sun{position:absolute;left:50%;top:47%;z-index:6;width:150px;aspect-ratio:1;border-radius:50%;opacity:0;pointer-events:none;will-change:transform,left,top;
-  background:radial-gradient(circle,#FFF4DA 0 22%,#FFC46E 46%,#E8A013 60%,rgba(232,160,19,0) 74%);
-  box-shadow:0 0 70px 26px rgba(255,196,110,.42),0 0 240px 100px rgba(232,120,50,.22)}
+  background:radial-gradient(circle,#FFF4DA 0 22%,#E8A013 46%,#E8A013 60%,rgba(232,160,19,0) 74%);
+  box-shadow:0 0 70px 26px rgba(232,160,19,.42),0 0 240px 100px rgba(232,120,50,.22)}
 .sk-flash{position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none;background:radial-gradient(60% 60% at 50% 47%,rgba(255,240,214,.95),rgba(255,200,120,.45) 45%,transparent 75%)}
 /* ---------- the cut (CUT_REVEAL in Hero.jsx): the shutter closes, the mark lights on black ---------- */
 .cut{position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none;--m:clamp(18px,4.2vmin,44px)}
@@ -247,7 +247,7 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 .ld-path.on{opacity:1;transition:none}
 .ld-path.done{opacity:0;transition:opacity .9s ease .2s}
 .ld-path.gone{display:none}
-.ld-path .ld-trace{fill:none;stroke:rgba(255,196,110,.3);stroke-width:1.2}
+.ld-path .ld-trace{fill:none;stroke:rgba(232,160,19,.3);stroke-width:1.2}
 .ld-path .ld-cometglow{fill:none;stroke:rgba(232,160,19,.32);stroke-width:9;stroke-linecap:round}
 .ld-path .ld-comet{fill:none;stroke:#FFD88F;stroke-width:2;stroke-linecap:round}
 .ld-path .ld-halo{fill:rgba(232,160,19,.32)}
@@ -512,8 +512,8 @@ html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 /* the settled stage behind the tunnel (user, 2026-12-04: "background dull lag raha hai, shadow jaisa aa raha hai"): the grey haze layers are off,
    so the films sit on clean black with one warm amber glow coming out of the tunnel's mouth */
 #call.settled .sk-ambient,#call.lift .sk-aurora{opacity:0}
-#call.lift .sk-sky.sk-stage,#call.clean .sk-sky.sk-clean{background:
-  radial-gradient(46% 52% at 50% 52%,rgba(232,160,19,.3),rgba(232,110,30,.1) 55%,transparent 78%),
-  radial-gradient(60% 45% at 50% 110%,rgba(var(--hember),.16),transparent 65%),
-  linear-gradient(180deg,#050505 0%,#0A0806 55%,#070605 100%)}
+#call.lift .sk-sky.sk-stage,#call.clean .sk-sky.sk-clean{background:#050505} /* flat black — no gradient glow behind the tunnel */
 .tn3-vg{background:radial-gradient(ellipse 30% 26% at 50% 52%,rgba(8,7,6,.42),rgba(8,7,6,0) 100%)}
+
+/* 2026-12-04: no star dots behind the tunnel ("abhi white dot dikh rhe hai") — the star canvas fades out once the tunnel is up */
+#call.tn-on .sk-canvas,#call.tn-on .sk-starsky,#call.settled.lift .sk-canvas,#call.settled.lift .sk-starsky,#call.live.lift .sk-canvas,#call.live.lift .sk-starsky{opacity:0!important;transition:opacity .5s}

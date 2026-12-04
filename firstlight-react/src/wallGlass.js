@@ -12,7 +12,7 @@ export function createWallGlass(host, { shapes, films, getChosen, getRegion, get
   const cv = document.createElement('canvas'); cv.className = 'sg-cv'; host.appendChild(cv)
   const g = cv.getContext('2d')
   const pat = (w, hh, stops) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, w, hh); stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, w, hh); return g.createPattern(c, 'repeat') }
-  const DARK = pat(520, 520, [[0, '#1b1a1d'], [.35, '#0c0c0f'], [.7, '#17161a'], [1, '#0a0a0c']])
+  const DARK = pat(520, 520, [[0, '#050505'], [1, '#050505']])
   const BACK = pat(380, 380, [[0, '#2f8f84'], [.3, '#6a5aa8'], [.55, '#c98a52'], [.8, '#2f8f84'], [1, '#6a5aa8']])
   const media = {}
   for (const s of shapes) {
@@ -72,7 +72,7 @@ export function createWallGlass(host, { shapes, films, getChosen, getRegion, get
     const sx = ((now * .00012) % 1.6 - .3) * (vw + vh), lg = g.createLinearGradient(sx - 220, 0, sx + 220, 220)
     lg.addColorStop(0, 'rgba(255,236,210,0)'); lg.addColorStop(.5, 'rgba(255,236,210,.07)'); lg.addColorStop(1, 'rgba(255,236,210,0)')
     g.fillStyle = lg; g.fillRect(0, 0, vw, vh)
-    if (P.in) { const rg = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, 200); rg.addColorStop(0, 'rgba(255,214,150,.12)'); rg.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = rg; g.fillRect(P.x - 200, P.y - 200, 400, 400) }
+    if (P.in) { const rg = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, 200); rg.addColorStop(0, 'rgba(232,160,19,.12)'); rg.addColorStop(1, 'rgba(232,160,19,0)'); g.fillStyle = rg; g.fillRect(P.x - 200, P.y - 200, 400, 400) }
   }
   const frame = (now) => {
     raf = running ? requestAnimationFrame(frame) : 0
@@ -106,11 +106,11 @@ export function createWallGlass(host, { shapes, films, getChosen, getRegion, get
         const pd = P.in ? Math.hypot(t.cx - P.x, t.cy - P.y) : 1e9, tipW = P.in ? Math.pow(clamp01(1 - pd / 190), 2) : 0
         t.tip += (tipW - t.tip) * .12; if (t.tip < .02) continue
         const sx = 1 - t.tip * .35, v = t.v.map((p) => [t.cx + (p[0] - t.cx) * sx, p[1] + (p[1] - t.cy) * t.tip * .06])
-        if (hits(t, Wn)) { tri(g, t.v); g.strokeStyle = `rgba(255,214,150,${(.2 + t.tip * .6).toFixed(3)})`; g.lineWidth = 1.4; g.stroke(); continue } // film tiles only glow at the rim
+        if (hits(t, Wn)) { tri(g, t.v); g.strokeStyle = `rgba(232,160,19,${(.2 + t.tip * .6).toFixed(3)})`; g.lineWidth = 1.4; g.stroke(); continue } // film tiles only glow at the rim
         tri(g, t.v); g.fillStyle = '#0b0a0c'; g.fill() // the gap the tipped tile leaves
         tri(g, v); g.fillStyle = BACK; g.globalAlpha = t.tip * .55; g.fill(); g.globalAlpha = 1
         g.fillStyle = hits(t, Wn) ? 'rgba(0,0,0,0)' : DARK; if (!hits(t, Wn)) { g.globalAlpha = 1 - t.tip * .5; g.fill(); g.globalAlpha = 1 }
-        g.strokeStyle = `rgba(255,214,150,${(.15 + t.tip * .5).toFixed(3)})`; g.lineWidth = 1; g.stroke()
+        g.strokeStyle = `rgba(232,160,19,${(.15 + t.tip * .5).toFixed(3)})`; g.lineWidth = 1; g.stroke()
       }
       overlays(now, P)
       g.strokeStyle = 'rgba(232,160,19,.75)'; g.lineWidth = 1.5; g.strokeRect(Wn.x + .5, Wn.y + .5, Wn.w - 1, Wn.h - 1)

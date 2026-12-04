@@ -111,13 +111,13 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
   for (let i = 0; i < DUST; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * R * .92; dbase.set([Math.cos(a) * r, Math.sin(a) * r], i * 2); dpos[i * 3 + 2] = -Math.random() * CONE }
   const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3))
   const dmat = new THREE.PointsMaterial({ color: 0xffc46e, size: .045, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })
-  const dust = new THREE.Points(dgeo, dmat); scene.add(dust)
+  const dust = new THREE.Points(dgeo, dmat); scene.add(dust); dust.visible = false // 2026-12-04 trial: amber dust hidden ("hero me jo star dikh rha hai background me amber") — drop this to bring it back
 
   // the light at the end of the tunnel: a soft additive glow far down the axis
   const glowTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-    r.addColorStop(0, 'rgba(255,230,180,1)'); r.addColorStop(.25, 'rgba(255,196,110,.55)'); r.addColorStop(.6, 'rgba(232,160,19,.14)'); r.addColorStop(1, 'rgba(232,160,19,0)')
+    r.addColorStop(0, 'rgba(255,230,180,1)'); r.addColorStop(.25, 'rgba(232,160,19,.55)'); r.addColorStop(.6, 'rgba(232,160,19,.14)'); r.addColorStop(1, 'rgba(232,160,19,0)')
     g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   })()
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 }))

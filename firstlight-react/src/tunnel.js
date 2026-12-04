@@ -49,7 +49,7 @@ export function createTunnel(host, films, { getPointer, alpha, onPick }) {
       const cx = vw / 2 - cam.x * vw * .12, cy = vh * .5 - cam.y * vh * .12, roll = now * .00004 + cam.x * .12
       // the light at the end of the tunnel
       const lg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(vw, vh) * .55)
-      lg.addColorStop(0, `rgba(255,214,150,${.26 * la})`); lg.addColorStop(.35, `rgba(232,160,19,${.1 * la})`); lg.addColorStop(1, 'rgba(232,160,19,0)')
+      lg.addColorStop(0, `rgba(232,160,19,${.26 * la})`); lg.addColorStop(.35, `rgba(232,160,19,${.1 * la})`); lg.addColorStop(1, 'rgba(232,160,19,0)')
       g.fillStyle = lg; g.fillRect(0, 0, vw, vh)
       const span = RINGS * D, near = R * .25, list = []
       for (const f of frames) {
@@ -72,7 +72,7 @@ export function createTunnel(host, films, { getPointer, alpha, onPick }) {
         const W = im.width, H = im.height, [a, b, c, d] = it.q
         // the picture runs along the tunnel: its left edge far, its right edge near
         tri(im, [[0, 0], [0, H], [W, H]], [a, b, c], it.a); tri(im, [[0, 0], [W, H], [W, 0]], [a, c, d], it.a)
-        g.globalAlpha = it.a * (.25 + .5 * it.lit); g.strokeStyle = it.lit > .3 ? '#FFC46E' : 'rgba(242,241,236,.6)'; g.lineWidth = 1
+        g.globalAlpha = it.a * (.25 + .5 * it.lit); g.strokeStyle = it.lit > .3 ? '#E8A013' : 'rgba(242,241,236,.6)'; g.lineWidth = 1
         g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.stroke()
         hits.push(it)
       }

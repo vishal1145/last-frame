@@ -87,7 +87,7 @@ function bake(Hr, list, shapeOf, films, maxW) {
     const a = f.sh.label, b = f.sh.use.toUpperCase(), wa = g.measureText(a).width, wb = g.measureText(b).width, px = f.ws + .04 * Hr, py = top + .04 * Hr, ph = .1 * Hr, gap = .05 * Hr
     const full = wa + gap + wb + .08 * Hr < f.ww
     g.fillStyle = 'rgba(8,7,5,.6)'; g.fillRect(px, py, (full ? wa + gap + wb : wa) + .08 * Hr, ph)
-    g.fillStyle = 'rgba(255,196,110,.95)'; g.fillText(a, px + .04 * Hr, py + ph / 2 + .5)
+    g.fillStyle = 'rgba(232,160,19,.95)'; g.fillText(a, px + .04 * Hr, py + ph / 2 + .5)
     if (full) { g.fillStyle = 'rgba(242,241,236,.8)'; g.fillText(b, px + .04 * Hr + wa + gap, py + ph / 2 + .5) }
   }
   // the pad after the seam repeats the start, so a slice across the seam reads continuous
@@ -101,7 +101,7 @@ function bake(Hr, list, shapeOf, films, maxW) {
 function sprite() {
   const c = document.createElement('canvas'); c.width = c.height = 64
   const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-  gr.addColorStop(0, 'rgba(255,228,184,1)'); gr.addColorStop(.35, 'rgba(255,210,150,.5)'); gr.addColorStop(1, 'rgba(255,196,110,0)')
+  gr.addColorStop(0, 'rgba(255,228,184,1)'); gr.addColorStop(.35, 'rgba(255,210,150,.5)'); gr.addColorStop(1, 'rgba(232,160,19,0)')
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64)
   return c
 }

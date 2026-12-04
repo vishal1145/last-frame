@@ -8,7 +8,7 @@
   --ink-2:#6F6E65;
   --line:#D8D6CC;
   --amber:#E8A013;      /* set-tape amber — the one hot accent */
-  --amber-deep:#B97708;
+  --amber-deep:#E8A013; /* was #B97708 — one gold everywhere now */
   --go:#2E6B4F;         /* "confirmed" green */
   --night:#131310;      /* screening-room black */
   --disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
@@ -296,7 +296,7 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 
 /* ================= 09:00 — WORK (video grid) ================= */
 /* scroll-pinned reel: heading scrolls away, the reel sticks under the nav and steps through the films (55vh of scroll each) */
-#work{position:relative;background:#EDECE5;border-block:1px solid var(--line);padding-block:92px 100px}
+#work{position:relative;background:var(--paper);border-block:1px solid var(--line);padding-block:92px 100px}
 /* the track is the sticky element's container; sticky is clamped to the container's CONTENT box, so the
    scroll distance has to be real content: an empty spacer (55vh per film), not padding */
 .reel-space{height:calc(var(--n,6) * 80vh)} /* scroll distance per film: longer = each film stays open longer */
@@ -1012,7 +1012,7 @@ html.js .px-grid:not(.seen){opacity:0;transform:translateY(28px)}
 .hub-net .twig{stroke-width:1.2;opacity:.8;transition-delay:calc(var(--d,0s) + .7s)}
 .hub-net .free .halo{stroke-width:3.5;opacity:.5}.hub-net .free .core{stroke-width:1.2;opacity:.9}
 .hub-stage.live .hub-net .halo,.hub-stage.live .hub-net .core{stroke-dashoffset:0}
-.hub-net .pulse{fill:#FFD27A;stroke:#fff;stroke-width:1;filter:url(#hubGlow);opacity:0;transition:opacity .6s calc(var(--d,0s) + 1.2s)}.hub-net .pulse.dim{fill:#fff;stroke:none}
+.hub-net .pulse{fill:#E8A013;stroke:#fff;stroke-width:1;filter:url(#hubGlow);opacity:0;transition:opacity .6s calc(var(--d,0s) + 1.2s)}.hub-net .pulse.dim{fill:#fff;stroke:none}
 .hub-stage.live .hub-net .pulse{opacity:1}.hub-stage.live .hub-net .pulse.dim{opacity:.9}
 .hub-net .node{fill:#fff;stroke:rgba(232,160,19,.8);stroke-width:1.5;filter:url(#hubGlow);opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2);transition:opacity .5s calc(var(--d,0s) + 1.1s),transform .7s cubic-bezier(.2,1.4,.4,1) calc(var(--d,0s) + 1.1s)}
 .hub-net .node.end{animation:hubNode 2.6s ease-in-out infinite;animation-delay:var(--d)}
@@ -1195,7 +1195,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 @media(max-width:600px){#shapes .sec-h.nw{white-space:normal}}
 
 /* ===== "Films in every shape. let's make it happen." — the reel: one 3D strip of film carrying every shape flies through the section and past the brief (Contact.jsx + ribbon.js) ===== */
-.mk{position:relative;overflow:clip;background:#0B0A08;color:#F2F1EC;padding-block:clamp(64px,8vw,96px) clamp(56px,7vw,88px)}
+.mk{position:relative;overflow:clip;background:#050505;color:#F2F1EC;padding-block:clamp(64px,8vw,96px) clamp(56px,7vw,88px)}
 .mk-bg{position:absolute;inset:0;pointer-events:none;background:
   radial-gradient(70% 55% at 24% 72%,rgba(232,160,19,.11),transparent 70%),
   radial-gradient(45% 40% at 80% 22%,rgba(140,100,40,.09),transparent 70%),
@@ -1425,6 +1425,6 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 .horizon .giant-head{will-change:transform}
 .horizon .giant-head line{stroke:var(--amber);stroke-width:1.6;filter:drop-shadow(0 0 4px rgba(232,160,19,.7))}
 .horizon .giant-head path{fill:var(--amber)}
-.horizon .giant-svg text.giant-tc{font:500 8.5px/1 'Spline Sans Mono',monospace;letter-spacing:.14em;fill:var(--amber-deep,#B97708);stroke:none}
+.horizon .giant-svg text.giant-tc{font:500 8.5px/1 'Spline Sans Mono',monospace;letter-spacing:.14em;fill:var(--amber-deep,#E8A013);stroke:none}
 .horizon .giant-head.flip .giant-tc{text-anchor:end;transform:translateX(-20px)}
 .horizon .giant-head.end .giant-tc{fill:var(--ink);font-weight:600}

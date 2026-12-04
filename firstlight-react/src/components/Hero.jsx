@@ -37,7 +37,7 @@ const VF_BG_DEFAULT = 'night' // user asked for a light background (2026-12-04);
 const VF_BG_PICK = (() => { try { const q = new URLSearchParams(window.location.search).get('bg'); return VF_BG[q] ? q : VF_BG_DEFAULT } catch { return VF_BG_DEFAULT } })()
 // the lens opening paints its own stage, so it can differ from the rest of the hero: ?lens=name previews, 'same' follows ?bg
 const VF_LENS = (() => { try { const q = new URLSearchParams(window.location.search).get('lens'); return q === 'same' ? VF_BG[VF_BG_PICK] : VF_BG[q] || VF_BG.vortex } catch { return VF_BG.vortex } })()
-const VF_LIGHT = !!VF_BG[VF_BG_PICK].light, LENS_LIGHT = !!VF_LENS.light, VF_INK = LENS_LIGHT ? '25,26,22' : '242,241,236', VF_LINE = LENS_LIGHT ? '185,119,8' : '255,214,150'
+const VF_LIGHT = !!VF_BG[VF_BG_PICK].light, LENS_LIGHT = !!VF_LENS.light, VF_INK = LENS_LIGHT ? '25,26,22' : '242,241,236', VF_LINE = LENS_LIGHT ? '232,160,19' : '232,160,19'
 if (VF_LIGHT) try { document.documentElement.classList.add('hx-lt') } catch { /* no document */ }
 const HERO_VARS = (({ g, glow, ember, dark }) => ({ '--hb0': g[0], '--hb1': g[1], '--hb2': g[2], '--hglow': glow, '--hember': ember, '--hdark': dark }))(VF_BG[VF_BG_PICK])
 const SHOW_REEL = false
@@ -599,7 +599,7 @@ export default function Hero() {
                 const S = cv._sw, sa = keep * (.45 + .55 * open), zz = 1 + z * 2.2, spin = (p) => p.a + t * .0011 * p.sp / Math.pow(p.r, 1.5)
                 const arc = (rad, ang, len, flare) => { g.beginPath(); for (let i = 0; i <= 5; i++) { const aa = ang - len * i / 5, ri = rad * (1 + flare * i / 5); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(aa) * ri, cy + Math.sin(aa) * ri) } g.stroke() }
                 g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
-                for (const st of S.star) { const a = sa * (.25 + .6 * Math.abs(Math.sin(t * .0012 + st.ph))); g.fillStyle = `rgba(${st.b ? '170,200,255' : '255,214,170'},${a.toFixed(3)})`; g.fillRect(st.x * W, st.y * H, st.s, st.s) }
+                for (const st of S.star) { const a = sa * (.25 + .6 * Math.abs(Math.sin(t * .0012 + st.ph))); g.fillStyle = `rgba(${st.b ? '255,120,40' : '255,170,80'},${(a * .5).toFixed(3)})`; g.fillRect(st.x * W, st.y * H, st.s, st.s) }
                 // the fire itself is a fragment shader (2026-12-04: the stroked version read as line art, "not attractive"): fbm noise sampled
                 // in log-spiral coordinates, so the flames are sheared into filaments that wind inward and turn; drawn small, then scaled up
                 if (cv._fx === undefined) {
@@ -618,11 +618,12 @@ float r=length(p)/uZ,a=atan(p.y,p.x),lr=log(max(r,.2)),u=a+2.2*lr-uT*.5;
 float n=fbm(vec3(cos(u)*3.2,sin(u)*3.2,lr*15.+uT*.5));
 float n2=fbm(vec3(cos(u)*1.3+4.,sin(u)*1.3,lr*2.6+uT*.12));
 float fil=pow(clamp(n*1.75,0.,1.),4.);
-float inner=(exp(-pow((r-1.09)/.15,2.))*1.15+.75/(1.+pow((r-1.)*3.,2.)))*smoothstep(.98,1.04,r);
+float inner=(exp(-pow((r-1.07)/(.07+.16*n2),2.))*1.05+.45/(1.+pow((r-1.)*4.5,2.)))*smoothstep(.98,1.04,r);
+float tong=smoothstep(1.02,1.2,r)*exp(-(r-1.)*(6.-5.*n2))*pow(clamp(n*1.5,0.,1.),3.)*3.;
 float gap=1.-.88*exp(-pow((r-1.8)/.36,2.));
 float arms=.3+.7*pow(.5+.5*cos(2.*(a+1.5*lr-uT*.18)),1.5);
-float outer=smoothstep(uO*.6,uO,r)*arms*pow(n2,2.)*3.2;
-float i=inner*(.1+2.3*fil)*gap+outer*(.25+1.6*fil);
+float outer=smoothstep(uO*.6,uO*1.05,r)*arms*pow(n2,3.)*1.5;
+float i=inner*(.1+2.3*fil)*gap+tong+outer*(.25+1.6*fil);
 vec3 col=vec3(1.,.3,.04)*i+vec3(1.,.78,.45)*pow(i,2.6)*.45;
 gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                     gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr)
@@ -632,7 +633,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                   } catch { cv._fx = null }
                 }
                 if (cv._fx) {
-                  const { o, gl, u: U } = cv._fx, sc = Math.min(1, 860 / W), w = Math.max(2, Math.round(W * sc)), h = Math.max(2, Math.round(H * sc))
+                  const { o, gl, u: U } = cv._fx, sc = Math.min(1, 1200 / W), w = Math.max(2, Math.round(W * sc)), h = Math.max(2, Math.round(H * sc))
                   if (o.width !== w || o.height !== h) { o.width = w; o.height = h; gl.viewport(0, 0, w, h) }
                   gl.uniform2f(U.uR, w, h); gl.uniform2f(U.uC, cx * sc, cy * sc); gl.uniform1f(U.uB, B * sc); gl.uniform1f(U.uT, t * .001); gl.uniform1f(U.uZ, zz); gl.uniform1f(U.uO, Math.hypot(W, H) * .5 / B)
                   gl.drawArrays(gl.TRIANGLES, 0, 3); g.globalAlpha = sa; g.drawImage(o, 0, 0, W, H); g.globalAlpha = 1
@@ -643,22 +644,23 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                 }
                 for (const p of S.ring) { g.strokeStyle = `rgba(${p.h > .7 ? '255,236,196' : p.h > .35 ? '255,168,60' : '232,96,22'},${(sa * p.al * (cv._fx ? .5 : 1) * (.35 + .65 * p.h)).toFixed(3)})`; g.lineWidth = p.w * (.7 + .6 * p.h); arc(B * p.r * zz, spin(p), p.len, .05) }
                 for (const p of S.dash) {
-                  const rad = B * p.r * zz, an = spin(p), col = p.blue ? '196,216,255' : p.hot ? '255,226,170' : '255,128,36', fade = 1
+                  if (p.al < .8) continue // 2026-12-04 ("its look messy"): a third of the sparks, no comets — the ring of fire is the picture
+                  const rad = B * p.r * zz, an = spin(p), col = p.blue ? '255,96,20' : p.hot ? '255,176,70' : '255,128,36', fade = 1
                   g.strokeStyle = `rgba(${col},${(sa * p.al * .32 * fade).toFixed(3)})`; g.lineWidth = p.w * .6; arc(rad, an, p.len, .04)
                   g.strokeStyle = `rgba(${col},${(sa * p.al * fade).toFixed(3)})`; g.lineWidth = p.w; arc(rad, an, p.len * .3, .012)
                 }
-                for (const c of S.comet) {
+                for (const c of []) {
                   const rad = B * c.r * zz, an = spin(c), hx = cx + Math.cos(an) * rad, hy = cy + Math.sin(an) * rad
                   g.strokeStyle = `rgba(255,150,50,${(.5 * sa).toFixed(3)})`; g.lineWidth = c.s * .8; arc(rad, an, c.len, .05)
                   g.globalAlpha = sa; g.drawImage(S.puff[2], hx - c.s * 3, hy - c.s * 3, c.s * 6, c.s * 6); g.globalAlpha = 1
-                  g.fillStyle = `rgba(255,244,220,${sa.toFixed(3)})`; g.beginPath(); g.arc(hx, hy, c.s * .5, 0, TAU); g.fill()
+                  g.fillStyle = `rgba(255,190,110,${sa.toFixed(3)})`; g.beginPath(); g.arc(hx, hy, c.s * .5, 0, TAU); g.fill()
                 }
                 g.restore()
               }
               const ck = open * keep, pulse = 1 + .04 * Math.sin(t * .0021), cor = g.createRadialGradient(cx, cy, B * .92, cx, cy, B * 1.9 * pulse)
               cor.addColorStop(0, `rgba(255,240,200,${(.98 * ck).toFixed(3)})`); cor.addColorStop(.06, `rgba(255,196,80,${(.75 * ck).toFixed(3)})`); cor.addColorStop(.18, `rgba(255,160,70,${(.3 * ck).toFixed(3)})`); cor.addColorStop(.4, `rgba(255,150,110,${(.07 * ck).toFixed(3)})`); cor.addColorStop(1, 'rgba(255,150,110,0)')
               g.fillStyle = cor; g.fillRect(0, 0, W, H)
-              const ray = g.createRadialGradient(cx, cy, B, cx, cy, B * 2.6); ray.addColorStop(0, `rgba(${bg.light ? '240,150,20' : '255,214,150'},${((bg.swirl ? 0 : bg.light ? .34 : .2) * ck).toFixed(3)})`); ray.addColorStop(1, `rgba(${bg.light ? '240,150,20' : '255,214,150'},0)`)
+              const ray = g.createRadialGradient(cx, cy, B, cx, cy, B * 2.6); ray.addColorStop(0, `rgba(${bg.light ? '240,150,20' : '232,160,19'},${((bg.swirl ? 0 : bg.light ? .34 : .2) * ck).toFixed(3)})`); ray.addColorStop(1, `rgba(${bg.light ? '240,150,20' : '232,160,19'},0)`)
               g.fillStyle = ray; g.beginPath()
               for (let i = 0; i < 28; i++) { const an = t * .00007 + i * TAU / 28 + Math.sin(i * 12.7) * .08, hw = .008 + .014 * Math.abs(Math.sin(i * 7.3)), len = B * (1.5 + 1.1 * Math.abs(Math.sin(i * 3.1 + t * .0006))); g.moveTo(cx + Math.cos(an - hw) * B * .98, cy + Math.sin(an - hw) * B * .98); g.lineTo(cx + Math.cos(an) * len, cy + Math.sin(an) * len); g.lineTo(cx + Math.cos(an + hw) * B * .98, cy + Math.sin(an + hw) * B * .98); g.closePath() }
               g.fill()
@@ -688,10 +690,10 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                 const edge = g.createRadialGradient(cx, cy, R * .55, cx, cy, R * 1.02); edge.addColorStop(0, 'rgba(4,4,5,0)'); edge.addColorStop(1, `rgba(4,4,5,${(.72 * keep).toFixed(3)})`); g.fillStyle = edge; g.fillRect(cx - R, cy - R, R * 2, R * 2)
                 const hi = g.createRadialGradient(cx - R * .45, cy - R * .55, 0, cx - R * .45, cy - R * .55, R * .9); hi.addColorStop(0, `rgba(255,236,200,${(.13 * keep).toFixed(3)})`); hi.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = hi; g.fillRect(cx - R, cy - R, R * 2, R * 2)
                 g.restore()
-                g.strokeStyle = `rgba(255,214,150,${(.5 * keep).toFixed(3)})`; g.lineWidth = 1.2; poly(); g.stroke()
+                g.strokeStyle = `rgba(232,160,19,${(.5 * keep).toFixed(3)})`; g.lineWidth = 1.2; poly(); g.stroke()
               }
               // the barrel: two rings, a turning scale of ticks, and the engraving going the other way
-              g.strokeStyle = `rgba(255,214,150,${(.55 * open * keep).toFixed(3)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, B * .985, 0, TAU); g.stroke()
+              g.strokeStyle = `rgba(232,160,19,${(.55 * open * keep).toFixed(3)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, B * .985, 0, TAU); g.stroke()
               g.strokeStyle = `rgba(${VF_INK},${(.4 * open * keep).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, B * 1.085, 0, TAU); g.stroke()
               g.beginPath(); const tr = t * .00012 + (1 - open) * .8
               for (let i = 0; i < 90; i++) { const an = tr + i * TAU / 90, r0 = B * 1.085, r1 = B * (i % 5 ? 1.105 : 1.13); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1) }
@@ -721,7 +723,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                 if (pass) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22 }
                 for (let j = 0; j < word.length; j++) {
                   const li = easeOut(clamp01((lt - j * 30) / 460)), cw = g.measureText(word[j]).width
-                  if (word[j] !== ' ' && li > 0) { g.globalAlpha = li * out; g.fillStyle = !pass ? (LENS_LIGHT ? (last ? '#B97708' : '#191A16') : last ? '#FFD27A' : '#F2F1EC') : last ? '#E8A013' : '#F2F1EC'; g.fillText(word[j], x, cy + fs0 * .36 + (1 - li) * fs0 * .22 - (1 - out) * fs0 * .1) }
+                  if (word[j] !== ' ' && li > 0) { g.globalAlpha = li * out; g.fillStyle = !pass ? (LENS_LIGHT ? (last ? '#E8A013' : '#191A16') : last ? '#E8A013' : '#F2F1EC') : last ? '#E8A013' : '#F2F1EC'; g.fillText(word[j], x, cy + fs0 * .36 + (1 - li) * fs0 * .22 - (1 - out) * fs0 * .1) }
                   x += cw + gap
                 }
                 g.restore(); g.globalAlpha = 1; g.filter = 'none'; g.shadowBlur = 0
@@ -771,7 +773,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             const c0 = M.converge[0], c1 = M.converge[1], iris = easeInOut(u(t, c0, c1 - 120)), R = Math.hypot(W, H) * (1 - iris)
             if (Q.cut) {
               Q.cut.style.opacity = u(t, c0 - 60, c0).toFixed(2)
-              Q.cut.style.background = R < 1 ? VF_BG[VF_BG_PICK].g[0] : `radial-gradient(circle at ${markX.toFixed(0)}px ${markY.toFixed(0)}px,transparent ${Math.max(0, R - 3).toFixed(1)}px,rgba(255,196,110,.95) ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.9) ${R.toFixed(1)}px,${VF_BG[VF_BG_PICK].g[0]} ${(R + 1.5).toFixed(1)}px)`
+              Q.cut.style.background = R < 1 ? VF_BG[VF_BG_PICK].g[0] : `radial-gradient(circle at ${markX.toFixed(0)}px ${markY.toFixed(0)}px,transparent ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.95) ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.9) ${R.toFixed(1)}px,${VF_BG[VF_BG_PICK].g[0]} ${(R + 1.5).toFixed(1)}px)`
               Q.cut.classList.toggle('shut', t >= c1 - 120)
               Q.cut.classList.toggle('done', t >= M.hold[0] + 150)
               if (Q.cuttc && t < M.hold[0] + 150) Q.cuttc.textContent = `00:00:${two(Math.floor(t / 1000))}:${two(Math.floor(t / 1000 * 24) % 24)}`
@@ -863,6 +865,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
       }
       if (tunnelRef.current) { // the tunnel opens as the logo docks
         st.current.tnA = (st.current.tnA || 0) + ((ended || docked ? 1 : 0) - (st.current.tnA || 0)) * Math.min(1, dt * .0012)
+        root.classList.toggle('tn-on', st.current.tnA > .02) // the stars go out as soon as the tunnel starts to show (hero-motion.css)
         tunnelRef.current.update(now)
       }
       if (ribbonRef.current) { // fades in once the lead has lit the ring's place

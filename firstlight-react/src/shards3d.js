@@ -262,7 +262,7 @@ const BREAK_U = { burst: [0, 0], fall: [26, 0], vortex: [0, 3.2], blast: [0, 0],
 function titleTexture(title, k, n) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 200; const g = c.getContext('2d')
   g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillStyle = '#FFC46E'; g.font = '500 34px "Spline Sans Mono", monospace'
+  g.fillStyle = '#E8A013'; g.font = '500 34px "Spline Sans Mono", monospace'
   g.fillText(`FILM ${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`.split('').join(' '), 1024, 40)
   g.fillStyle = '#F2F1EC'; g.font = '800 120px "Big Shoulders Display", sans-serif'
   g.fillText(title.toUpperCase(), 1024, 135)
@@ -324,7 +324,7 @@ export function createShards3d(host, films, { getPointer } = {}) {
   // the point of light the last screen falls into
   const glowTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    r.addColorStop(0, 'rgba(255,244,218,1)'); r.addColorStop(.3, 'rgba(255,196,110,.6)'); r.addColorStop(1, 'rgba(232,160,19,0)')
+    r.addColorStop(0, 'rgba(255,244,218,1)'); r.addColorStop(.3, 'rgba(232,160,19,.6)'); r.addColorStop(1, 'rgba(232,160,19,0)')
     g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   })()
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }))

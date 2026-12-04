@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { workFilms as projects } from '../data.js'
+import { workShown as projects } from '../data.js'
 import { usePlayWhenVisible, isTouch } from '../video.js'
 
 // One film frame. The open frame plays its clip; on touch devices clips play while in view. No native video controls.

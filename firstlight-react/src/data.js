@@ -64,6 +64,10 @@ export const workFilms = [
     art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('barbarik'), full: '/video/work/barbarik-full.mp4' },
 ]
 
+// 2026-12-04: the Work section shows only three films — our two own films and one product ad.
+// workFilms above stays as it is because the hero and the edit suite read it by index.
+export const workShown = [workFilms[4], workFilms[8], workFilms[0]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}` }))
+
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [
   { t: 'Product ad films', clip: '/video/perfume.mp4', poster: '/video/perfume.jpg', tag: '15–60s', art: 'radial-gradient(circle at 30% 70%,#C98A3B,#2A1708 75%)' },

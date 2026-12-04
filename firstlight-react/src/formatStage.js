@@ -77,7 +77,7 @@ export function createStage(root, { shapes, getChosen, getRegion, onPick, reduce
     const ang = corners.map(([x, y]) => Math.atan2(y - P.y, x - P.x))
     let i0 = 0, i1 = 0; ang.forEach((v, i) => { if (v < ang[i0]) i0 = i; if (v > ang[i1]) i1 = i })
     const gr = g.createLinearGradient(P.x, P.y, (L + Rr) / 2, (T + B) / 2)
-    gr.addColorStop(0, `rgba(255,236,200,${.34 * a})`); gr.addColorStop(.55, `rgba(255,214,150,${.1 * a})`); gr.addColorStop(1, `rgba(255,200,120,${.06 * a})`)
+    gr.addColorStop(0, `rgba(255,236,200,${.34 * a})`); gr.addColorStop(.55, `rgba(232,160,19,${.1 * a})`); gr.addColorStop(1, `rgba(255,200,120,${.06 * a})`)
     g.save(); g.beginPath(); g.moveTo(P.x, P.y); g.lineTo(...corners[i0]); g.lineTo(...corners[i1]); g.closePath(); g.fillStyle = gr; g.fill()
     g.clip()
     // dust in the light
