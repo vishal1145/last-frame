@@ -8,6 +8,38 @@ import { createShards } from '../shards.js'
 import { createTunnel } from '../tunnel.js'
 import { createGlass3d } from '../glass3d.js'
 
+// the hero's colours, one palette for the whole section (2026-12-03: black, midnight blue, three pastels, ivory, blue-violet, wine, two
+// emeralds and royal purple were each tried in one afternoon, so the candidates live here side by side; ?bg=name previews one).
+// c = the lens scene's glows at top-left, top-right, bottom-right, bottom-left, bottom · base/dark = its floor and its shadows ·
+// g = the section's top / middle / bottom gradient · glow, ember = the soft lights of the later scenes (hero-motion.css reads these as --h*)
+const VF_BG = {
+  royal: { base: '#12062E', dark: '12,5,30', c: ['110,40,220', '170,60,240', '80,30,180', '230,150,40', '140,40,200'], g: ['#0C0422', '#1C0A48', '#10062C'], glow: '120,50,220', ember: '230,150,40' },
+  wine: { base: '#1C0410', dark: '20,2,10', c: ['176,14,48', '120,10,44', '222,28,56', '236,160,60', '190,20,70'], g: ['#14030A', '#4A0A1E', '#22050F'], glow: '190,30,60', ember: '230,160,70' },
+  sapphire: { base: '#04102E', dark: '3,8,26', c: ['24,70,200', '14,40,140', '30,90,230', '226,170,70', '20,60,180'], g: ['#030A1E', '#0B2A6B', '#06143A'], glow: '40,90,220', ember: '230,170,80' },
+  // built from the site's own tokens: --night #131310, --ink #191A16, --amber #E8A013, tally red #E34F2F
+  brand: { base: '#131310', dark: '12,12,9', c: ['110,72,10', '46,32,8', '84,54,8', '120,44,24', '64,44,10'], g: ['#0E0E0B', '#2B1E0A', '#131310'], glow: '232,160,19', ember: '227,79,47' },
+  // bright + on-brand trials: all three lean on the site's amber (#E8A013) and tally red (#E34F2F)
+  blaze: { base: '#6A2006', dark: '46,12,2', c: ['255,170,20', '255,96,40', '240,70,40', '255,205,70', '255,130,20'], g: ['#4A1404', '#C4500E', '#6A2006'], glow: '255,150,30', ember: '255,210,100' },
+  dusk: { base: '#3A1466', dark: '22,8,44', c: ['150,60,240', '255,150,20', '255,90,50', '120,50,230', '255,190,60'], g: ['#2A0E5A', '#8A2E6E', '#D8640F'], glow: '255,140,40', ember: '255,200,90' },
+  rosegold: { base: '#7A1638', dark: '44,8,22', c: ['255,80,110', '255,160,30', '230,50,90', '255,200,80', '255,110,60'], g: ['#5A0E2C', '#C2324A', '#E07A12'], glow: '255,120,70', ember: '255,205,100' },
+  // light stage (user picked "light background" 2026-12-04): the page's own paper with sunny amber/peach washes. light:true flips the canvas ink + adds .hx-light
+  paper: { light: true, base: '#F4F0E4', dark: '236,212,166', c: ['255,190,70', '255,160,120', '255,214,120', '255,140,90', '255,200,90'], g: ['#F6F2E6', '#FBE2AE', '#F2F1EC'], glow: '232,160,19', ember: '227,79,47' },
+  // the opening only (VF_LENS): a black-hole look from the user's reference (2026-12-04) - black space, a fiery accretion swirl round the lens
+  vortex: { swirl: true, base: '#050404', dark: '3,2,2', c: ['26,10,3', '8,6,8', '30,12,3', '20,8,3', '10,6,6'], g: ['#050404', '#1A0C04', '#0A0604'], glow: '255,140,40', ember: '255,190,90' },
+  // the original committed hero: navy-black night with an amber glow (user, 2026-12-04: "phle jaisa tha black, not purple")
+  night: { base: '#04050C', dark: '3,4,9', c: ['40,30,16', '10,12,28', '34,22,10', '16,14,30', '24,16,10'], g: ['#04060E', '#090C1A', '#0C0F17'], glow: '255,190,120', ember: '232,120,50' },
+  noir: { base: '#070605', dark: '4,3,2', c: ['120,80,14', '60,40,8', '150,100,20', '232,160,19', '200,130,20'], g: ['#050403', '#1A1206', '#0A0805'], glow: '160,110,30', ember: '232,160,19' },
+  peacock: { base: '#041A20', dark: '2,14,18', c: ['10,120,140', '8,80,110', '14,140,150', '224,130,60', '10,110,130'], g: ['#03141A', '#0A4A5A', '#06222B'], glow: '16,130,150', ember: '220,130,70' },
+  aubergine: { base: '#180614', dark: '14,3,12', c: ['140,30,110', '90,20,100', '170,40,120', '236,160,130', '150,30,100'], g: ['#12040F', '#3E1038', '#1E0719'], glow: '150,40,120', ember: '236,170,140' },
+  emeraldgold: { base: '#061C12', dark: '4,18,11', c: ['24,128,78', '15,81,50', '18,110,66', '200,162,90', '200,162,122'], g: ['#04140C', '#0D4429', '#072417'], glow: '30,140,84', ember: '200,162,122' }, // the user's reference card (#0F5132 + #C8A27A): turned down once built
+}
+const VF_BG_DEFAULT = 'night' // user asked for a light background (2026-12-04); royal was the earlier pick from the six-up sheet
+const VF_BG_PICK = (() => { try { const q = new URLSearchParams(window.location.search).get('bg'); return VF_BG[q] ? q : VF_BG_DEFAULT } catch { return VF_BG_DEFAULT } })()
+// the lens opening paints its own stage, so it can differ from the rest of the hero: ?lens=name previews, 'same' follows ?bg
+const VF_LENS = (() => { try { const q = new URLSearchParams(window.location.search).get('lens'); return q === 'same' ? VF_BG[VF_BG_PICK] : VF_BG[q] || VF_BG.vortex } catch { return VF_BG.vortex } })()
+const VF_LIGHT = !!VF_BG[VF_BG_PICK].light, LENS_LIGHT = !!VF_LENS.light, VF_INK = LENS_LIGHT ? '25,26,22' : '242,241,236', VF_LINE = LENS_LIGHT ? '185,119,8' : '255,214,150'
+if (VF_LIGHT) try { document.documentElement.classList.add('hx-lt') } catch { /* no document */ }
+const HERO_VARS = (({ g, glow, ember, dark }) => ({ '--hb0': g[0], '--hb1': g[1], '--hb2': g[2], '--hglow': glow, '--hember': ember, '--hdark': dark }))(VF_BG[VF_BG_PICK])
 const SHOW_REEL = false
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -42,9 +74,16 @@ const FILMS = [
 const N = FILMS.length
 // the settled tunnel's own films (2026-11-25: "new and clean video not blur"): sharp 1280×720 Mixkit clips (Free licence,
 // mixkit.co/license) in public/video/tunnel/ — the old ones were 480×270/960×540 copies that smeared on the near frames
-const TN = (n, title) => ({ title, poster: `/video/tunnel/${n}.jpg`, clip: `/video/tunnel/${n}.mp4` })
+const TN = (n, title, dir = 'tunnel') => ({ title, poster: `/video/${dir}/${n}.jpg`, clip: `/video/${dir}/${n}.mp4` })
+// 26 different films ("duplicate video hta kar sb me new video"): the tunnel lays 8 consecutive ones round each ring, so the
+// three rings nearest the camera never repeat a clip. The 720p ones lead; the six 480p stock clips fill the far end of the list.
 const TUNNEL_FILMS = [TN('soda', 'The Pour'), TN('fashion', 'Studio Fashion'), TN('launch', 'The Launch'), TN('social', 'Social Reel'),
-  TN('explainer', 'The Explainer'), TN('brand', 'Fresh Press'), TN('food', 'Food Film'), TN('beauty', 'Beauty Close-Up'), TN('chocolate', 'Dark Chocolate')]
+  TN('explainer', 'The Explainer'), TN('brand', 'Fresh Press'), TN('food', 'Food Film'), TN('beauty', 'Beauty Close-Up'), TN('chocolate', 'Dark Chocolate'),
+  TN('edit', 'The Edit Suite', 'work'), TN('studio2', 'Studio Light', 'work'), TN('snowgate', 'Snow Gate', 'work'), TN('interview', 'The Interview', 'work'),
+  TN('perfume', 'Perfume', 'work'), TN('sneakers', 'Sneakers', 'work'), TN('unboxing', 'Unboxing', 'work'), TN('coffee', 'Coffee', 'work'),
+  TN('runway', 'Runway', 'work'), TN('ember', 'Ember', 'work'), TN('main', 'On Set', 'hero'),
+  TN('heels', 'Heels', 'shapes'), TN('honey', 'Golden Hour', 'shapes'), TN('ink', 'Colour Burst', 'shapes'), TN('juice', 'Juice', 'shapes'),
+  TN('mascara', 'Close-Up', 'shapes'), TN('model', 'The Model', 'shapes')]
 const two = (n) => String(n).padStart(2, '0')
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const easeIn = (t) => t * t * t
@@ -63,6 +102,20 @@ const CORR = [...FILMS, ...EXTRA, ...STOCK].slice(0, 14)
 // out of the clouds into a warm greige studio with a soft rainbow arc; three films arrive as thick glass triangles, lock into
 // the picture, turn, and burst past the camera; then the lights go down for the logo. The old poster corridor is off.
 const SHOW_CORRIDOR = false
+// 2026-12-02 (manager: the space + globe opening "looking very weak"; user: "ye section change krke kuchh creative kro"):
+// the opening is shot through the camera now — a viewfinder frame, a running timecode, and the four things the studio makes
+// pulled into focus one by one, then ACTION and a flash into the film corridor. false brings the earth opening back.
+const OPEN_VF = true
+// same day, the logo reveal ("this section looking not creative, very weak" — it was a sun with pastel rays under a washed
+// logo): the shutter closes on the corridor (an amber-rimmed iris), and on black the mark's ring lights pill by pill, the
+// wordmark wipes in, and the running REC timecode stops on "CUT" — the last frame. false brings the sun + rays back.
+// what the camera is shooting behind each word ("this is not feel like studio section"): the set, the shoot, the edit suite
+const VF_SHOTS = ['tunnel/explainer', 'hero/main', 'work/edit', 'tunnel/social', 'tunnel/fashion']
+const CUT_REVEAL = true
+const VF_BEATS = [['DEMOS', 1000], ['LAUNCH FILMS', 1900], ['EXPLAINERS', 2800], ['APP TRAILERS', 3700], ['ACTION', 4600]]
+// the letter the camera flies through at the end of each take: [index in the word, where across that letter] — a solid stem
+const VF_EYE = [[0, .27], [8, .5], [5, .5], [7, .5], [3, .5]]
+const VF_CLAPS = [] // the clapperboard snaps shut on the first take and on ACTION
 // the settled stage, clean (2026-11-23, after the greige and the murky purple both read badly): the brand's deep ink with one
 // warm amber pool under the ring — no aurora, no rays from the logo, fewer stars; the ring's film light still spills over it
 const CLEAN_STAGE = true
@@ -92,6 +145,10 @@ const SHARD_FILMS = [FILMS[0], FILMS.find((f) => /Runway/.test(f.title)) || FILM
 // the clouds we punch through: set round the middle (never on it), each flies outward as it grows, so the view opens
 const CLOUDS = Array.from({ length: 9 }, (_, i) => { const a = i * 2.4 + .6, r = .15 + (i % 3) * .055; return { x: 50 + Math.cos(a) * r * 125, y: 50 + Math.sin(a) * r * 100, w: 300 + ((i * 131) % 380) } })
 const FLY = CORR.map((_, i) => { const r = prng(100 + i); return { sgn: i % 2 ? 1 : -1, xr: .24 + r() * .1, yr: (r() - .5) * .26, ry: 12 + r() * 12, rz: (r() - .5) * 6, z: -(900 + i * GAP) } })
+const CUT_FILMS = CORR.slice(0, 7) // the frames that run past before the last one
+// the frames after the logo ("logo ke bad blank dikh rha hai … video aisa jo in poore me na ho"): clips used nowhere else on the site, playing
+// later the same day: "logo ke baad video aise na ho, last me logo" — nothing follows the logo: the film itself ends after it
+const CUT_TAIL = []
 const CAM_TOTAL = 900 + (CORR.length - 1) * GAP + 600 // the camera ends just past the last film
 // two films the camera flies straight through (they play for real): corridor progress at the pass solved from camZ = (.35co + .65co²)·CAM_TOTAL
 const THRUS = [[3.5, FILMS[0]], [9.5, STOCK[2]]].map(([k, film]) => { const z = -(900 + k * GAP), co = (-.35 + Math.sqrt(.35 * .35 + 4 * .65 * ((-z - 90) / CAM_TOTAL))) / (2 * .65); return { z, film, co } })
@@ -229,14 +286,14 @@ export default function Hero() {
       for (let i = 0; i < 170; i++) { // the band's glow: soft overlapping clouds, warmer at the core
         const t = r(), o = gauss() * band * .55, x = ax + ux * L * t + nx * o, y = ay + uy * L * t + ny * o, rad = band * (.35 + r() * .6)
         const core = 1 - Math.min(1, Math.abs(t - .55) * 1.6), col = '120,140,200' // a faint cool tint, not a white smoke (user: "ye white color ka kyu aa rha hai")
-        const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(${col},${(.006 + core * .006).toFixed(3)})`); gr.addColorStop(1, `rgba(${col},0)`)
+        const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(${col},${(.003 + core * .003).toFixed(3)})`); gr.addColorStop(1, `rgba(${col},0)`)
         g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2)
       }
       g.globalCompositeOperation = 'source-over'
       for (let i = 0; i < 26; i++) { // dark dust lanes along the middle of the band
         const t = r(), o = gauss() * band * .18, x = ax + ux * L * t + nx * o, y = ay + uy * L * t + ny * o, rad = band * (.18 + r() * .3)
         g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.scale(2.4, 1)
-        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, 'rgba(3,5,12,.12)'); gr.addColorStop(1, 'rgba(3,5,12,0)')
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, 'rgba(3,5,12,0)'); gr.addColorStop(1, 'rgba(3,5,12,0)')
         g.fillStyle = gr; g.fillRect(-rad, -rad, rad * 2, rad * 2); g.restore()
       }
       const dot = (x, y, a) => { const s = .35 + Math.pow(r(), 3) * 1.1, k = skyCol(r()); g.fillStyle = `rgba(${k[0]},${k[1]},${k[2]},${a.toFixed(3)})`; g.fillRect(x - s / 2, y - s / 2, s, s) }
@@ -267,12 +324,18 @@ export default function Hero() {
     if (rm) { finishInstant(); skyC.style.opacity = '1'; return () => { ro.disconnect(); skyC.remove() } }
     html.classList.add('hx-intro')
     // the page stays at the top until the whole opening has played (the lead has lit the ring); a pinned frame or a #hash load is left alone
-    const lockable = PIN == null && !location.hash, keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
+    // (except #call: that is this hero, the nav logo links to it)
+    const lockable = PIN == null && (!location.hash || location.hash === '#call'), keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
     const block = (e) => { if (e.type === 'keydown' && !keys.has(e.key)) return; if (e.cancelable) e.preventDefault() }
-    const unlock = () => { html.classList.remove('hx-lock'); for (const t of ['wheel', 'touchmove', 'keydown']) removeEventListener(t, block) }
-    if (lockable) { html.classList.add('hx-lock'); scrollTo({ top: 0, behavior: 'instant' }); for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, block, { passive: false }) }
+    // the page must sit at the very top while the opening plays: a refresh restores the old scroll position and a #hash in the URL
+    // scrolls to its target after we have locked, which left the hero cut off with the next section showing under it (2026-12-03)
+    const pin = () => { if (scrollY !== 0) scrollTo({ top: 0, behavior: 'instant' }) }
+    const sr0 = history.scrollRestoration
+    const unlock = () => { html.classList.remove('hx-lock'); removeEventListener('scroll', pin); removeEventListener('load', pin); try { history.scrollRestoration = sr0 } catch { /* not supported */ } for (const t of ['wheel', 'touchmove', 'keydown']) removeEventListener(t, block) }
+    if (lockable) { html.classList.add('hx-lock'); try { history.scrollRestoration = 'manual' } catch { /* not supported */ } scrollTo({ top: 0, behavior: 'instant' }); addEventListener('scroll', pin, { passive: true }); addEventListener('load', pin); for (const t of ['wheel', 'touchmove', 'keydown']) addEventListener(t, block, { passive: false }) }
     const safety = setTimeout(() => { html.classList.remove('hx-intro'); unlock() }, 26000)
 
+    let pings = null
     let brightS = 0, raf = 0, on = true, t0 = 0, leadRun = null, docked = false, ended = false, lifted = false, starsV = 0, zoomV = 0, hazeV = 0, dustV = 0, pullV = 0, raysV = 0, rayA = 0, last = 0, sunX = 0, sunY = 0
     // the film ring: resting spin, drag with inertia, the card facing the camera is "front"
     const ringEl = Q.ring, ringCards = [...root.querySelectorAll('.sk-orbit:not(.sk-mirror) > .sk-card')], mirrorCards = [...root.querySelectorAll('.sk-mirror > .sk-card')]
@@ -438,7 +501,11 @@ export default function Hero() {
         set('nebula', 'opacity', (u(t, 150, 1100) * (1 - u(t, M.approach[0] + 600, M.clouds[0]))).toFixed(3))
         if (Q.meteors) for (const [k, s0] of [[0, 450], [1, 1000]]) { const m = Q.meteors.children[k]; if (!m) continue; const life = u(t, s0, s0 + 650); m.style.opacity = (Math.sin(life * Math.PI) * .9).toFixed(3); m.style.transform = `translate(${(life * 34 - 17).toFixed(1)}vw,${(life * 14 - 7).toFixed(1)}vh) rotate(-22deg)` }
         zoomV = Math.max(easeIn(ap) * (1 - cl), .5 * u(t, M.corridor[0] - 100, M.corridor[0] + 500) * (1 - u(t, M.corridor[1] - 200, M.converge[0] + 500)))
-        const gs = .34 + easeIn(ap) * 3.4, gop = u(t, 700, 1500) * (1 - u(t, M.approach[1] - 200, M.clouds[0] + 150))
+        const gs = .62 + u(t, 0, M.approach[0]) * .1 + easeIn(ap) * 3.02, gop = u(t, 350, 1150) * (1 - u(t, M.approach[1] - 200, M.clouds[0] + 150)) // a slow push-in through the space act, then the approach (ends at 3.74 as before)
+        if (Q.globe) { // the beacon on India: two rings ride out, then the rim takes over
+          pings ||= Q.globe.querySelectorAll('.sk-ping')
+          pings.forEach((n, k) => { const life = u(t, 900 + k * 750, 900 + k * 750 + 1300); n.setAttribute('r', (1.2 + easeOut(life) * 8).toFixed(2)); n.style.opacity = (Math.pow(1 - life, 1.6) * .85 * (life > 0 ? 1 : 0)).toFixed(3) })
+        }
         set('globe', 'transform', `translate(-50%,-50%) scale(${gs.toFixed(3)}) rotate(${(-5 + ap * 7).toFixed(2)}deg)`); set('globe', 'opacity', gop.toFixed(3))
         Q.globe?.style.setProperty('--rim', u(t, M.approach[0] + 300, M.approach[1] - 300).toFixed(3)) // the sunrise rim comes up as we close in
         hazeV = smooth(u(t, M.approach[1] - 800, M.approach[1] - 100)) * (1 - smooth(u(t, M.clouds[0] - 100, M.clouds[1] + 100))) // a short swell of light at the rim, not a held fog
@@ -447,6 +514,216 @@ export default function Hero() {
           const c = clouds[i], n = Q.clouds.children[i]; if (!n) continue
           const life = u(t, c.start, c.start + 900), e = easeIn(life), s = .45 + e * 3.4, k = e * 1.6, op = Math.sin(life * Math.PI) * .8
           n.style.opacity = op.toFixed(3); n.style.transform = `translate(calc(-50% + ${((c.x - 50) * k).toFixed(2)}vw),calc(-50% + ${((c.y - 50) * k).toFixed(2)}vh)) scale(${s.toFixed(3)})`
+        }
+        if (OPEN_VF) { // the viewfinder opening replaces the earth, the nebula, the meteors and the clouds
+          const T0 = M.corridor[0]
+          set('globe', 'opacity', '0'); set('nebula', 'opacity', '0'); set('meteors', 'opacity', '0'); set('clouds', 'opacity', '0')
+          starsV = .8 * u(t, M.clouds[0] + 150, T0 + 500) * (1 - brightV)
+          zoomV = .5 * u(t, T0 - 100, T0 + 500) * (1 - u(t, M.corridor[1] - 200, M.converge[0] + 500))
+          hazeV = smooth(u(t, T0 - 420, T0 - 60)) * (1 - smooth(u(t, T0 - 40, T0 + 420))) // the exposure flash on ACTION
+          set('haze', 'opacity', (hazeV * .9).toFixed(3))
+          set('vf', 'opacity', (u(t, 0, 350) * (1 - u(t, T0 - 150, T0 + 150))).toFixed(3))
+          if (Q.vfmon && t >= T0 + 200 && Q.vfmon._s !== -1) { Q.vfmon._s = -1; Q.vfmon?.querySelectorAll('video').forEach((v) => v.pause()) }
+          if (Q.vf && t < T0 + 200) {
+            const fr = Math.floor(t / 1000 * 24)
+            if (Q.vftc) Q.vftc.textContent = `00:00:${two(Math.floor(t / 1000))}:${two(fr % 24)}`
+            if (Q.vfleak) Q.vfleak.style.transform = `translate3d(${(Math.sin(t * .0005) * 6).toFixed(2)}%,${(Math.cos(t * .0004) * 5).toFixed(2)}%,0) rotate(${(t * .004).toFixed(2)}deg)`
+            let bi = -1; for (let i = 0; i < VF_BEATS.length; i++) if (t >= VF_BEATS[i][1]) bi = i
+            const shot = Math.max(0, bi)
+            if (Q.vfmon && Q.vfmon._s !== shot) { // a hard cut to the next set-up; only the shot on screen decodes
+              Q.vfmon._s = shot
+              Q.vfmon.querySelectorAll('video').forEach((v, i) => { v.classList.toggle('on', i === shot); if (i === shot) v.play().catch(() => {}); else if (i !== shot - 1) v.pause() }) // the outgoing take keeps running under the dissolve
+              if (Q.vfsc) Q.vfsc.textContent = two(shot + 1)
+            }
+            if (Q.vfvu) for (let i = 0; i < 2; i++) Q.vfvu.children[i].style.transform = `scaleY(${(.3 + .6 * Math.abs(Math.sin(t * .011 + i * 1.7) * Math.sin(t * .0037 + i))).toFixed(3)})`
+            if (Q.vfclap) {
+              let op = 0, ang = -9, dy = 0
+              for (const c of VF_CLAPS) if (t > c - 380 && t < c + 480) { op = u(t, c - 380, c - 260) * (1 - u(t, c + 260, c + 480)); ang = -9 * (1 - easeIn(u(t, c - 150, c))); dy = -40 * easeIn(u(t, c + 260, c + 480)) }
+              Q.vfclap.style.opacity = op.toFixed(3); Q.vfclap.style.transform = `translate3d(0,${dy.toFixed(1)}px,0)`; Q.vfclap.firstChild.style.transform = `rotate(${ang.toFixed(2)}deg)`
+            }
+            const cv = Q.vfcv
+            if (cv) {
+              const r = Math.min(dpr || 1, 1.5), cw = Math.round(W * r), ch = Math.round(H * r)
+              if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch }
+              if (!cv._f) { cv._f = true; document.fonts?.load('900 100px "Big Shoulders Display"'); document.fonts?.load('italic 400 40px "Instrument Serif"') }
+              const g = cv.getContext('2d')
+              // one unbroken shot through a lens ("smooth … stylish"): an iris opens on the take, the barrel's engraving turns slowly,
+              // "we make" + each service dissolve through in turn (no cuts, no HUD), and on ACTION the camera goes through the glass
+              g.setTransform(r, 0, 0, r, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0; g.filter = 'none'; g.textAlign = 'left'; g.clearRect(0, 0, W, H)
+              const F = (px) => `900 ${px}px "Big Shoulders Display",sans-serif`, n = VF_BEATS.length, cx = W / 2, cy = H / 2, TAU = Math.PI * 2
+              const open = easeOut(u(t, 200, 1500)), z = easeIn(u(t, VF_BEATS[n - 1][1] + 350, T0 + 80)) // iris opening · the push through the glass
+              const Rb = Math.min(W * .36, H * .31), grow = 1 + .1 * u(t, 1200, T0) + z * (Math.hypot(W, H) / Rb) // everything rides this scale
+              const R = Rb * open * grow, B = Rb * 1.3 * grow, keep = 1 - clamp01(z * 1.4)
+              // the site's own night ("vo alag ho ja rha hai poore section me"): the same #070708 and the same low ember corner as the
+              // film-strip / logo scene that follows, plus a lift of the site ink behind the lens — nothing the rest of the page doesn't use
+              // background: light pastel ("can we use light color background light pastel", 2026-12-03; midnight blue the same day before
+              // that) — warm cream with peach, lavender, mint and rose pools, the site's own pastels. Everything outside the lens is ink now.
+              // second combination the same day ("koi aur color combination try kro"): cool, two tones only — powder blue into lavender, white behind
+              // the lens — so the amber ring is the one warm thing on the screen; the ink outside the lens is deep navy to match
+              // the stage behind the lens: a dark base with four colours screened on as slow-drifting glows, a darker well behind the lens and
+              // dark corners, so the gold ring is the brightest thing in frame. The colours come from VF_BG (top of file); ?bg=name previews one.
+              const bg = VF_LENS
+              g.fillStyle = bg.base; g.fillRect(0, 0, W, H)
+              g.globalCompositeOperation = bg.light ? 'source-over' : 'screen'
+              const dr = t * .00035
+              for (const [px, py, pr, pc, pa, ph] of [[.04, .06, .62, bg.c[0], .95, 0], [.76, -.05, .52, bg.c[1], .9, 1.7], [1, .82, .62, bg.c[2], .92, 3.1], [.02, 1.02, .52, bg.c[3], .9, 4.4], [.5, 1.1, .4, bg.c[4], .5, 5.6]].map((b) => bg.light ? [b[0], b[1], b[2], b[3], b[4] * .7, b[5]] : b)) { const bx = W * (px + .05 * Math.sin(dr + ph)), by = H * (py + .06 * Math.cos(dr * 1.3 + ph)), pg = g.createRadialGradient(bx, by, 0, bx, by, Math.max(W, H) * pr); pg.addColorStop(0, `rgba(${pc},${pa})`); pg.addColorStop(.5, `rgba(${pc},${(pa * .38).toFixed(3)})`); pg.addColorStop(1, `rgba(${pc},0)`); g.fillStyle = pg; g.fillRect(0, 0, W, H) }
+              g.globalCompositeOperation = 'source-over'
+              const well = g.createRadialGradient(cx, cy, B * .9, cx, cy, B * 2.3); well.addColorStop(0, `rgba(${bg.dark},${bg.light ? .5 : .66})`); well.addColorStop(1, `rgba(${bg.dark},0)`); g.fillStyle = well; g.fillRect(0, 0, W, H)
+              const vg = g.createRadialGradient(cx, cy, Math.min(W, H) * .5, cx, cy, Math.hypot(W, H) * .6); vg.addColorStop(0, `rgba(${bg.dark},0)`); vg.addColorStop(1, `rgba(${bg.dark},${bg.light ? .35 : .55})`); g.fillStyle = vg; g.fillRect(0, 0, W, H)
+              // the lens is backlit, like an eclipse ("attractive bhi lage aur different bhi na jaye"): the site's amber burning hot at the
+              // rim and cooling through orange to ember — strong where it is gold, gone before it can thin out into olive
+              // colour ("color aur better"): no brown wash any more - the black stays black, and the light is a tight white-hot-to-gold
+              // corona with slow rays turning out of it. Creative: the five takes orbit the lens as small frames; on every beat the
+              // ring turns one step and the film now playing in the glass comes round to the front, lit.
+              if (bg.swirl) { // accretion disk (2nd reference, 2026-12-04): a dense white-hot ring of fine filaments hugging the hole, a dark gap,
+                // then two spiral arms of short comet-dashes (blue-white and orange) that end in slow clouds of fire at the corners
+                if (!cv._sw) {
+                  const R0 = Math.random, ga = () => (R0() + R0() + R0() - 1.5) / 1.5, few = W < 700 ? .55 : 1, mk = (n, f) => Array.from({ length: Math.round(n * few) }, f)
+                  const arm = (q) => (R0() < .5 ? 0 : Math.PI) + q * 4.4 + ga() * .4, span = Math.max(1.2, Math.hypot(W, H) * .5 / B - 1.45) // the arms fill the frame, whatever its shape
+                  cv._sw = {
+                    ring: mk(460, () => { const q = Math.pow(R0(), 2.1); return { r: 1.035 + q * .8, a: R0() * TAU, len: .05 + R0() * .32, w: .5 + R0() * 1.3, sp: .7 + R0() * .6, h: 1 - q, al: .3 + R0() * .7 } }),
+                    dash: mk(420, () => { const q = R0(); return { r: 1.5 + q * span, a: arm(q), len: .03 + R0() * .13, w: 1 + R0() * 2.2, sp: .7 + R0() * .6, blue: R0() < .45, hot: R0() < .2, al: .35 + R0() * .65 } }),
+                    fire: mk(70, () => { const q = .3 + R0() * .7; return { r: 1.5 + q * span, a: arm(q) + ga() * .22, s: .3 + R0() * .6, sp: .7 + R0() * .5, k: Math.floor(R0() * 3), al: .16 + R0() * .22, ph: R0() * TAU } }),
+                    comet: mk(8, () => ({ r: 1.5 + R0() * span * .8, a: R0() * TAU, len: .16 + R0() * .2, sp: .9 + R0() * .5, s: 2.5 + R0() * 3.5 })),
+                    star: mk(170, () => ({ x: R0(), y: R0(), s: .5 + R0() * 1.4, ph: R0() * TAU, b: R0() < .55 })),
+                    puff: ['255,120,24', '214,58,10', '255,176,70'].map((c) => { const o = document.createElement('canvas'); o.width = o.height = 128; const q = o.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(.35, `rgba(${c},.5)`); gr.addColorStop(1, `rgba(${c},0)`); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); return o }),
+                  }
+                }
+                const S = cv._sw, sa = keep * (.45 + .55 * open), zz = 1 + z * 2.2, spin = (p) => p.a + t * .0011 * p.sp / Math.pow(p.r, 1.5)
+                const arc = (rad, ang, len, flare) => { g.beginPath(); for (let i = 0; i <= 5; i++) { const aa = ang - len * i / 5, ri = rad * (1 + flare * i / 5); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(aa) * ri, cy + Math.sin(aa) * ri) } g.stroke() }
+                g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+                for (const st of S.star) { const a = sa * (.25 + .6 * Math.abs(Math.sin(t * .0012 + st.ph))); g.fillStyle = `rgba(${st.b ? '170,200,255' : '255,214,170'},${a.toFixed(3)})`; g.fillRect(st.x * W, st.y * H, st.s, st.s) }
+                // the fire itself is a fragment shader (2026-12-04: the stroked version read as line art, "not attractive"): fbm noise sampled
+                // in log-spiral coordinates, so the flames are sheared into filaments that wind inward and turn; drawn small, then scaled up
+                if (cv._fx === undefined) {
+                  try {
+                    const o = document.createElement('canvas'), gl = o.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no webgl')
+                    const sh = (ty, src) => { const x = gl.createShader(ty); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x }
+                    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'))
+                    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision highp float;uniform vec2 uR,uC;uniform float uB,uT,uZ,uO;
+float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+void main(){
+vec2 p=vec2(gl_FragCoord.x-uC.x,(uR.y-gl_FragCoord.y)-uC.y)/uB;
+float r=length(p)/uZ,a=atan(p.y,p.x),lr=log(max(r,.2)),u=a+2.2*lr-uT*.5;
+float n=fbm(vec3(cos(u)*3.2,sin(u)*3.2,lr*15.+uT*.5));
+float n2=fbm(vec3(cos(u)*1.3+4.,sin(u)*1.3,lr*2.6+uT*.12));
+float fil=pow(clamp(n*1.75,0.,1.),4.);
+float inner=(exp(-pow((r-1.09)/.15,2.))*1.15+.75/(1.+pow((r-1.)*3.,2.)))*smoothstep(.98,1.04,r);
+float gap=1.-.88*exp(-pow((r-1.8)/.36,2.));
+float arms=.3+.7*pow(.5+.5*cos(2.*(a+1.5*lr-uT*.18)),1.5);
+float outer=smoothstep(uO*.6,uO,r)*arms*pow(n2,2.)*3.2;
+float i=inner*(.1+2.3*fil)*gap+outer*(.25+1.6*fil);
+vec3 col=vec3(1.,.3,.04)*i+vec3(1.,.78,.45)*pow(i,2.6)*.45;
+gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
+                    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr)
+                    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+                    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+                    cv._fx = { o, gl, u: Object.fromEntries(['uR', 'uC', 'uB', 'uT', 'uZ', 'uO'].map((k) => [k, gl.getUniformLocation(pr, k)])) }
+                  } catch { cv._fx = null }
+                }
+                if (cv._fx) {
+                  const { o, gl, u: U } = cv._fx, sc = Math.min(1, 860 / W), w = Math.max(2, Math.round(W * sc)), h = Math.max(2, Math.round(H * sc))
+                  if (o.width !== w || o.height !== h) { o.width = w; o.height = h; gl.viewport(0, 0, w, h) }
+                  gl.uniform2f(U.uR, w, h); gl.uniform2f(U.uC, cx * sc, cy * sc); gl.uniform1f(U.uB, B * sc); gl.uniform1f(U.uT, t * .001); gl.uniform1f(U.uZ, zz); gl.uniform1f(U.uO, Math.hypot(W, H) * .5 / B)
+                  gl.drawArrays(gl.TRIANGLES, 0, 3); g.globalAlpha = sa; g.drawImage(o, 0, 0, W, H); g.globalAlpha = 1
+                } else {
+                  for (const f of S.fire) { const rad = B * f.r * zz, an = spin(f), sz = B * f.s * zz * (1 + .12 * Math.sin(t * .0016 + f.ph)); g.globalAlpha = sa * f.al * (.75 + .25 * Math.sin(t * .0023 + f.ph)); g.drawImage(S.puff[f.k], cx + Math.cos(an) * rad - sz, cy + Math.sin(an) * rad - sz, sz * 2, sz * 2) }
+                  g.globalAlpha = 1
+                  const hz = g.createRadialGradient(cx, cy, B * .96, cx, cy, B * 2 * zz); hz.addColorStop(0, `rgba(255,196,104,${(.6 * sa).toFixed(3)})`); hz.addColorStop(.3, `rgba(255,120,28,${(.3 * sa).toFixed(3)})`); hz.addColorStop(.62, `rgba(170,46,8,${(.07 * sa).toFixed(3)})`); hz.addColorStop(1, 'rgba(120,30,6,0)'); g.fillStyle = hz; g.fillRect(0, 0, W, H)
+                }
+                for (const p of S.ring) { g.strokeStyle = `rgba(${p.h > .7 ? '255,236,196' : p.h > .35 ? '255,168,60' : '232,96,22'},${(sa * p.al * (cv._fx ? .5 : 1) * (.35 + .65 * p.h)).toFixed(3)})`; g.lineWidth = p.w * (.7 + .6 * p.h); arc(B * p.r * zz, spin(p), p.len, .05) }
+                for (const p of S.dash) {
+                  const rad = B * p.r * zz, an = spin(p), col = p.blue ? '196,216,255' : p.hot ? '255,226,170' : '255,128,36', fade = 1
+                  g.strokeStyle = `rgba(${col},${(sa * p.al * .32 * fade).toFixed(3)})`; g.lineWidth = p.w * .6; arc(rad, an, p.len, .04)
+                  g.strokeStyle = `rgba(${col},${(sa * p.al * fade).toFixed(3)})`; g.lineWidth = p.w; arc(rad, an, p.len * .3, .012)
+                }
+                for (const c of S.comet) {
+                  const rad = B * c.r * zz, an = spin(c), hx = cx + Math.cos(an) * rad, hy = cy + Math.sin(an) * rad
+                  g.strokeStyle = `rgba(255,150,50,${(.5 * sa).toFixed(3)})`; g.lineWidth = c.s * .8; arc(rad, an, c.len, .05)
+                  g.globalAlpha = sa; g.drawImage(S.puff[2], hx - c.s * 3, hy - c.s * 3, c.s * 6, c.s * 6); g.globalAlpha = 1
+                  g.fillStyle = `rgba(255,244,220,${sa.toFixed(3)})`; g.beginPath(); g.arc(hx, hy, c.s * .5, 0, TAU); g.fill()
+                }
+                g.restore()
+              }
+              const ck = open * keep, pulse = 1 + .04 * Math.sin(t * .0021), cor = g.createRadialGradient(cx, cy, B * .92, cx, cy, B * 1.9 * pulse)
+              cor.addColorStop(0, `rgba(255,240,200,${(.98 * ck).toFixed(3)})`); cor.addColorStop(.06, `rgba(255,196,80,${(.75 * ck).toFixed(3)})`); cor.addColorStop(.18, `rgba(255,160,70,${(.3 * ck).toFixed(3)})`); cor.addColorStop(.4, `rgba(255,150,110,${(.07 * ck).toFixed(3)})`); cor.addColorStop(1, 'rgba(255,150,110,0)')
+              g.fillStyle = cor; g.fillRect(0, 0, W, H)
+              const ray = g.createRadialGradient(cx, cy, B, cx, cy, B * 2.6); ray.addColorStop(0, `rgba(${bg.light ? '240,150,20' : '255,214,150'},${((bg.swirl ? 0 : bg.light ? .34 : .2) * ck).toFixed(3)})`); ray.addColorStop(1, `rgba(${bg.light ? '240,150,20' : '255,214,150'},0)`)
+              g.fillStyle = ray; g.beginPath()
+              for (let i = 0; i < 28; i++) { const an = t * .00007 + i * TAU / 28 + Math.sin(i * 12.7) * .08, hw = .008 + .014 * Math.abs(Math.sin(i * 7.3)), len = B * (1.5 + 1.1 * Math.abs(Math.sin(i * 3.1 + t * .0006))); g.moveTo(cx + Math.cos(an - hw) * B * .98, cy + Math.sin(an - hw) * B * .98); g.lineTo(cx + Math.cos(an) * len, cy + Math.sin(an) * len); g.lineTo(cx + Math.cos(an + hw) * B * .98, cy + Math.sin(an + hw) * B * .98); g.closePath() }
+              g.fill()
+              if (!cv._th) cv._th = VF_SHOTS.map((nm) => { const im = new Image(); im.src = `/video/${nm}.jpg`; return im })
+              const kk = bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 700)), orx = Math.min(W * .43, B * 2.2) * (1 + z * 3), ory = B * .26, ocy = cy + B * .64
+              const orbit = (front) => {
+                if (ck < .02) return
+                g.strokeStyle = `rgba(${VF_LINE},${(.5 * ck).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, ocy, orx, ory, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); g.stroke()
+                for (let i = 0; i < VF_SHOTS.length; i++) {
+                  const th = Math.PI / 2 + (i - kk) * TAU / VF_SHOTS.length, d = Math.sin(th); if ((d >= 0) !== front) continue
+                  const dn = d * .5 + .5, lit = Math.pow(clamp01((d - .8) / .2), 2), tw = B * (.3 + .2 * dn), thh = tw * 9 / 16, x = cx + Math.cos(th) * orx - tw / 2, y = ocy + d * ory - thh / 2, im = cv._th[i]
+                  g.save(); g.globalAlpha = ck * (.3 + .7 * dn); g.beginPath(); g.roundRect ? g.roundRect(x, y, tw, thh, tw * .05) : g.rect(x, y, tw, thh); g.fillStyle = '#0b0b0d'; g.fill()
+                  g.save(); g.clip(); if (im.complete && im.naturalWidth) g.drawImage(im, x, y, tw, thh); g.fillStyle = `rgba(${bg.light ? '244,240,228' : bg.dark},${(.3 * (1 - lit)).toFixed(3)})`; g.fillRect(x, y, tw, thh); g.restore()
+                  g.lineWidth = 1 + lit * 1.5; g.strokeStyle = lit > .05 ? `rgba(255,190,80,${(.5 + .5 * lit).toFixed(3)})` : `rgba(${VF_INK},.4)`; if (lit > .05) { g.shadowColor = 'rgba(232,160,19,.8)'; g.shadowBlur = 16 * lit } g.stroke(); g.restore()
+                }
+              }
+              orbit(false)
+              g.fillStyle = '#0a0a0b'; g.beginPath(); g.arc(cx, cy, B, 0, TAU); g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0
+              // nine blades: the opening is their inner polygon, each blade edge running out to the barrel
+              const NB = 9, rot = (1 - open) * 1.5 + t * .00006, poly = () => { g.beginPath(); for (let i = 0; i < NB; i++) { const an = rot + i * TAU / NB; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(an) * R, cy + Math.sin(an) * R) } g.closePath() }
+              g.strokeStyle = `rgba(242,241,236,${(.13 * keep).toFixed(3)})`; g.lineWidth = 1; g.beginPath()
+              for (let i = 0; i < NB; i++) { const an = rot + i * TAU / NB, bn = an + 1.05; g.moveTo(cx + Math.cos(an) * R, cy + Math.sin(an) * R); g.lineTo(cx + Math.cos(bn) * B, cy + Math.sin(bn) * B) }
+              g.stroke()
+              if (R > 1) {
+                g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; poly(); g.fill(); g.globalCompositeOperation = 'source-over'
+                g.save(); poly(); g.clip() // glass: the edge falls off, a soft highlight sits high on the left
+                const edge = g.createRadialGradient(cx, cy, R * .55, cx, cy, R * 1.02); edge.addColorStop(0, 'rgba(4,4,5,0)'); edge.addColorStop(1, `rgba(4,4,5,${(.72 * keep).toFixed(3)})`); g.fillStyle = edge; g.fillRect(cx - R, cy - R, R * 2, R * 2)
+                const hi = g.createRadialGradient(cx - R * .45, cy - R * .55, 0, cx - R * .45, cy - R * .55, R * .9); hi.addColorStop(0, `rgba(255,236,200,${(.13 * keep).toFixed(3)})`); hi.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = hi; g.fillRect(cx - R, cy - R, R * 2, R * 2)
+                g.restore()
+                g.strokeStyle = `rgba(255,214,150,${(.5 * keep).toFixed(3)})`; g.lineWidth = 1.2; poly(); g.stroke()
+              }
+              // the barrel: two rings, a turning scale of ticks, and the engraving going the other way
+              g.strokeStyle = `rgba(255,214,150,${(.55 * open * keep).toFixed(3)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, B * .985, 0, TAU); g.stroke()
+              g.strokeStyle = `rgba(${VF_INK},${(.4 * open * keep).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, B * 1.085, 0, TAU); g.stroke()
+              g.beginPath(); const tr = t * .00012 + (1 - open) * .8
+              for (let i = 0; i < 90; i++) { const an = tr + i * TAU / 90, r0 = B * 1.085, r1 = B * (i % 5 ? 1.105 : 1.13); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); g.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1) }
+              g.strokeStyle = `rgba(${VF_INK},${(.65 * open * keep).toFixed(3)})`; g.stroke()
+              if (open * keep > .02) {
+                const eng = 'LASTFRAME STUDIO  ·  50MM  1:1.8  ·  DEMOS  ·  LAUNCH FILMS  ·  EXPLAINERS  ·  APP TRAILERS  ·  ', er = B * 1.19, px = Math.max(9, Math.min(12, Rb * .045)) * grow
+                g.font = `500 ${px}px "Spline Sans Mono",monospace`; g.fillStyle = `rgba(${VF_INK},${(.9 * open * keep).toFixed(3)})`; g.textAlign = 'center'
+                for (let i = 0; i < eng.length; i++) { const an = -t * .00009 - 1.9 + i * TAU / eng.length; g.save(); g.translate(cx + Math.cos(an) * er, cy + Math.sin(an) * er); g.rotate(an + Math.PI / 2); g.fillText(eng[i], 0, 0); g.restore() }
+                g.textAlign = 'left'
+              }
+              orbit(true)
+              // an anamorphic streak crosses the glass as it opens, then rests faintly on the axis
+              const sw = u(t, 80, 1900), sI = Math.sin(Math.PI * sw) * .85 + .12 * open * keep
+              if (sI > .01) { g.save(); g.translate(W * (.12 + .76 * easeInOut(sw)), cy); g.scale(1, .014); const sg = g.createRadialGradient(0, 0, 0, 0, 0, W * .62); sg.addColorStop(0, `rgba(255,250,236,${sI.toFixed(3)})`); sg.addColorStop(.25, `rgba(232,160,19,${(sI * .45).toFixed(3)})`); sg.addColorStop(1, 'rgba(232,160,19,0)'); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, W * .62, 0, TAU); g.fill(); g.restore() }
+              // type: the italic "we make" holds while the services dissolve through beneath it, letter by letter
+              let fs0 = Math.min(H * .2, W * .2); g.font = F(fs0)
+              for (const [w] of VF_BEATS) { const ww = g.measureText(w).width * 1.06; if (ww > W * .84) fs0 *= W * .84 / ww }
+              const kA = u(t, 650, 1250) * (1 - u(t, VF_BEATS[n - 1][1] - 250, VF_BEATS[n - 1][1] + 50))
+              if (kA > 0) { const ks = fs0 * .3; g.font = `italic 400 ${ks}px "Instrument Serif",serif`; g.textAlign = 'center'; g.fillStyle = `rgba(232,160,19,${kA.toFixed(3)})`; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 14; g.fillText('we make', cx, cy - fs0 * .64 + (1 - easeOut(kA)) * ks * .4); g.shadowBlur = 0; g.textAlign = 'left' }
+              for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { // pass 0: ink, everywhere outside the lens · pass 1: cream (amber for ACTION), on the lens
+                const [word, s0] = VF_BEATS[i], last = i === n - 1, dur = last ? T0 - s0 : VF_BEATS[i + 1][1] - s0, lt = t - s0
+                if (lt < 0 || lt > dur + 260) continue
+                const out = last ? 1 - clamp01(z * 1.7) : 1 - easeInOut(clamp01((lt - (dur - 120)) / 380)), sc = (1 + .05 * lt / dur + (1 - out) * .06) * (last ? 1 + z * .9 : 1)
+                g.save(); g.beginPath(); if (!pass) g.rect(0, 0, W, H); g.arc(cx, cy, B, 0, TAU); g.clip(pass ? 'nonzero' : 'evenodd'); g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy); g.font = F(fs0)
+                const gap = fs0 * .02, tw = g.measureText(word).width + gap * (word.length - 1); let x = cx - tw / 2
+                const bl = (1 - easeOut(clamp01(lt / 420))) * 9 + (1 - out) * 7; if (bl > .4) g.filter = `blur(${bl.toFixed(1)}px)`
+                if (pass) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22 }
+                for (let j = 0; j < word.length; j++) {
+                  const li = easeOut(clamp01((lt - j * 30) / 460)), cw = g.measureText(word[j]).width
+                  if (word[j] !== ' ' && li > 0) { g.globalAlpha = li * out; g.fillStyle = !pass ? (LENS_LIGHT ? (last ? '#B97708' : '#191A16') : last ? '#FFD27A' : '#F2F1EC') : last ? '#E8A013' : '#F2F1EC'; g.fillText(word[j], x, cy + fs0 * .36 + (1 - li) * fs0 * .22 - (1 - out) * fs0 * .1) }
+                  x += cw + gap
+                }
+                g.restore(); g.globalAlpha = 1; g.filter = 'none'; g.shadowBlur = 0
+              }
+              cv.style.opacity = (1 - clamp01((z - .7) / .3)).toFixed(3); Q.vf.style.setProperty('--hud', '0')
+              if (Q.vfmon) Q.vfmon.style.transform = `scale(${(1.04 + .1 * u(t, 0, T0) + z * .25).toFixed(4)})`
+              if (Q.vfaf) Q.vfaf.style.opacity = '0'
+            }
+          }
         }
         // out of the clouds into the night stage: dust field up, the corridor flies past
         if (t >= M.corridor[0] - 250 && !lifted) { lifted = true; setLift(true) }
@@ -482,11 +759,47 @@ export default function Hero() {
           raysV = sunV * .95; set('rays', 'opacity', raysV.toFixed(3))
           set('flash', 'opacity', Math.max(Math.sin(Math.PI * u(t, M.converge[1] - 200, M.converge[1] + 260)) * .6, passFlash).toFixed(3))
           set('logo', 'opacity', u(t, M.logo[0], M.logo[1]).toFixed(3))
-        }
-        if (t >= M.logo[0] && Q.logo && !Q.logo.classList.contains('sk-lit')) Q.logo.classList.add('sk-lit')
+          if (CUT_REVEAL) {
+            set('sun', 'opacity', '0'); set('rays', 'opacity', '0'); raysV = 0
+            const c0 = M.converge[0], c1 = M.converge[1], iris = easeInOut(u(t, c0, c1 - 120)), R = Math.hypot(W, H) * (1 - iris)
+            if (Q.cut) {
+              Q.cut.style.opacity = u(t, c0 - 60, c0).toFixed(2)
+              Q.cut.style.background = R < 1 ? VF_BG[VF_BG_PICK].g[0] : `radial-gradient(circle at ${markX.toFixed(0)}px ${markY.toFixed(0)}px,transparent ${Math.max(0, R - 3).toFixed(1)}px,rgba(255,196,110,.95) ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.9) ${R.toFixed(1)}px,${VF_BG[VF_BG_PICK].g[0]} ${(R + 1.5).toFixed(1)}px)`
+              Q.cut.classList.toggle('shut', t >= c1 - 120)
+              Q.cut.classList.toggle('done', t >= M.hold[0] + 150)
+              if (Q.cuttc && t < M.hold[0] + 150) Q.cuttc.textContent = `00:00:${two(Math.floor(t / 1000))}:${two(Math.floor(t / 1000 * 24) % 24)}`
+            }
+            // the film strip (user: "esko aur better and creative"): the studio's films run past and brake; the LAST FRAME is the logo
+            const L = Math.min(W * .62, 560), fw = L + 90, pitch = fw + 14, land = M.hold[0] + 150
+            // two speeds ("ek bar me hi aa ja rha, aata dikhe center me"): the films whip past, then the last frame — the logo —
+            // enters from the right edge and takes a full second to glide to the centre, braking all the way
+            const sA = c0 - 150 // the strip takes over as the corridor lets go — no black beat in between ("poora screen blank ho ja rha")
+            const D0 = (CUT_FILMS.length - .5) * pitch, D1 = W / 2 + fw / 2 + 20, tB = c1 + 50
+            const pA = u(t, sA, tB), pB = u(t, tB, land), run = u(t, sA, land)
+            const e = 1 - (pB > 0 ? D1 * Math.pow(1 - pB, 3) : D0 - (D0 - D1) * pA) / D0
+            if (Q.cutstrip) {
+              Q.cut.style.setProperty('--fw', fw.toFixed(0) + 'px'); Q.cut.style.setProperty('--fh', (L * .282 + 90).toFixed(0) + 'px')
+              Q.cutstrip.style.opacity = u(t, sA, sA + 280).toFixed(2)
+              const tx = -(CUT_FILMS.length * pitch + fw / 2) + (1 - e) * (CUT_FILMS.length - .5) * pitch
+              Q.cuttrack.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`
+              Q.cuttrack.style.filter = pB <= 0 ? 'blur(6px)' : pB < .5 ? `blur(${(Math.pow(1 - pB * 2, 2) * 6).toFixed(1)}px)` : 'none'
+              Q.cut.classList.toggle('land', run >= 1)
+              if (!Q.cut._vp && t >= sA) { Q.cut._vp = true; Q.cut.querySelectorAll('video').forEach((v) => v.play().catch(() => {})) }
+            }
+            set('flash', 'opacity', (Math.sin(Math.PI * u(t, land - 60, land + 160)) * .2).toFixed(3)) // the gate's click as the frame lands
+            if (Q.logo) { // in the last frame: ring first (clockwise, pill by pill), then the wordmark
+              // "ye logo jo blank section hai vha se aaye center me, then navbar me": the logo is printed on the last frame and
+              // rides in with it from the right, braking at the centre (it used to draw itself in after the strip had stopped)
+              Q.logo.style.opacity = t >= sA ? '1' : '0'
+              Q.logo.style.translate = run < 1 ? `${((1 - e) * (CUT_FILMS.length - .5) * pitch).toFixed(1)}px 0` : '0px 0'
+              Q.logo.classList.remove('sk-cut')
+            }
+          }
+        } else if (CUT_REVEAL && Q.cut) { Q.logo?.classList.remove('sk-cut'); if (Q.logo) Q.logo.style.translate = ''; Q.cut.style.opacity = (1 - u(t, M.dock[0], M.dock[0] + 450)).toFixed(2) }
+        if (!CUT_REVEAL && t >= M.logo[0] && Q.logo && !Q.logo.classList.contains('sk-lit')) Q.logo.classList.add('sk-lit')
         set('skip', 'opacity', (u(t, 1200, 1800) * (1 - u(t, M.hold[1] - 200, M.hold[1]))).toFixed(3))
         if (t >= M.dock[0] && !docked) { dock(); set('sun', 'transition', 'opacity .6s'); set('sun', 'opacity', 0) }
-        if (t >= M.end + 50) { ended = true; ['globe', 'haze', 'clouds', 'skip', 'corridor', 'flash', 'nebula', 'meteors', 'shards'].forEach((k) => Q[k] && (Q[k].style.display = 'none')) }
+        if (t >= M.end + 50) { ended = true; ['globe', 'haze', 'clouds', 'skip', 'corridor', 'flash', 'nebula', 'meteors', 'shards', 'vf', 'cut'].forEach((k) => Q[k] && (Q[k].style.display = 'none')); Q.cut?.querySelectorAll('video').forEach((v) => v.pause()) }
       } else {
         // the night stage: stars, the dust field, rays from the logo
         const k = Math.min(1, dt * .0012)
@@ -590,7 +903,7 @@ export default function Hero() {
         <path ref={trace} className="ld-trace" /><path ref={cometGlow} className="ld-cometglow" /><path ref={comet} className="ld-comet" />
         <circle ref={halo} className="ld-halo" r="12" /><circle ref={lead} className="ld-lead" r="4.5" />
       </svg>
-      <section id="call" ref={sec} className={'hx hx-sky ' + stage + (lift ? ' lift' : '') + (day ? ' day' : '') + (SETTLED_RIBBON ? ' rbn' : '') + (CLEAN_STAGE ? ' clean' : '') + (HERO_GL ? ' gl' : '')} onClick={(e) => { if (stage === 'ident') { st.current.skip = true; return } if (glRef.current && stage === 'settled' && !e.target.closest('a,button')) { const f = FILMS[wi]; setPlay({ title: f.title, sub: f.word, src: f.clip, poster: f.poster }); return } if (tunnelRef.current && !e.target.closest('a,button')) { const r = e.currentTarget.getBoundingClientRect(); tunnelRef.current.click(e.clientX - r.left, e.clientY - r.top) } }}>
+      <section id="call" ref={sec} style={HERO_VARS} className={'hx hx-sky ' + (VF_LIGHT ? 'hx-light ' : '') + stage + (lift ? ' lift' : '') + (day ? ' day' : '') + (SETTLED_RIBBON ? ' rbn' : '') + (CLEAN_STAGE ? ' clean' : '') + (HERO_GL ? ' gl' : '')} onClick={(e) => { if (stage === 'ident') { st.current.skip = true; return } if (glRef.current && stage === 'settled' && !e.target.closest('a,button')) { const f = FILMS[wi]; setPlay({ title: f.title, sub: f.word, src: f.clip, poster: f.poster }); return } if (tunnelRef.current && !e.target.closest('a,button')) { const r = e.currentTarget.getBoundingClientRect(); tunnelRef.current.click(e.clientX - r.left, e.clientY - r.top) } }}>
         <span className="sk-sky sk-night" aria-hidden="true"></span>
         <span className="sk-sky sk-stage" aria-hidden="true"></span>
         <span className="sk-sky sk-day" aria-hidden="true"></span>
@@ -602,13 +915,40 @@ export default function Hero() {
 
         {/* the earth: the site's own dotted globe */}
         <div ref={el('globe')} className="sk-globe" aria-hidden="true">
+          {/* 2026-12-02 (manager: "this section looking very weak"): the earth is lit now — the sun sits behind the upper-left
+              limb from the first frame (corona under the disc, an anamorphic flare across the limb, land dots brighter toward
+              the light), India is a beacon that sends out two pings, and the sun rises over the rim as we close in (--rim) */}
+          <span className="sk-corona"></span>
           <svg viewBox="0 0 100 100">
-            <defs><radialGradient id="sk-gb" cx="38%" cy="34%" r="70%"><stop offset="0" stopColor="#1b3350" /><stop offset=".7" stopColor="#0a1322" /><stop offset="1" stopColor="#050912" /></radialGradient></defs>
+            <defs>
+              <radialGradient id="sk-gb" cx="38%" cy="34%" r="70%"><stop offset="0" stopColor="#1b3350" /><stop offset=".7" stopColor="#0a1322" /><stop offset="1" stopColor="#050912" /></radialGradient>
+              <radialGradient id="sk-gl" gradientUnits="userSpaceOnUse" cx="30" cy="28" r="64"><stop offset="0" stopColor="#D6EBFF" /><stop offset=".4" stopColor="#86B6E8" /><stop offset="1" stopColor="#2A5280" /></radialGradient>
+            </defs>
             <circle cx="50" cy="50" r="29.6" fill="url(#sk-gb)" />
             {LAND.map((l) => <path key={l.w} className="sk-dots" d={l.d} strokeWidth={l.w} opacity={l.o} />)}
             <path className="sk-india" d={INDIA} />
+            <circle className="sk-ping" cx="49.8" cy="34.9" r="1" /><circle className="sk-ping" cx="49.8" cy="34.9" r="1" />
           </svg>
+          <span className="sk-sunflare"></span>
         </div>
+        {OPEN_VF && (
+          <div ref={el('vf')} className="opn" aria-hidden="true">
+            <div ref={el('vfmon')} className="opn-shot">
+              {VF_SHOTS.map((n) => <video key={n} src={`/video/${n}.mp4`} poster={`/video/${n}.jpg`} muted loop playsInline preload="auto" />)}
+            </div>
+            <canvas ref={el('vfcv')} className="opn-cv"></canvas>
+            <span ref={el('vfleak')} className="opn-leak"></span>
+            <span ref={el('vfclap')} className="opn-clap"><i></i><i></i></span>
+            <span className="opn-lens"><b>50MM</b>F/1.8<b>ISO 800</b>24 FPS<b>4K</b></span>
+            <span ref={el('vfvu')} className="opn-vu"><i></i><i></i></span>
+            <span className="opn-slate"><em>LASTFRAME STUDIO</em><b>SCENE <i ref={el('vfsc')}>01</i></b><b>TAKE 01</b></span>
+            <span ref={el('vfaf')} className="opn-af"><i></i><i></i><i></i><i></i><b>AF</b></span>
+            <span className="opn-c tl"></span><span className="opn-c tr"></span><span className="opn-c bl"></span><span className="opn-c br"></span>
+            <span className="opn-rec"><i></i>REC</span>
+            <span ref={el('vftc')} className="opn-tc">00:00:00:00</span>
+            <span className="opn-bar"><i ref={el('vffoc')}></i></span>
+          </div>
+        )}
         <span ref={el('haze')} className="sk-haze" aria-hidden="true"></span>
         <span ref={el('meteors')} className="sk-meteors" aria-hidden="true"><i></i><i></i></span>
         <div ref={el('clouds')} className="sk-clouds" aria-hidden="true">
@@ -644,6 +984,20 @@ export default function Hero() {
         <span ref={el('rays')} className="sk-rays" aria-hidden="true"></span>
         <span ref={el('sun')} className="sk-sun" aria-hidden="true"></span>
         <span ref={el('flash')} className="sk-flash" aria-hidden="true"></span>
+        {CUT_REVEAL && (
+          <div ref={el('cut')} className="cut" aria-hidden="true">
+            <span className="opn-c tl"></span><span className="opn-c tr"></span><span className="opn-c bl"></span><span className="opn-c br"></span>
+            <div ref={el('cutstrip')} className="cut-strip">
+              <div ref={el('cuttrack')} className="cut-track">
+                {CUT_FILMS.map((f, i) => <span key={i} className="cut-fr"><img src={f.poster} alt="" decoding="async" /></span>)}
+                <span className="cut-fr last"></span>
+                <span className="cut-fr lead"></span>
+                {CUT_TAIL.map((n) => <span key={n} className="cut-fr tail"><video src={`/video/3d/${n}.mp4`} poster={`/video/3d/${n}.jpg`} muted loop playsInline preload="auto" /></span>)}
+              </div>
+            </div>
+            <span className="cut-cap"><i></i><b className="r">REC</b><b className="c">CUT</b><em ref={el('cuttc')}>00:00:00:00</em></span>
+          </div>
+        )}
         <img ref={el('logo')} className="sk-logo" src="/brand/logo-light.svg" alt="" aria-hidden="true" />
         <span ref={el('skip')} className="sk-skip" aria-hidden="true">Skip ▸</span>
 

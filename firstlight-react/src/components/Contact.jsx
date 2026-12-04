@@ -58,16 +58,16 @@ function BriefForm({ live, shape }) {
   const onInput = (e) => {
     const flds = [...e.currentTarget.querySelectorAll('.fld')]
     let n = 0
-    flds.forEach((f) => { const v = f.querySelector('input,select,textarea'); const full = !!(v && v.value.trim()); f.dataset.full = full ? '1' : ''; n += full })
+    flds.forEach((f) => { const v = f.querySelector('input,select,textarea'); const full = v?.type === 'radio' ? !!f.querySelector('input:checked') : !!(v && v.value.trim()); f.dataset.full = full ? '1' : ''; n += full })
     e.currentTarget.style.setProperty('--fill', (n / flds.length).toFixed(3))
   }
   const onSubmit = (e) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const g = (k) => (f.get(k) || '').toString().trim()
-    const subject = `Brief: ${g('looking') || 'Ad film'} — ${g('company') || g('name')}`
+    const subject = `Brief: ${g('looking') || 'Ad film'} — ${g('name') || g('phone')}`
     const body = [
-      `Name: ${g('name')}`, `Email: ${g('email')}`, `Phone: ${g('phone')}`, `Company: ${g('company')}`,
+      `Phone: ${g('phone')}`, `Name: ${g('name')}`, `Email: ${g('email')}`,
       `Looking for: ${g('looking')}`, `Runs on: ${shape.use} (${shape.label})`, '', g('message'),
     ].join('\n')
     // the one conversion on the site — mark generate_lead as a key event in GA to see it in the reports
@@ -80,24 +80,21 @@ function BriefForm({ live, shape }) {
       <span className="clapstick" aria-hidden="true"></span>
       <span className="bf-stick" aria-hidden="true"></span>
       <span className="bf-perf bf-l" aria-hidden="true"></span><span className="bf-perf bf-r" aria-hidden="true"></span>
-      <div className="bf-head">
-        <h3>Send a brief</h3>
-        <span className="bf-rec" aria-hidden="true"><i></i>REC <b ref={tc}>00:00:00:00</b></span>
-      </div>
+      {/* the "Send a brief" title was removed 2026-12-03 (the button says it); the REC clock in it was already hidden */}
       <p className="mk-runs">Runs on <b key={shape.k}>{shape.use} · {shape.label}</b></p>
+      {/* 2026-12-03: the Company field was removed, the card widened, and "I'm looking for" became chips instead of a dropdown */}
+      {/* 2026-12-04: only the phone number is required, and it leads; name + email share the second row */}
+      <div className="fld"><label htmlFor="bf-phone">Phone *</label><input id="bf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" /></div>
       <div className="row2">
-        <div className="fld"><label htmlFor="bf-name">Name *</label><input id="bf-name" name="name" required autoComplete="name" /></div>
-        <div className="fld"><label htmlFor="bf-company">Company</label><input id="bf-company" name="company" autoComplete="organization" /></div>
+        <div className="fld"><label htmlFor="bf-name">Name</label><input id="bf-name" name="name" autoComplete="name" /></div>
+        <div className="fld"><label htmlFor="bf-email">Email</label><input id="bf-email" name="email" type="email" autoComplete="email" /></div>
       </div>
-      <div className="row2">
-        <div className="fld"><label htmlFor="bf-email">Email *</label><input id="bf-email" name="email" type="email" required autoComplete="email" /></div>
-        <div className="fld"><label htmlFor="bf-phone">Phone</label><input id="bf-phone" name="phone" type="tel" autoComplete="tel" /></div>
+      <div className="fld" role="radiogroup" aria-labelledby="bf-looking-l">
+        <span className="bf-lab" id="bf-looking-l">I'm looking for</span>
+        <div className="bf-chips">
+          {LOOKING.map((o) => <label key={o} className="bf-chip"><input type="radio" name="looking" value={o} /><span>{o}</span></label>)}
+        </div>
       </div>
-      <div className="fld"><label htmlFor="bf-looking">I'm looking for *</label>
-          <select id="bf-looking" name="looking" required defaultValue="">
-            <option value="" disabled>Choose…</option>
-            {LOOKING.map((o) => <option key={o}>{o}</option>)}
-          </select></div>
       <div className="fld"><label htmlFor="bf-msg">The product, the audience, the deadline</label>
         <textarea id="bf-msg" name="message" placeholder="A few lines is plenty — we'll write the full brief with you." /></div>
       <button className="btn btn-amber sub" type="submit">Send the brief</button>

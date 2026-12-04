@@ -58,8 +58,10 @@ export const workFilms = [
     art: 'linear-gradient(165deg,#1b1b1f,#4a4a55)', ...W('interview') },
   { no: 'PRJ 08', title: 'The Edit Suite', cat: 'Making-of & Process Films', kind: 'Behind the scenes', meta: '2026 · 00:35', tc: '00:35',
     art: 'linear-gradient(165deg,#2a2622,#8a6a4a)', ...W('edit') },
-  { no: 'PRJ 09', title: 'Studio Light', cat: 'Brand Teasers', kind: 'Teaser', meta: '2025 · 00:20', tc: '00:20',
-    art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('studio2') },
+  // 2026-12-04: our own film "Barbarik" in place of the stock "Studio Light" teaser. Like Snow Gate: clip = silent 10 s loop,
+  // full = the whole film with sound (re-encoded to ~20 MB; the 57 MB original is in video-originals/, outside public/)
+  { no: 'PRJ 09', title: 'Barbarik', cat: 'Animated Mythological Films', kind: 'Animated film', meta: '2026 · 03:58', tc: '03:58',
+    art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('barbarik'), full: '/video/work/barbarik-full.mp4' },
 ]
 
 // six visual tiles — title + tag only, the picture does the talking

@@ -92,12 +92,12 @@ const FRAG = /* glsl */`
     gl_FragColor = vec4(vCol * a, a);
   }`
 
-function titleTexture(title, k, n) {
+function titleTexture(title, k, n, light) {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 200; const g = c.getContext('2d')
   g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillStyle = '#FFC46E'; g.font = '500 34px "Spline Sans Mono", monospace'
+  g.fillStyle = light ? '#B97708' : '#FFC46E'; g.font = '500 34px "Spline Sans Mono", monospace'
   g.fillText(`FILM ${String(k + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`.split('').join(' '), 1024, 40)
-  g.fillStyle = '#F2F1EC'; g.font = '800 120px "Big Shoulders Display", sans-serif'
+  g.fillStyle = light ? '#191A16' : '#F2F1EC'; g.font = '800 120px "Big Shoulders Display", sans-serif'
   g.fillText(title.toUpperCase(), 1024, 135)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
@@ -143,7 +143,7 @@ export function createParticles3d(host, films, { getPointer } = {}) {
     const tmat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 })
     const title = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.25, W * 1.25 * 200 / 2048), tmat)
     title.position.y = -H / 2 - 1.25; group.add(title)
-    fonts.then(() => { tmat.map = titleTexture(film.title || '', k, films.length); tmat.needsUpdate = true })
+    fonts.then(() => { tmat.map = titleTexture(film.title || '', k, films.length, !!host.closest('.hx-light')); tmat.needsUpdate = true })
     return { k, v, group, mat, tmat, title }
   })
 

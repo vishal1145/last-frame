@@ -14,11 +14,13 @@ const smallClip = (src) => (src && /^\/video\/[^/]+\.mp4$/.test(src) && SMALL.ha
 const SMALL = new Set(['coffee.mp4', 'embers.mp4', 'interview.mp4', 'perfume.mp4', 'runway.mp4', 'sneakers.mp4', 'unboxing.mp4'])
 
 const VERT = /* glsl */`
-  uniform float uLift;
+  uniform float uLift, uZ, uCone;
   varying vec2 vUv;
   void main() {
     vUv = uv;
     vec3 p = position;
+    /* the tunnel is a cone: each panel leans in with the wall (the mesh's own scale carries the taper at its centre) */
+    p.xy *= max(.02, 1. - (uZ - p.z) / uCone) / max(.02, 1. - uZ / uCone);
     p.xy *= 1.0 - uLift * .16; // a hovered frame comes off the wall, toward the axis
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`
@@ -33,27 +35,17 @@ const FRAG = /* glsl */`
     float aa = fwidth(d) * 1.2;
     float shape = 1. - smoothstep(-aa, aa, d);
     if (shape < .01) discard;
-    /* every frame is a piece of 35mm film: a dark base with sprocket holes along both long edges, the picture between */
-    float band = .095, ev = min(vUv.y, 1. - vUv.y);
-    vec2 iuv = vec2(vUv.x, clamp((vUv.y - band) / (1. - 2. * band), 0., 1.));
+    /* a clean frame: the picture edge to edge (no sprocket band), cropped to cover */
+    vec2 iuv = vec2(.5 + (vUv.x - .5) * min(1., uAspect / 1.7778), vUv.y);
     vec3 col = texture2D(map, iuv).rgb;
     if (uMix > .001) col = mix(col, texture2D(vmap, iuv).rgb, uMix);
     float lum = dot(col, vec3(.299, .587, .114));
     col = mix(col, vec3(lum) * vec3(1.08, .86, .62), uDepth * .5) * (1. - uDepth * .3); /* far frames: a warm, quieter grade */
     col *= 1. + .14 * uLit;
-    float pic = smoothstep(band - .004, band + .004, ev);
-    vec3 base = mix(vec3(.07, .055, .04), vec3(.42, .27, .09), uLit * .8);
-    float pitch = .17, hx = mod(p.x + 10., pitch) - pitch * .5, hy = ev - band * .5;
-    float hole = rbox(vec2(hx, hy), vec2(.036, .022), .009);
-    float ha = fwidth(hole) * 1.2;
-    float inHole = (1. - smoothstep(-ha, ha, hole)) * (1. - pic);
-    float holeRim = (1. - smoothstep(0., .008 + ha, abs(hole))) * (1. - pic);
-    col = mix(base, col, pic);
-    col = mix(col, vec3(1., .78, .45), holeRim * (.18 + .55 * uLit));
     float rim = 1. - smoothstep(0., .014 + aa, -d);
     vec3 rimCol = mix(vec3(.95, .94, .9), vec3(1., .77, .43), uLit);
     col = mix(col, rimCol, rim * (.2 + .6 * uLit));
-    gl_FragColor = vec4(col, shape * uAlpha * (1. - inHole * .92)); /* the holes are see-through */
+    gl_FragColor = vec4(col, shape * uAlpha);
   }`
 
 export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
@@ -70,6 +62,9 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
 
   // the tunnel: rings of PER frames; each ring twisted a little further, so the walls spiral
   const R = 5, PER = 8, RINGS = 14, LEN = 4.6, GAP = 1.5, D = LEN + GAP, SPAN = RINGS * D, NEAR = 1.2
+  // a cone, not a pipe: the wall narrows steadily to a point CONE ahead, where the light sits ("ice cream cone")
+  const CONE = SPAN * .7, MOUTH = 1.12
+  const taper = (zd) => Math.max(.02, 1 - zd / CONE)
   const dA = (Math.PI * 2 / PER) * .78, H = R * dA // a frame's height, across the wall (gaps between neighbours)
   // one bent panel, shared: across the wall it follows the circle, along the tunnel it runs straight (the picture runs along z)
   const geo = (() => {
@@ -99,10 +94,10 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
 
   const frames = []
   for (let j = 0; j < RINGS; j++) for (let k = 0; k < PER; k++) {
-    const film = (j * PER + k * 3) % films.length
+    const film = (j * PER + k) % films.length // consecutive films round a ring, the next ring carries on: no repeats nearby
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { map: { value: posters[film] }, vmap: { value: posters[film] }, uMix: { value: 0 }, uDepth: { value: 0 }, uAlpha: { value: 0 }, uLit: { value: 0 }, uLift: { value: 0 }, uAspect: { value: LEN / H } },
+      uniforms: { map: { value: posters[film] }, vmap: { value: posters[film] }, uMix: { value: 0 }, uDepth: { value: 0 }, uAlpha: { value: 0 }, uLit: { value: 0 }, uLift: { value: 0 }, uZ: { value: 0 }, uCone: { value: CONE }, uAspect: { value: LEN / H } },
     })
     const mesh = new THREE.Mesh(geo, mat)
     mesh.rotation.z = (k / PER) * Math.PI * 2 + j * .34
@@ -112,8 +107,8 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
 
   // amber dust drifting toward the camera: depth you can feel between the walls
   const DUST = 380
-  const dpos = new Float32Array(DUST * 3)
-  for (let i = 0; i < DUST; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * R * .92; dpos.set([Math.cos(a) * r, Math.sin(a) * r, -Math.random() * SPAN], i * 3) }
+  const dpos = new Float32Array(DUST * 3), dbase = new Float32Array(DUST * 2) // dbase: where each mote sits across the mouth; it closes in with the cone
+  for (let i = 0; i < DUST; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * R * .92; dbase.set([Math.cos(a) * r, Math.sin(a) * r], i * 2); dpos[i * 3 + 2] = -Math.random() * CONE }
   const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3))
   const dmat = new THREE.PointsMaterial({ color: 0xffc46e, size: .045, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending })
   const dust = new THREE.Points(dgeo, dmat); scene.add(dust)
@@ -126,13 +121,13 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
     g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
   })()
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 }))
-  glow.position.z = -SPAN * .55; glow.scale.setScalar(SPAN * .42); scene.add(glow)
+  glow.position.z = -CONE * .97; glow.scale.setScalar(CONE * .3) // the light at the cone's tip; scene.add(glow)
 
   let vw = 0, vh = 0, sx = 1
   const size = () => {
     vw = host.clientWidth || innerWidth; vh = host.clientHeight || innerHeight
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh
-    sx = Math.min(1.9, Math.max(1, vw / vh * .95)) // an elliptic tunnel as wide as the screen (no blank sides on wide screens)
+    sx = 1 // a true circle ("circle ki tarah nahi dikh raha"): the old screen-wide stretch turned with the spin, so the rings read as a leaning oval
     tube.scale.set(sx, 1, 1); dust.scale.set(sx, 1, 1)
     camera.updateProjectionMatrix()
   }
@@ -175,15 +170,18 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
       for (const f of frames) {
         const zd = NEAR + (((f.j * D - travel) % SPAN) + SPAN) % SPAN // distance ahead of the camera
         f.mesh.position.z = -zd
-        const fog = sstep(SPAN * .62, SPAN * .3, zd) * sstep(LEN * .25, LEN * 1.1, zd) // far ones (behind the headline) and near ones (filling the screen) fade out
+        const tz = taper(zd) * MOUTH
+        f.mesh.scale.set(tz, tz, 1)
+        const fog = sstep(CONE * .97, CONE * .8, zd) * sstep(LEN * .25, LEN * 1.1, zd) // they run all the way to the tip; the last ones melt into its light, near ones (filling the screen) fade out
         const pulse = Math.pow(Math.max(0, Math.sin(now * .001 * f.sp + f.ph)), 8)
         f.lift += ((f === hover ? 1 : 0) - f.lift) * .12
         const u = f.mat.uniforms
         u.uAlpha.value = la * fog // solid: no dark stage showing through the film
         const wv = Math.exp(-Math.pow((zd - waveZ) / 5, 2))
         u.uLit.value = Math.max(pulse * .6, f.lift, wv * .9)
-        u.uDepth.value = clamp01((zd - LEN * 2) / (SPAN * .45))
+        u.uDepth.value = clamp01((zd - LEN * 2) / (CONE * .75))
         u.uLift.value = f.lift
+        u.uZ.value = zd
         f.mesh.renderOrder = -Math.round(zd * 10)
         if (fog > .5) near.push([zd, f])
       }
@@ -207,7 +205,7 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
 
       // dust drifts toward the camera with the flight
       const arr = dgeo.attributes.position.array, step = dt * (D / 1700) * (1 - slow * .8) * 1.4
-      for (let i = 2; i < arr.length; i += 3) { arr[i] += step; if (arr[i] > 0) arr[i] -= SPAN }
+      for (let i = 2, b = 0; i < arr.length; i += 3, b += 2) { arr[i] += step; if (arr[i] > 0) arr[i] -= CONE; const t = taper(-arr[i]) * MOUTH; arr[i - 2] = dbase[b] * t; arr[i - 1] = dbase[b + 1] * t }
       dgeo.attributes.position.needsUpdate = true
       dmat.opacity = .7 * la
 

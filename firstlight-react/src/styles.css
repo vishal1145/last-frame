@@ -528,7 +528,7 @@ footer.wrapfoot{position:relative}
 .credits a::before{content:"\2192";position:absolute;left:0;top:50%;line-height:1;opacity:0;color:var(--amber-deep);transform:translate(-8px,-50%);transition:.25s} /* centred on the text, not on its baseline */
 .credits a:hover{color:var(--amber-deep);padding-left:20px}
 .credits a:hover::before{opacity:1;transform:translate(0,-50%)}
-.cred-base{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px 24px;
+.cred-base{margin-top:16px;padding-bottom:16px;border-bottom:1px solid var(--line);display:flex;justify-content:flex-end;gap:12px 24px;
   flex-wrap:wrap;align-items:center;font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--ink-2)}
 /* the horizon: giant wordmark on the page's bottom edge; the film plays INSIDE the letters (first light through the type).
    An inline SVG draws the word as <text>; the same text is a clipPath on a <foreignObject> that holds the video. */
@@ -1206,7 +1206,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 /* the text and the brief sit over the canvas; the open space between them belongs to the strip (hover, click) */
 .mk>.gut{position:relative;z-index:1;pointer-events:none}
 .mk>.gut :is(a,button,input,select,textarea,label,form){pointer-events:auto}
-.rb-ui{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(28px,4vw,72px);align-items:start;min-height:clamp(660px,90vh,880px)}
+.rb-ui{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(28px,4vw,72px);align-items:start;min-height:clamp(660px,90vh,880px)}
 .mk .sec-h{color:#F2F1EC;max-width:none;text-shadow:0 2px 30px rgba(0,0,0,.85),0 0 60px rgba(0,0,0,.9)}
 .mk .sec-h .ser{color:var(--amber)}
 .mk-head{margin-bottom:0;scroll-margin-top:84px}
@@ -1236,7 +1236,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 .rb-now{margin:14px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8F8C80}
 .rb-now b{color:var(--amber);font-weight:500;display:inline-block;animation:mkIn .4s ease-out both}
 @keyframes mkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.rb-right{padding-top:30px;align-self:center} /* room for the clapstick above the board */
+.rb-right{padding-top:0;align-self:center} /* was 30px of room for the clapstick; it is gone, and the extra made the gap above the form bigger than below */
 .mk .bform{scroll-margin-top:96px}
 .mk-runs{margin:8px 0 2px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8F8C80;line-height:1.6}
 .mk-runs b{color:var(--amber);font-weight:500;display:inline-block;animation:mkIn .4s ease-out both}
@@ -1361,3 +1361,70 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
   .mk .bf-rec{font-size:9.5px}
 }
 @media(prefers-reduced-motion:reduce){.mk .bf-rec i,.mk .bform .sub:hover::before{animation:none}}
+
+/* ---- brief form, simple ("make it simple form"): a plain card — no clapper sticks, sprocket holes, REC clock or "runs on" line ---- */
+.mk .bform .clapstick,.mk .bform .bf-stick,.mk .bform .bf-perf,.mk .bform .bf-rec,.mk .bform .mk-runs{display:none}
+.mk .bform{padding:14px 20px 20px;border-radius:14px;background:rgba(18,17,14,.92);box-shadow:0 30px 60px -30px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.1)}
+.mk .bform .bf-head{margin-bottom:6px}
+.mk .bform .row2{gap:14px;margin-top:0}
+.mk .bform .fld,.mk .bform .row2:first-of-type .fld,.mk .bform .mk-runs+.row2 .fld{margin:14px 0 0;padding:0;border:0;background:none}
+.mk .bform .row2 .fld+.fld{margin-left:0}
+.mk .bform .fld::after{display:none}
+.mk .bform .fld:focus-within{background:none}
+.mk .bform .fld label{font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:#C9C6B8;margin-bottom:6px}
+.mk .bform .fld:focus-within label{color:#F2F1EC}
+.mk .bform input,.mk .bform textarea,.mk .bform select{border:1px solid rgba(242,241,236,.2);border-radius:8px;padding:11px 12px;background-color:rgba(255,255,255,.04);font-size:15.5px;transition:border-color .15s,box-shadow .15s}
+.mk .bform input:focus,.mk .bform textarea:focus,.mk .bform select:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,160,19,.2)}
+.mk .bform select{background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%}
+.mk .bform textarea{min-height:96px}
+.mk .bform .sub{margin-top:20px;border-radius:8px}
+.mk .bform .sub::before{display:none}
+@media(max-width:520px){
+  .mk .bform{padding:22px 18px 20px}
+  .mk .bform .row2{gap:0}
+  .mk .bform .row2 .fld+.fld{margin-top:14px}
+}
+
+/* wider card + "I'm looking for" as chips (2026-12-03): radios drawn as pills, the chosen one in amber */
+@media(max-width:940px){.mk .bform{max-width:600px}}
+.mk .bform>.fld:first-of-type{margin-top:0} /* no title above it any more */
+.mk .bform .sub{margin-top:16px}
+@media(max-width:520px){.mk .bform{padding:11px 14px 16px}}
+.mk .bform .bf-lab{display:block;font-family:var(--body);font-size:13px;color:#C9C6B8;margin-bottom:8px}
+.mk .bform .fld:focus-within .bf-lab{color:#F2F1EC}
+.mk .bform .bf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mk .bform .fld label.bf-chip{position:relative;display:inline-flex;margin:0;cursor:pointer}
+.mk .bform .bf-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.mk .bform .bf-chip span{display:block;padding:9px 16px;border-radius:99px;border:1px solid rgba(242,241,236,.22);background:rgba(255,255,255,.04);color:#E4E1D5;font-size:14.5px;line-height:1.2;white-space:nowrap;transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+.mk .bform .bf-chip:hover span{border-color:rgba(242,241,236,.5);color:#F2F1EC}
+.mk .bform .bf-chip input:checked+span{background:var(--amber);border-color:var(--amber);color:#191A16;font-weight:600}
+.mk .bform .bf-chip input:focus-visible+span{box-shadow:0 0 0 3px rgba(232,160,19,.35)}
+@media(prefers-reduced-motion:reduce){.mk .bform .bf-chip span{transition:none}}
+
+/* ---- direct lines as two pills ("its not looking good" x2): WhatsApp is the same green button as the nav, email its outlined twin ---- */
+.mk-reach{gap:10px;margin-top:26px;align-items:center}
+.mk-reach li{position:relative;flex-direction:row;align-items:center;gap:8px;padding:9px 18px 9px 14px;border:0;border-radius:99px;color:#F2F1EC;
+  box-shadow:inset 0 0 0 1.5px rgba(242,241,236,.6);background:rgba(12,11,9,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:transform .3s cubic-bezier(.16,1,.3,1),background-color .2s,color .2s,box-shadow .3s}
+.mk-reach li:hover,.mk-reach li:focus-within{transform:translateY(-2px);background:#F2F1EC;color:#191A16;box-shadow:inset 0 0 0 1.5px #F2F1EC,0 14px 24px -12px rgba(242,241,236,.5)}
+.mk-reach li:nth-child(2){background:#25D366;color:#0B2E16;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.mk-reach li:nth-child(2):hover,.mk-reach li:nth-child(2):focus-within{background:#2EE673;color:#0B2E16;box-shadow:0 14px 24px -10px rgba(37,211,102,.9)}
+.mk-reach span{font-size:0;letter-spacing:0;gap:0;color:inherit} /* the icon says it; the word label is dropped */
+.mk-reach span svg,.mk-reach li:nth-child(2) span svg{width:17px;height:17px;color:inherit}
+.mk-reach a,.mk-reach a:hover{color:inherit;font-size:14.5px;font-weight:600;text-shadow:none;outline:0;white-space:nowrap}
+.mk-reach a::before{content:"";position:absolute;inset:0;border-radius:99px} /* the whole pill is the link */
+.mk-reach a:focus-visible::before{box-shadow:0 0 0 3px var(--amber)}
+@media(prefers-reduced-motion:reduce){.mk-reach li{transition:none}.mk-reach li:hover,.mk-reach li:focus-within{transform:none}}
+
+/* ---- footer wordmark as a timeline: the name waits in ink, a playhead runs across it and every letter it has passed is rolling film ---- */
+.horizon .giant-fallback{fill:var(--ink);stroke:none}
+.horizon .giant-wrap{pointer-events:auto;cursor:ew-resize;animation:none}
+.horizon .giant-cells{position:relative;height:260px;overflow:hidden;background:var(--ink)}
+.horizon .giant-cell{position:absolute;top:0;height:100%;object-fit:cover;filter:saturate(1.15) contrast(1.06) brightness(.97)}
+.horizon .giant-svg text.giant-edge{fill:none;stroke:rgba(25,26,22,.3);stroke-width:1} /* keeps a pale film from melting into the page */
+.horizon .giant-head{will-change:transform}
+.horizon .giant-head line{stroke:var(--amber);stroke-width:1.6;filter:drop-shadow(0 0 4px rgba(232,160,19,.7))}
+.horizon .giant-head path{fill:var(--amber)}
+.horizon .giant-svg text.giant-tc{font:500 8.5px/1 'Spline Sans Mono',monospace;letter-spacing:.14em;fill:var(--amber-deep,#B97708);stroke:none}
+.horizon .giant-head.flip .giant-tc{text-anchor:end;transform:translateX(-20px)}
+.horizon .giant-head.end .giant-tc{fill:var(--ink);font-weight:600}
