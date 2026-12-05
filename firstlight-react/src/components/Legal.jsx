@@ -18,7 +18,7 @@ const PAGES = {
       ['External links', 'The site may link to other websites. We do not control them and are not responsible for their content or practices.'],
       ['Governing law', 'These terms are governed by the laws of India.'],
       ['Changes', 'We may update these terms from time to time. The date at the top of this page shows the latest version.'],
-      ['Contact', <>Questions? Write to {mail}.</>],
+      ['Contact', <>Questions? Write to {mail}</>],
     ],
   },
   privacy: {
@@ -33,7 +33,7 @@ const PAGES = {
       ['Third-party services', "The site loads fonts from Google Fonts and the Google Analytics script, and sends usage events to Mixpanel's servers in the European Union, which means your browser shares your IP address with Google and Mixpanel when a page opens. Google's and Mixpanel's own privacy policies apply to those requests. Email you send us is also handled by your and our email providers."],
       ['Keeping and deleting information', 'We keep project emails only as long as we need them for the work and our records. You can ask us to access, correct or delete your information at any time.'],
       ['Changes', 'We may update this policy from time to time. The date at the top of this page shows the latest version.'],
-      ['Contact', <>For any privacy request, write to {mail}.</>],
+      ['Contact', <>For any privacy request, write to {mail}</>],
     ],
   },
 }

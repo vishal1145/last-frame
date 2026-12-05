@@ -103,6 +103,40 @@ function BriefForm({ live, shape }) {
   )
 }
 
+// The light contact stage (2026-12-05, "background me kuchh creativity add kro"): the section seen through a camera — frame corners and
+// thirds lines, a big aperture turning slowly behind the heading, a lens barrel of tick marks turning the other way behind the form,
+// a REC light with a running timecode, and a soft pool of amber light that follows the pointer.
+const pad2 = (n) => String(n).padStart(2, '0')
+const FX_A = ['b02', 's04', 'b06', 's09', 'b13', 's01', 'b08', 's11'], FX_B = ['s06', 'b04', 's12', 'b10', 's03', 'b01', 's08', 'b12']
+function ContactFx() {
+  const ref = useRef(null), tc = useRef(null)
+  useEffect(() => {
+    const el = ref.current, host = el.parentElement
+    const move = (e) => { const r = host.getBoundingClientRect(); el.style.setProperty('--px', `${e.clientX - r.left}px`); el.style.setProperty('--py', `${e.clientY - r.top}px`); el.classList.add('lit') }
+    const leave = () => el.classList.remove('lit')
+    host.addEventListener('pointermove', move); host.addEventListener('pointerleave', leave)
+    let on = false, f = 0
+    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting }, { threshold: 0 }); io.observe(host)
+    const id = setInterval(() => { if (!on || !tc.current) return; f += 3; const s = Math.floor(f / 24); tc.current.textContent = `${pad2(Math.floor(s / 3600) % 100)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}:${pad2(f % 24)}` }, 125)
+    return () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); io.disconnect(); clearInterval(id) }
+  }, [])
+  return (
+    <div className="mk-fx" ref={ref} aria-hidden="true">
+      <span className="fx-pool"></span>
+      {/* 2026-12-05 ("pta nhi chl rha hai kya creativity hai"): the quiet viewfinder marks were too faint to read as an idea. Now two
+          strips of real film run across the top and bottom of the section, our own frames in them, moving in opposite directions. */}
+      {[['top', FX_A], ['bot', FX_B]].map(([k, list]) => (
+        <div className={`fx-strip fx-${k}`} key={k}>
+          <div className="fx-run">
+            {[0, 1, 2, 3].map((r) => list.map((n) => <span className="fx-fr" key={r + n}><img src={`/video/real/${n}.jpg`} alt="" loading="lazy" decoding="async" /></span>))}
+          </div>
+        </div>
+      ))}
+      <span className="fx-rec"><b></b>REC <em ref={tc}>00:00:00:00</em></span>
+    </div>
+  )
+}
+
 export default function Contact() {
   const root = useRef(null), glassHost = useRef(null), region = useRef(null), glass = useRef(null), ptr = useRef({ x: 0, y: 0, in: false })
   const [live, setLive] = useState(false) // on screen: the strip runs, clips play, the clapper claps
@@ -141,6 +175,7 @@ export default function Contact() {
       <div className="mk" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); ptr.current = { x: e.clientX - r.left, y: e.clientY - r.top, in: true } }} onPointerLeave={() => { ptr.current = { ...ptr.current, in: false } }}>
         <span className="mk-bg" aria-hidden="true"></span>
         <div className="sg" ref={glassHost} aria-hidden="true"></div>
+        <ContactFx />
         <div className="gut rail rb-ui">
           <div className="rb-left">
             {/* rewritten 2026-11-26 ("thoda behtar tareeke se likho"): a label, the ask, one line on what happens next, and the direct lines */}
@@ -149,7 +184,7 @@ export default function Contact() {
               <p className="mk-sub">Tell us what you're launching and where it will run. We'll come back with an <strong>idea, a timeline and a quote</strong>.</p>
               <ul className="mk-reach">
                 <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M3.5 5.5h17v13h-17z"/><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7"/></svg>Email</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-                <li><span><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C9.39 3 4 8.38 4 15.02c0 2.12.56 4.19 1.61 6.01L4 29l8.15-1.57a12.03 12.03 0 0 0 3.89.65C22.69 28.08 28 22.7 28 16.05 28 9.4 22.69 3 16.04 3Zm0 22.05c-1.2 0-2.38-.24-3.48-.7l-.5-.2-4.84.93.97-4.7-.22-.5a9.04 9.04 0 0 1-1.4-4.86c0-5 4.07-9.07 9.08-9.07 5.02 0 9.1 4.07 9.1 9.1 0 5-4.08 9-9.07 9Zm5.2-6.77c-.28-.14-1.65-.82-1.9-.91-.26-.1-.44-.14-.63.14-.19.28-.72.9-.88 1.09-.16.19-.32.21-.6.07-.28-.14-1.18-.43-2.24-1.38-.83-.74-1.39-1.65-1.55-1.93-.16-.28-.02-.43.12-.57.13-.12.28-.32.42-.48.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.49-.07-.14-.63-1.52-.87-2.08-.23-.54-.46-.47-.63-.48h-.54c-.19 0-.49.07-.75.35-.26.28-.99.97-.99 2.36 0 1.4 1.02 2.74 1.16 2.93.14.19 2 3.06 4.85 4.29.68.29 1.2.46 1.62.6.68.22 1.3.19 1.79.12.55-.08 1.65-.67 1.89-1.32.23-.65.23-1.21.16-1.32-.07-.12-.26-.19-.54-.33Z"/></svg>WhatsApp</span><a href={WA_URL} target="_blank" rel="noopener noreferrer">Chat with us</a></li>
+                <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</span><a href={WA_URL} target="_blank" rel="noopener noreferrer">Chat with us</a></li>
               </ul>
             </div>
             {/* the film window (sg-region) was removed 2026-11-26 ("remove this, keep word only"); put it back to show a film again */}

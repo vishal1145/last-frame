@@ -5,6 +5,7 @@ import Stats from './components/Stats.jsx'
 import Carousel from './components/Carousel.jsx'
 import Work from './components/Work.jsx'
 import Clients from './components/Clients.jsx'
+import Team from './components/Team.jsx'
 import Services from './components/Services.jsx'
 import Showreel from './components/Showreel.jsx'
 import EditSuite from './components/EditSuite.jsx'
@@ -57,6 +58,7 @@ export default function App() {
       )}
       <Work />
       <Clients />
+      <Team />
       {SHOW_SERVICES && <Services />}
       {SHOW_SHOWREEL && <Showreel />}
       {SHOW_EDIT_SUITE && <EditSuite />}

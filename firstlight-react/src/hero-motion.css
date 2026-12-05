@@ -517,3 +517,19 @@ html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 
 /* 2026-12-04: no star dots behind the tunnel ("abhi white dot dikh rhe hai") — the star canvas fades out once the tunnel is up */
 #call.tn-on .sk-canvas,#call.tn-on .sk-starsky,#call.settled.lift .sk-canvas,#call.settled.lift .sk-starsky,#call.live.lift .sk-canvas,#call.live.lift .sk-starsky{opacity:0!important;transition:opacity .5s}
+/* 2026-12-05 (user: "remove this section except button"): the "We cut … that sell." headline is off screen — only the button sits on the
+   tunnel. The h1 stays in the page for search engines and screen readers. Delete this rule to bring the headline back. */
+#call .vf-h{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;filter:none!important}
+
+/* 2026-12-05: the hero button, third place. On the tunnel's centre it either sat like a sticker (the slab) or hid / muddled the far end
+   (the round disc, solid then see-through — "weird"). So it leaves the centre: an amber pill at the foot of the hero, where a
+   "go on down" button belongs, and the whole tunnel stays clear. */
+.dv-copy.tn .vf-cta,.vf-cta{margin-top:0;translate:0 calc(50svh - 112px)}
+.vf-btn{gap:12px;padding:15px 22px 15px 28px;border-radius:99px;background:#E8A013;color:#120C07;font-weight:600;letter-spacing:.18em;
+  box-shadow:0 0 0 6px rgba(5,5,5,.55),0 0 0 7px rgba(232,160,19,.45),0 18px 44px -12px rgba(232,160,19,.7)}
+.vf-btn br{display:none}
+.vf-btn i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#120C07;color:#E8A013;font-size:14px;line-height:1;animation:vfnudge 1.6s ease-in-out infinite}
+@keyframes vfnudge{50%{translate:0 4px}}
+.vf-btn:hover{background:#F2F1EC;color:#120C07;box-shadow:0 0 0 6px rgba(5,5,5,.55),0 0 0 7px rgba(242,241,236,.6),0 18px 44px -12px rgba(242,241,236,.5)}
+@media(max-width:600px){.vf-btn{padding:13px 16px 13px 20px}}
+@media(prefers-reduced-motion:reduce){.vf-btn i{animation:none}}

@@ -154,8 +154,8 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
       cam.x += ((P.in ? P.x / vw - .5 : 0) - cam.x) * .04; cam.y += ((P.in ? P.y / vh - .5 : 0) - cam.y) * .04
       camera.position.set(cam.x * 1.1, -cam.y * .8, 0); camera.lookAt(-cam.x * .6, cam.y * .45, -20)
       camera.rotation.z += cam.x * .06
-      travel += dt * (D / 1700) * (1 - slow * .8)
-      spin += dt * .00024 * (1 - slow * .85) // a full turn in ~26 s (was ~2 min: "bhut slow round"), easing off under a hovered frame
+      travel += dt * (D / 800) * (1 - slow * .8)
+      spin += dt * .00036 * (1 - slow * .85) // 2026-12-05 "thoda fast": about 1.5x on both the fly-through and the turn — a full turn in ~17 s, was ~26 s (was ~2 min: "bhut slow round"), easing off under a hovered frame
       tube.rotation.z = spin + Math.sin(now * .00035) * .12 // with a slow sway, so the turn breathes instead of ticking
 
       if (!P.in) hover = null
@@ -204,7 +204,7 @@ export function createTunnel3d(host, films, { getPointer, alpha, onPick }) {
       }
 
       // dust drifts toward the camera with the flight
-      const arr = dgeo.attributes.position.array, step = dt * (D / 1700) * (1 - slow * .8) * 1.4
+      const arr = dgeo.attributes.position.array, step = dt * (D / 800) * (1 - slow * .8) * 1.4
       for (let i = 2, b = 0; i < arr.length; i += 3, b += 2) { arr[i] += step; if (arr[i] > 0) arr[i] -= CONE; const t = taper(-arr[i]) * MOUTH; arr[i - 2] = dbase[b] * t; arr[i - 1] = dbase[b + 1] * t }
       dgeo.attributes.position.needsUpdate = true
       dmat.opacity = .7 * la

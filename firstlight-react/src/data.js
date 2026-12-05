@@ -129,3 +129,11 @@ export const tilesA2 = [
   { k: 'clip', t: 'Fireside · brand film', shape: 'desk', clip: '/video/sm/embers.mp4', poster: '/video/sm/embers.jpg' },
   { k: 'type', t: 'Streetwear · title card', w: 'Bold', shape: 'desk' },
 ]
+
+// 2026-12-05: the Team section ("The people behind the frame"). Placeholder people — swap in the real names, roles and lines.
+// photo: put the picture in public/team/ and write its path here, e.g. '/team/asha.jpg' (portrait, about 800×1000). Empty = initials.
+export const team = [
+  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.' },
+  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.' },
+  { name: 'Producer Name', role: 'Creative Producer', photo: '', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.' },
+]

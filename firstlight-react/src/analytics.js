@@ -50,7 +50,7 @@ export const track = (name, params) => {
 // at 90 % of the page, so this is what shows how far down people get. Register `section` as an event-scoped custom
 // dimension in GA (Admin → Custom definitions) to break the event down per section in the reports; Mixpanel breaks it down
 // by the property as it is.
-const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', 'wrap-sec': 'contact', legal: 'legal' }
+const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', team: 'team', 'wrap-sec': 'contact', legal: 'legal' }
 export const watchSections = () => {
   if (!(GA_ON || MP_ON) || typeof IntersectionObserver === 'undefined') return () => {}
   const seen = new Set()

@@ -173,6 +173,17 @@ function pathFrom(pts, r = 14) {
   return d
 }
 
+// the hero button: glide down to the film cards (2026-12-05, "slide hokr nhi aa rha hai" — the browser's own anchor jump was instant
+// here), landing with the cards right under the nav. Our own eased scroll, so it works whatever the browser's smooth-scroll setting.
+const slideToFilms = (e) => {
+  const el = document.getElementById('films'); if (!el) return
+  e.preventDefault()
+  const from = scrollY, to = Math.max(0, el.getBoundingClientRect().top + scrollY - 80), t0 = performance.now(), dur = Math.min(1400, 700 + Math.abs(to - from) * .5)
+  const root = document.documentElement, prev = root.style.scrollBehavior; root.style.scrollBehavior = 'auto'
+  const step = (now) => { const k = Math.min(1, (now - t0) / dur), e2 = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; scrollTo(0, from + (to - from) * e2); if (k < 1) requestAnimationFrame(step); else { root.style.scrollBehavior = prev; history.replaceState(null, '', '#films') } }
+  requestAnimationFrame(step)
+}
+
 export default function Hero() {
   const sec = useRef(null), cv = useRef(null)
   const R = useRef({}) // scene element refs by name
@@ -599,7 +610,8 @@ export default function Hero() {
                 const S = cv._sw, sa = keep * (.45 + .55 * open), zz = 1 + z * 2.2, spin = (p) => p.a + t * .0011 * p.sp / Math.pow(p.r, 1.5)
                 const arc = (rad, ang, len, flare) => { g.beginPath(); for (let i = 0; i <= 5; i++) { const aa = ang - len * i / 5, ri = rad * (1 + flare * i / 5); g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(aa) * ri, cy + Math.sin(aa) * ri) } g.stroke() }
                 g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
-                for (const st of S.star) { const a = sa * (.25 + .6 * Math.abs(Math.sin(t * .0012 + st.ph))); g.fillStyle = `rgba(${st.b ? '255,120,40' : '255,170,80'},${(a * .5).toFixed(3)})`; g.fillRect(st.x * W, st.y * H, st.s, st.s) }
+                for (const st of []) { // 2026-12-05 eclipse: calm sky, no dots
+                const a = sa * (.25 + .6 * Math.abs(Math.sin(t * .0012 + st.ph))); g.fillStyle = `rgba(${st.b ? '255,120,40' : '255,170,80'},${(a * .5).toFixed(3)})`; g.fillRect(st.x * W, st.y * H, st.s, st.s) }
                 // the fire itself is a fragment shader (2026-12-04: the stroked version read as line art, "not attractive"): fbm noise sampled
                 // in log-spiral coordinates, so the flames are sheared into filaments that wind inward and turn; drawn small, then scaled up
                 if (cv._fx === undefined) {
@@ -614,17 +626,16 @@ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
 void main(){
 vec2 p=vec2(gl_FragCoord.x-uC.x,(uR.y-gl_FragCoord.y)-uC.y)/uB;
-float r=length(p)/uZ,a=atan(p.y,p.x),lr=log(max(r,.2)),u=a+2.2*lr-uT*.5;
-float n=fbm(vec3(cos(u)*3.2,sin(u)*3.2,lr*15.+uT*.5));
-float n2=fbm(vec3(cos(u)*1.3+4.,sin(u)*1.3,lr*2.6+uT*.12));
-float fil=pow(clamp(n*1.75,0.,1.),4.);
-float inner=(exp(-pow((r-1.07)/(.07+.16*n2),2.))*1.05+.45/(1.+pow((r-1.)*4.5,2.)))*smoothstep(.98,1.04,r);
-float tong=smoothstep(1.02,1.2,r)*exp(-(r-1.)*(6.-5.*n2))*pow(clamp(n*1.5,0.,1.),3.)*3.;
-float gap=1.-.88*exp(-pow((r-1.8)/.36,2.));
-float arms=.3+.7*pow(.5+.5*cos(2.*(a+1.5*lr-uT*.18)),1.5);
-float outer=smoothstep(uO*.6,uO*1.05,r)*arms*pow(n2,3.)*1.5;
-float i=inner*(.1+2.3*fil)*gap+tong+outer*(.25+1.6*fil);
-vec3 col=vec3(1.,.3,.04)*i+vec3(1.,.78,.45)*pow(i,2.6)*.45;
+float r=length(p)/uZ,a=atan(p.y,p.x),d=max(r-1.,0.),ar=a+uT*.035;
+vec2 c=vec2(cos(ar),sin(ar)),c2=vec2(cos(a-uT*.05),sin(a-uT*.05));
+float st=fbm(vec3(c*2.4,uT*.06)),fine=fbm(vec3(c2*16.,uT*.1)),mid=fbm(vec3(c*7.+3.,uT*.08));
+float rays=pow(st,3.)*5.+pow(mid,4.)*3.+pow(fine,5.)*3.;
+float corona=(.012+rays)*exp(-d*(2.4-1.9*st))/(1.+d*4.);
+float ring=exp(-pow((r-1.014)/.012,2.))*3.+.4/(1.+d*46.);
+float a0=-.75+uT*.05;vec2 q=p/uZ-vec2(cos(a0),sin(a0))*1.012;float lq=length(q);
+float bead=exp(-lq*lq*110.)*4.+.0011/(abs(q.x*q.y)+.0009)*exp(-lq*3.2)+.05/(lq*lq*9.+.05);
+float i=(ring+corona*1.5)*smoothstep(.985,1.006,r)+bead*smoothstep(.97,1.01,r);
+vec3 col=vec3(.91,.56,.07)*i+vec3(1.,.96,.86)*pow(i,2.)*.42;
 gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                     gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link'); gl.useProgram(pr)
                     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
@@ -642,8 +653,8 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                   g.globalAlpha = 1
                   const hz = g.createRadialGradient(cx, cy, B * .96, cx, cy, B * 2 * zz); hz.addColorStop(0, `rgba(255,196,104,${(.6 * sa).toFixed(3)})`); hz.addColorStop(.3, `rgba(255,120,28,${(.3 * sa).toFixed(3)})`); hz.addColorStop(.62, `rgba(170,46,8,${(.07 * sa).toFixed(3)})`); hz.addColorStop(1, 'rgba(120,30,6,0)'); g.fillStyle = hz; g.fillRect(0, 0, W, H)
                 }
-                for (const p of S.ring) { g.strokeStyle = `rgba(${p.h > .7 ? '255,236,196' : p.h > .35 ? '255,168,60' : '232,96,22'},${(sa * p.al * (cv._fx ? .5 : 1) * (.35 + .65 * p.h)).toFixed(3)})`; g.lineWidth = p.w * (.7 + .6 * p.h); arc(B * p.r * zz, spin(p), p.len, .05) }
-                for (const p of S.dash) {
+                for (const p of []) { g.strokeStyle = `rgba(${p.h > .7 ? '255,236,196' : p.h > .35 ? '255,168,60' : '232,96,22'},${(sa * p.al * (cv._fx ? .5 : 1) * (.35 + .65 * p.h)).toFixed(3)})`; g.lineWidth = p.w * (.7 + .6 * p.h); arc(B * p.r * zz, spin(p), p.len, .05) }
+                for (const p of []) {
                   if (p.al < .8) continue // 2026-12-04 ("its look messy"): a third of the sparks, no comets — the ring of fire is the picture
                   const rad = B * p.r * zz, an = spin(p), col = p.blue ? '255,96,20' : p.hot ? '255,176,70' : '255,128,36', fade = 1
                   g.strokeStyle = `rgba(${col},${(sa * p.al * .32 * fade).toFixed(3)})`; g.lineWidth = p.w * .6; arc(rad, an, p.len, .04)
@@ -664,10 +675,33 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
               g.fillStyle = ray; g.beginPath()
               for (let i = 0; i < 28; i++) { const an = t * .00007 + i * TAU / 28 + Math.sin(i * 12.7) * .08, hw = .008 + .014 * Math.abs(Math.sin(i * 7.3)), len = B * (1.5 + 1.1 * Math.abs(Math.sin(i * 3.1 + t * .0006))); g.moveTo(cx + Math.cos(an - hw) * B * .98, cy + Math.sin(an - hw) * B * .98); g.lineTo(cx + Math.cos(an) * len, cy + Math.sin(an) * len); g.lineTo(cx + Math.cos(an + hw) * B * .98, cy + Math.sin(an + hw) * B * .98); g.closePath() }
               g.fill()
+              if (bg.swirl && ck > .02) { // 2026-12-05 eclipse: on every word a ring of light leaves the rim; three focus arcs turn slowly round it
+                g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'
+                if (bi >= 0) { const k = clamp01((t - VF_BEATS[bi][1]) / 1100), e = 1 - Math.pow(1 - k, 3); g.strokeStyle = `rgba(255,214,140,${(.7 * ck * (1 - k) * (1 - k)).toFixed(3)})`; g.lineWidth = 1 + 5 * (1 - k); g.beginPath(); g.arc(cx, cy, B * (1.03 + 1.5 * e), 0, TAU); g.stroke() }
+                g.restore(); g.save()
+                // 2026-12-05 film reel: a strip of film wound round the lens, backlit by the corona, our own frames in it; it creeps round and
+                // advances one frame on every word, and the frame in the gate (3 o'clock, on the flare line) is the lit one
+                if (!cv._th) cv._th = VF_SHOTS.map((nm) => { const im = new Image(); im.src = `/video/${nm}.jpg`; return im })
+                const NF = 12, stp = TAU / NF, ang = t * .00006 + (bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 700))) * stp, zs = 1 + z * 2.2
+                const r0 = B * 1.2 * zs, r1 = B * 1.31 * zs, r2 = B * 1.66 * zs, r3 = B * 1.77 * zs, hw = stp / 2 - .022
+                g.globalAlpha = ck; g.fillStyle = 'rgba(13,10,7,.93)'; g.beginPath(); g.arc(cx, cy, r3, 0, TAU); g.arc(cx, cy, r0, TAU, 0, true); g.fill()
+                for (let i = 0; i < NF; i++) {
+                  const th = ang + i * stp, dth = Math.abs(Math.atan2(Math.sin(th), Math.cos(th))), lit = Math.pow(clamp01(1 - dth / stp), 2), im = cv._th[i % cv._th.length]
+                  g.save(); g.beginPath(); g.arc(cx, cy, r2, th - hw, th + hw); g.arc(cx, cy, r1, th + hw, th - hw, true); g.closePath(); g.clip()
+                  g.fillStyle = '#1a140c'; g.fillRect(0, 0, W, H)
+                  if (im.complete && im.naturalWidth) { const rm = (r1 + r2) / 2, bh = Math.max(r2 - r1, 2 * r2 * Math.sin(hw)) * 1.12, bw = bh * 16 / 9, k = Math.max(bw / im.naturalWidth, bh / im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k; g.drawImage(im, cx + Math.cos(th) * rm - dw / 2, cy + Math.sin(th) * rm - dh / 2, dw, dh) } // upright, whatever the frame's place on the reel
+                  g.fillStyle = `rgba(8,6,4,${(.58 * (1 - lit)).toFixed(3)})`; g.fillRect(0, 0, W, H); g.restore()
+                  if (lit > .03) { g.save(); g.globalAlpha = ck * lit; g.strokeStyle = '#E8A013'; g.lineWidth = 2.5; g.shadowColor = 'rgba(232,160,19,.9)'; g.shadowBlur = 22; g.beginPath(); g.arc(cx, cy, r2, th - hw, th + hw); g.arc(cx, cy, r1, th + hw, th - hw, true); g.closePath(); g.stroke(); g.restore() }
+                }
+                g.strokeStyle = '#050505'; g.lineCap = 'butt'; g.lineWidth = (r1 - r0) * .46
+                for (const rs of [(r0 + r1) / 2, (r2 + r3) / 2]) { g.beginPath(); for (let j = 0; j < NF * 4; j++) { const a0 = ang + (j + .5) * stp / 4 - stp / 2, ha = stp / 4 * .27; g.moveTo(cx + Math.cos(a0 - ha) * rs, cy + Math.sin(a0 - ha) * rs); g.arc(cx, cy, rs, a0 - ha, a0 + ha) } g.stroke() }
+                g.strokeStyle = 'rgba(232,160,19,.45)'; g.lineWidth = 1; for (const rr of [r0, r3]) { g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.stroke() }
+                g.restore()
+              }
               if (!cv._th) cv._th = VF_SHOTS.map((nm) => { const im = new Image(); im.src = `/video/${nm}.jpg`; return im })
               const kk = bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 700)), orx = Math.min(W * .43, B * 2.2) * (1 + z * 3), ory = B * .26, ocy = cy + B * .64
               const orbit = (front) => {
-                if (ck < .02) return
+                if (ck < .02 || bg.swirl) return // the film reel carries the frames now
                 g.strokeStyle = `rgba(${VF_LINE},${(.5 * ck).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, ocy, orx, ory, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); g.stroke()
                 for (let i = 0; i < VF_SHOTS.length; i++) {
                   const th = Math.PI / 2 + (i - kk) * TAU / VF_SHOTS.length, d = Math.sin(th); if ((d >= 0) !== front) continue
@@ -1027,7 +1061,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <span className="l l2"><i>that sell.</i></span>
           </h1>)}
           <div className={'vf-cta' + In('cta')}>
-            <a className="vf-btn" href="#contact">Start a project</a>
+            <a className="vf-btn" href="#films" onClick={slideToFilms} aria-label="What we deliver"><span>What we deliver</span><i aria-hidden="true">↓</i></a>
           </div>
         </div>
 

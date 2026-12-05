@@ -67,7 +67,7 @@ export default function Work() {
         <div className="sec-head-row rv">
           <h2 className="sec-h nw one">See what <span className="ser ser-in">we've delivered.</span></h2>
         </div>
-        <div className="reel-track" ref={trackRef}>
+        <div className="reel-track" id="films" ref={trackRef}>{/* #films: the hero button lands here, with the film cards filling the screen */}
         <div className="reel-pin" ref={pinRef}>
           <div className="reel rv">
             {projects.map((p, i) => <Frame key={p.no} p={p} i={i} open={i === open} after={i > open} d={Math.abs(i - open)} playing={i === playing} onOpen={openFilm} />)}
