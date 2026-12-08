@@ -69,7 +69,7 @@ export default function Team() {
                     </svg>
                     <span className="tm-dash" aria-hidden="true"></span>
                     <span className="tm-spark" aria-hidden="true"><b></b><i></i></span>
-                    <div className="tm-face">{m.photo ? <img src={m.photo} alt={m.name} loading="lazy" decoding="async" /> : <Silhouette />}</div>
+                    <div className="tm-face">{m.photo ? <img src={m.photo} alt={m.name} decoding="async" /> : <Silhouette />}</div>
                   </div>
                 </div>
                 <h3 className="tm-name" aria-label={m.name}>{[...m.name].map((ch, k) => <span key={k} aria-hidden="true" style={{ '--k': k }}>{ch === ' ' ? ' ' : ch}</span>)}</h3>

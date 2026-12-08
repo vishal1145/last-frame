@@ -1,4 +1,4 @@
-export const EMAIL = 'hi@algofolks.com'
+export const EMAIL = 'hi@lastframe.studio'
 
 // the highlighted word in the hero title cycles through these
 export const heroWords = ['Demo Videos', 'Launch Films', 'Explainer Videos', 'App Trailers']
@@ -62,11 +62,22 @@ export const workFilms = [
   // full = the whole film with sound (re-encoded to ~20 MB; the 57 MB original is in video-originals/, outside public/)
   { no: 'PRJ 09', title: 'Barbarik', cat: 'Animated Mythological Films', kind: 'Animated film', meta: '2026 · 03:58', tc: '03:58',
     art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('barbarik'), full: '/video/work/barbarik-full.mp4' },
+  // 2026-12-07: a third own film (P01 episode 01, a medieval fantasy series). Same set-up: clip = silent 10 s loop, full = the
+  // whole episode with sound re-encoded to fit Cloudflare's 25 MB file limit; the 252 MB original is in video-originals/.
+  // TITLE IS A PLACEHOLDER - the file carries no series name; replace 'The Broken Wheel' with the real one.
+  { no: 'PRJ 10', title: 'The Broken Wheel', cat: 'Cinematic Series', kind: 'Series · Episode 01', meta: '2026 · 03:53', tc: '03:53',
+    art: 'radial-gradient(circle at 50% 45%,#3E5A6B,#0B0E10 72%)', ...W('episode'), full: '/video/work/episode-full.mp4' },
+  // 2026-12-07: the ApnaMunshi ad (27 s, shot 9:16). It sits in the same wide frame as every other film (user: "jaise sari
+  // video hai vaise hi krna hoga"), so both files are a 16:9 re-crop of the vertical picture: each scene is cropped around its
+  // own subject (face, phone, clock), cut by cut. Tried and dropped the same day: blurred side fill (manager: "why do we see
+  // this space"), three panels, and a 9:16 frame (`portrait: true` in Work.jsx / styles.css still works if a film sets it).
+  { no: 'PRJ 11', title: 'ApnaMunshi', cat: 'Product Commercials', kind: 'App ad', meta: '2026 · 00:27', tc: '00:27',
+    art: 'radial-gradient(circle at 50% 45%,#8A2F3A,#160B0D 72%)', clip: '/video/work/apnamunshi.mp4?v=5', poster: '/video/work/apnamunshi.jpg?v=5', full: '/video/work/apnamunshi-full.mp4?v=5', pillar: true },
 ]
 
 // 2026-12-04: the Work section shows only three films — our two own films and one product ad.
 // workFilms above stays as it is because the hero and the edit suite read it by index.
-export const workShown = [workFilms[4], workFilms[8], workFilms[0]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}` }))
+export const workShown = [workFilms[8], workFilms[4], workFilms[9], workFilms[10]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}` }))
 
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [
@@ -98,7 +109,6 @@ export const stats = [
 export const clients = [
   { name: 'Padhai247', logo: '/logos/padhai247.png', url: 'https://staging.app.padhai247.com/', about: "An all-in-one learning platform for students, teachers and administrators, with AI classrooms, tests and video lectures." },
   { name: 'DoubtBuddy', logo: '/logos/doubtbuddy.png', url: 'https://doubtbuddy.ai/', about: "Custom AI agent systems built on governed company data, deployed on cloud or fully on-premise." },
-  { name: 'Lyro', logo: '/logos/lyro.png', url: 'https://lyro.live/', about: "Voice-to-text typing for Windows, Linux and macOS: speak naturally and your words appear in any app." },
   { name: 'BrokerGully', logo: '/logos/brokergully.png', url: 'https://brokergully.com/', about: "A free network for property dealers in Agra to share enquiries and transfer leads to KYC-verified brokers." },
   { name: 'MITRO', logo: '/logos/mitro.png', url: 'https://mitro.live/', about: "A creator engagement and live streaming platform." },
   { name: 'ApnaMunshi', logo: '/logos/apnamunshi-icon.png', url: 'https://apnamunshi.store/', about: "A voice khata on WhatsApp: shopkeepers track udhaar and sales by simply speaking, with no app to download." },
@@ -133,7 +143,7 @@ export const tilesA2 = [
 // 2026-12-05: the Team section ("The people behind the frame"). Placeholder people — swap in the real names, roles and lines.
 // photo: put the picture in public/team/ and write its path here, e.g. '/team/asha.jpg' (portrait, about 800×1000). Empty = initials.
 export const team = [
-  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.' },
-  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.' },
-  { name: 'Producer Name', role: 'Creative Producer', photo: '', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.' },
+  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.' },
+  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.' },
+  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.' },
 ]

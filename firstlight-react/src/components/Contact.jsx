@@ -107,7 +107,7 @@ function BriefForm({ live, shape }) {
 // thirds lines, a big aperture turning slowly behind the heading, a lens barrel of tick marks turning the other way behind the form,
 // a REC light with a running timecode, and a soft pool of amber light that follows the pointer.
 const pad2 = (n) => String(n).padStart(2, '0')
-const FX_A = ['b02', 's04', 'b06', 's09', 'b13', 's01', 'b08', 's11'], FX_B = ['s06', 'b04', 's12', 'b10', 's03', 'b01', 's08', 'b12']
+const FX_A = ['b02', 'e03', 's04', 'b06', 'e05', 's09', 'b13', 's01', 'e01', 'b08', 's11'], FX_B = ['s06', 'e06', 'b04', 's12', 'e02', 'b10', 's03', 'b01', 'e04', 's08', 'b12']
 function ContactFx() {
   const ref = useRef(null), tc = useRef(null)
   useEffect(() => {

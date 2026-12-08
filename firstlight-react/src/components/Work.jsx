@@ -16,7 +16,7 @@ function Frame({ p, i, open, after, d, playing, onOpen }) {
   // no native controls anywhere: while a film plays, tapping it pauses / resumes it silently
   const toggle = () => { const v = vid.current; if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause() }
   return (
-    <div role="button" tabIndex={0} className={'frame' + (open ? ' open' : '') + (playing ? ' playing' : '')} style={{ '--d': d, '--sh': after ? '30px' : '-30px' }}
+    <div role="button" tabIndex={0} className={'frame' + (open ? ' open' : '') + (playing ? ' playing' : '') + (p.pillar ? ' pillar' : '')} style={{ '--d': d, '--sh': after ? '30px' : '-30px' }}
          onClick={() => playing ? toggle() : onOpen(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playing ? toggle() : onOpen(i) } }} aria-label={`Play ${p.title}`}>
       {p.clip && !broken
         ? <video ref={vid} className="art" src={playing && p.full ? p.full : p.clip} poster={p.poster || undefined} muted={!playing} loop={!(playing && p.full)} playsInline preload="metadata" onError={() => setBroken(true)} aria-hidden={!playing} />
@@ -65,7 +65,7 @@ export default function Work() {
     <section id="work" style={{ '--n': n }}>
       <div className="gut rail">
         <div className="sec-head-row rv">
-          <h2 className="sec-h nw one">See what <span className="ser ser-in">we've delivered.</span></h2>
+          <h2 className="sec-h nw one">See what <span className="ser ser-in">we have delivered.</span></h2>
         </div>
         <div className="reel-track" id="films" ref={trackRef}>{/* #films: the hero button lands here, with the film cards filling the screen */}
         <div className="reel-pin" ref={pinRef}>

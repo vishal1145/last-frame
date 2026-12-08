@@ -920,6 +920,7 @@ html.js .car-row.rev{animation:mqR 56s linear infinite}
 .legal h2{margin:36px 0 8px;font-family:var(--disp);font-weight:800;font-size:26px;line-height:1.1;letter-spacing:.02em;text-transform:uppercase}
 .legal p{margin:0 0 14px;color:var(--ink-2);font-size:17px;line-height:1.7}
 .legal a{color:var(--amber-deep)}
+.legal h1 .ser{letter-spacing:inherit} /* the page title is set exactly like the section titles on the home page */
 @media(max-width:600px){.legal{padding-block:108px 48px}}
 html.js .px-grid{transition:opacity .9s cubic-bezier(.2,.75,.25,1),transform .9s cubic-bezier(.2,.75,.25,1)}
 html.js .px-grid:not(.seen){opacity:0;transform:translateY(28px)}
@@ -1591,3 +1592,35 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 /* "Trusted by": the globe's logos stop a little inside its box (9px at the top, 35px at the bottom, measured at 1300px), so on
    desktop the padding gives that back — the gap is the same 92px from the film cards to the top logo and from the bottom logo to "Meet the crew" */
 @media(min-width:901px){#craft{padding-block:calc(var(--sec-gap) - 9px) calc(var(--sec-gap) - 35px)}}
+
+/* crew photos stay in colour (user, 2026-12-07: "image black and white kyu lag rha hai") */
+.tm-face img{filter:none}
+
+/* phoenix emblem logo (user, 2026-12-07): taller than the old wordmark */
+.nav-wrap .brand .lg{height:66px}
+.cred-brand img{height:66px}
+@media(max-width:600px){.nav-wrap .brand .lg{height:52px}}
+
+/* crew portraits: cut-outs on a warm studio backdrop, so they sit in the light instead of on flat black */
+.tm-face{background:radial-gradient(circle at 50% 34%,#8A5E14 0%,#4A3310 34%,#1D160C 68%,#0E0D0B 100%)}
+.tm-face img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+@media(max-width:600px){.cred-brand img{height:52px}}
+
+/* crew portraits stand in a place: an out-of-focus studio at night (window, shelves, practical lamps) */
+.tm-face{background:#17110b url(/team/backdrop.jpg) center/cover}
+
+/* outdoor backdrop: a softer contact shadow than on the dark studio one */
+.tm-face{background-color:#3d4a44}
+.tm-face img{filter:drop-shadow(0 4px 10px rgba(0,0,0,.28))}
+
+/* the phoenix emblem at the centre of the clients globe (it carries more detail than the old mark, so it fills more of the hub) */
+.hub img{width:86%;height:86%}
+
+/* a film shot 9:16 (phone video) sits upright in the middle of the usual wide frame, whole, with black on both sides */
+.frame.pillar{background:#000}
+.frame.pillar.open video.art{object-fit:contain;object-position:50% 50%;transform:none}
+@media(max-width:900px){.frame.pillar video.art{object-fit:contain;object-position:50% 50%}}
+
+/* 2026-12-08 legal pages: sub-headings and paragraphs are set like a crew card (name + bio) on the home page */
+.legal h2{font-weight:900;font-size:clamp(26px,2.9vw,40px);line-height:1;letter-spacing:.015em;margin:40px 0 10px;color:var(--ink)}
+.legal p{font-size:15.5px;line-height:1.55;color:#3D3E37}

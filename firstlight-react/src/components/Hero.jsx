@@ -54,7 +54,7 @@ const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pre
 // (the 3.2 s "set" act with four lamp cones was cut the same night: "mountain part looking bakwas" — its time went to the corridor)
 // (2026-11-23, "ye blank jaisa kyu aa rha hai": the haze + soft clouds held an empty screen for ~1.3 s. Now the haze is a
 // short glow at the rim, the clouds rush outward like a tunnel and the first film is already in the middle of the view)
-const T = { space: 2000, approach: 3200, clouds: 500, corridor: 6400, converge: 1000, logo: 900, hold: 700, dock: 700 }
+const T = { space: 1200, approach: 1750, clouds: 350, corridor: 4550, converge: 1000, logo: 900, hold: 1550, dock: 700 }
 // (2026-11-25, user: "ye earth thoda slow work krna hai": space 1400→2000, approach 1900→3200 — the earth comes in calmly)
 const M = {}; { let a = 0; for (const k in T) { M[k] = [a, a + T[k]]; a += T[k] } M.end = a }
 const LEAD_MS = 2600
@@ -82,6 +82,7 @@ const TN = (n, title, dir = 'tunnel') => ({ title, poster: `/video/${dir}/${n}.j
 // hero is now a cut from the studio's own two films - 13 x ~5 s from Barbarik (real/b01..b13) and 13 from Snow Gate (real/s01..s13),
 // 1280x720, silent, in public/video/real/. The stock list they replaced is kept below as TUNNEL_STOCK.
 const REAL = Array.from({ length: 26 }, (_, i) => { const sn = i % 2 === 1, n = (sn ? 's' : 'b') + two0((i >> 1) + 1); return TN(n, sn ? 'Snow Gate' : 'Barbarik', 'real') })
+  .concat(['e01', 'e02', 'e03', 'e04', 'e05', 'e06'].map((n) => TN(n, 'The Broken Wheel', 'real'))) // 2026-12-07: six cuts from the third film, appended so the indices above them stay put
 const TUNNEL_FILMS = REAL
 // eslint-disable-next-line no-unused-vars
 const TUNNEL_STOCK = [TN('soda', 'The Pour'), TN('fashion', 'Studio Fashion'), TN('launch', 'The Launch'), TN('social', 'Social Reel'),
@@ -119,7 +120,10 @@ const OPEN_VF = true
 // what the camera is shooting behind each word ("this is not feel like studio section"): the set, the shoot, the edit suite
 const VF_SHOTS = ['real/b02', 'real/s04', 'real/b06', 'real/s09', 'real/b13'] // was: 'tunnel/explainer', 'hero/main', 'work/edit', 'tunnel/social', 'tunnel/fashion'
 const CUT_REVEAL = true
-const VF_BEATS = [['DEMOS', 1000], ['LAUNCH FILMS', 1900], ['EXPLAINERS', 2800], ['APP TRAILERS', 3700], ['ACTION', 4600]]
+// the fire in the last frame: fixed random numbers (so a pinned frame always draws the same) and one soft ember sprite
+const FIRE = Array.from({ length: 170 }, (_, i) => Array.from({ length: 6 }, (_, j) => { const v = Math.sin((i + 1) * 127.1 + (j + 1) * 311.7) * 43758.5453; return v - Math.floor(v) }))
+const EMBER = typeof document !== 'undefined' ? (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,244,214,1)'); r.addColorStop(.18, 'rgba(255,196,84,.85)'); r.addColorStop(.5, 'rgba(232,130,19,.32)'); r.addColorStop(1, 'rgba(200,60,10,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c })() : null
+const VF_BEATS = [['DEMOS', 600], ['LAUNCH FILMS', 1100], ['EXPLAINERS', 1600], ['APP TRAILERS', 2100], ['ACTION', 2600]]
 // the letter the camera flies through at the end of each take: [index in the word, where across that letter] — a solid stem
 const VF_EYE = [[0, .27], [8, .5], [5, .5], [7, .5], [3, .5]]
 const VF_CLAPS = [] // the clapperboard snaps shut on the first take and on ACTION
@@ -256,7 +260,7 @@ export default function Hero() {
     if (!R.current.shards || reduceMotion()) return
     const host = R.current.shards
     let sh = null, gone = false
-    const flat = () => { host.replaceChildren(); sh = shardsRef.current = createShards(host, SHARD_FILMS, { start: M.corridor[0] + 250, step: 1900 }) }
+    const flat = () => { host.replaceChildren(); sh = shardsRef.current = createShards(host, SHARD_FILMS, { start: M.corridor[0] + 250, step: 1350 }) }
     // three.js loads in its own chunk during the first acts (space, the globe, the clouds: ~3.8 s before the glass)
     // 2026-11-25: the films now form out of a particle storm (user: "kuchh awsome look wala"); ?hx_fx=shards shows the glass shards
     const glass = new URLSearchParams(location.search).get('hx_fx') === 'shards'
@@ -569,8 +573,8 @@ export default function Hero() {
               // "we make" + each service dissolve through in turn (no cuts, no HUD), and on ACTION the camera goes through the glass
               g.setTransform(r, 0, 0, r, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0; g.filter = 'none'; g.textAlign = 'left'; g.clearRect(0, 0, W, H)
               const F = (px) => `900 ${px}px "Big Shoulders Display",sans-serif`, n = VF_BEATS.length, cx = W / 2, cy = H / 2, TAU = Math.PI * 2
-              const open = easeOut(u(t, 200, 1500)), z = easeIn(u(t, VF_BEATS[n - 1][1] + 350, T0 + 80)) // iris opening · the push through the glass
-              const Rb = Math.min(W * .36, H * .31), grow = 1 + .1 * u(t, 1200, T0) + z * (Math.hypot(W, H) / Rb) // everything rides this scale
+              const open = easeOut(u(t, 120, 900)), z = easeIn(u(t, VF_BEATS[n - 1][1] + 350, T0 + 80)) // iris opening · the push through the glass
+              const Rb = Math.min(W * .36, H * .31), grow = 1 + .1 * u(t, 700, T0) + z * (Math.hypot(W, H) / Rb) // everything rides this scale
               const R = Rb * open * grow, B = Rb * 1.3 * grow, keep = 1 - clamp01(z * 1.4)
               // the site's own night ("vo alag ho ja rha hai poore section me"): the same #070708 and the same low ember corner as the
               // film-strip / logo scene that follows, plus a lift of the site ink behind the lens — nothing the rest of the page doesn't use
@@ -682,7 +686,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                 // 2026-12-05 film reel: a strip of film wound round the lens, backlit by the corona, our own frames in it; it creeps round and
                 // advances one frame on every word, and the frame in the gate (3 o'clock, on the flare line) is the lit one
                 if (!cv._th) cv._th = VF_SHOTS.map((nm) => { const im = new Image(); im.src = `/video/${nm}.jpg`; return im })
-                const NF = 12, stp = TAU / NF, ang = t * .00006 + (bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 700))) * stp, zs = 1 + z * 2.2
+                const NF = 12, stp = TAU / NF, ang = t * .00006 + (bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 400))) * stp, zs = 1 + z * 2.2
                 const r0 = B * 1.2 * zs, r1 = B * 1.31 * zs, r2 = B * 1.66 * zs, r3 = B * 1.77 * zs, hw = stp / 2 - .022
                 g.globalAlpha = ck; g.fillStyle = 'rgba(13,10,7,.93)'; g.beginPath(); g.arc(cx, cy, r3, 0, TAU); g.arc(cx, cy, r0, TAU, 0, true); g.fill()
                 for (let i = 0; i < NF; i++) {
@@ -699,7 +703,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
                 g.restore()
               }
               if (!cv._th) cv._th = VF_SHOTS.map((nm) => { const im = new Image(); im.src = `/video/${nm}.jpg`; return im })
-              const kk = bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 700)), orx = Math.min(W * .43, B * 2.2) * (1 + z * 3), ory = B * .26, ocy = cy + B * .64
+              const kk = bi <= 0 ? 0 : bi - 1 + easeInOut(clamp01((t - VF_BEATS[bi][1]) / 400)), orx = Math.min(W * .43, B * 2.2) * (1 + z * 3), ory = B * .26, ocy = cy + B * .64
               const orbit = (front) => {
                 if (ck < .02 || bg.swirl) return // the film reel carries the frames now
                 g.strokeStyle = `rgba(${VF_LINE},${(.5 * ck).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, ocy, orx, ory, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); g.stroke()
@@ -745,7 +749,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
               // type: the italic "we make" holds while the services dissolve through beneath it, letter by letter
               let fs0 = Math.min(H * .2, W * .2); g.font = F(fs0)
               for (const [w] of VF_BEATS) { const ww = g.measureText(w).width * 1.06; if (ww > W * .84) fs0 *= W * .84 / ww }
-              const kA = u(t, 650, 1250) * (1 - u(t, VF_BEATS[n - 1][1] - 250, VF_BEATS[n - 1][1] + 50))
+              const kA = u(t, 400, 750) * (1 - u(t, VF_BEATS[n - 1][1] - 250, VF_BEATS[n - 1][1] + 50))
               if (kA > 0) { const ks = fs0 * .3; g.font = `italic 400 ${ks}px "Instrument Serif",serif`; g.textAlign = 'center'; g.fillStyle = `rgba(232,160,19,${kA.toFixed(3)})`; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 14; g.fillText('we make', cx, cy - fs0 * .64 + (1 - easeOut(kA)) * ks * .4); g.shadowBlur = 0; g.textAlign = 'left' }
               for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) { // pass 0: ink, everywhere outside the lens · pass 1: cream (amber for ACTION), on the lens
                 const [word, s0] = VF_BEATS[i], last = i === n - 1, dur = last ? T0 - s0 : VF_BEATS[i + 1][1] - s0, lt = t - s0
@@ -809,11 +813,11 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
               Q.cut.style.opacity = u(t, c0 - 60, c0).toFixed(2)
               Q.cut.style.background = R < 1 ? VF_BG[VF_BG_PICK].g[0] : `radial-gradient(circle at ${markX.toFixed(0)}px ${markY.toFixed(0)}px,transparent ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.95) ${Math.max(0, R - 3).toFixed(1)}px,rgba(232,160,19,.9) ${R.toFixed(1)}px,${VF_BG[VF_BG_PICK].g[0]} ${(R + 1.5).toFixed(1)}px)`
               Q.cut.classList.toggle('shut', t >= c1 - 120)
-              Q.cut.classList.toggle('done', t >= M.hold[0] + 150)
-              if (Q.cuttc && t < M.hold[0] + 150) Q.cuttc.textContent = `00:00:${two(Math.floor(t / 1000))}:${two(Math.floor(t / 1000 * 24) % 24)}`
+              Q.cut.classList.toggle('done', t >= M.hold[0] - 150)
+              if (Q.cuttc && t < M.hold[0] - 150) Q.cuttc.textContent = `00:00:${two(Math.floor(t / 1000))}:${two(Math.floor(t / 1000 * 24) % 24)}`
             }
             // the film strip (user: "esko aur better and creative"): the studio's films run past and brake; the LAST FRAME is the logo
-            const L = Math.min(W * .62, 560), fw = L + 90, pitch = fw + 14, land = M.hold[0] + 150
+            const L = Math.min(W * .62, 560), fw = L + 90, pitch = fw + 14, land = M.hold[0] - 150
             // two speeds ("ek bar me hi aa ja rha, aata dikhe center me"): the films whip past, then the last frame — the logo —
             // enters from the right edge and takes a full second to glide to the centre, braking all the way
             const sA = c0 - 150 // the strip takes over as the corridor lets go — no black beat in between ("poora screen blank ho ja rha")
@@ -822,23 +826,76 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             const e = 1 - (pB > 0 ? D1 * Math.pow(1 - pB, 3) : D0 - (D0 - D1) * pA) / D0
             if (Q.cutstrip) {
               Q.cut.style.setProperty('--fw', fw.toFixed(0) + 'px'); Q.cut.style.setProperty('--fh', (L * .282 + 90).toFixed(0) + 'px')
-              Q.cutstrip.style.opacity = u(t, sA, sA + 280).toFixed(2)
+              Q.cutstrip.style.opacity = t - land > 900 ? '0' : u(t, sA, sA + 280).toFixed(2)
               const tx = -(CUT_FILMS.length * pitch + fw / 2) + (1 - e) * (CUT_FILMS.length - .5) * pitch
               Q.cuttrack.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`
               Q.cuttrack.style.filter = pB <= 0 ? 'blur(6px)' : pB < .5 ? `blur(${(Math.pow(1 - pB * 2, 2) * 6).toFixed(1)}px)` : 'none'
               Q.cut.classList.toggle('land', run >= 1)
               if (!Q.cut._vp && t >= sA) { Q.cut._vp = true; Q.cut.querySelectorAll('video').forEach((v) => v.play().catch(() => {})) }
             }
-            set('flash', 'opacity', (Math.sin(Math.PI * u(t, land - 60, land + 160)) * .2).toFixed(3)) // the gate's click as the frame lands
-            if (Q.logo) { // in the last frame: ring first (clockwise, pill by pill), then the wordmark
-              // "ye logo jo blank section hai vha se aaye center me, then navbar me": the logo is printed on the last frame and
-              // rides in with it from the right, braking at the centre (it used to draw itself in after the strip had stopped)
-              Q.logo.style.opacity = t >= sA ? '1' : '0'
-              Q.logo.style.translate = run < 1 ? `${((1 - e) * (CUT_FILMS.length - .5) * pitch).toFixed(1)}px 0` : '0px 0'
-              Q.logo.classList.remove('sk-cut')
+            // 2026-12-08 the phoenix rises ("es section kya ham aur creative bna skte hai"): the last frame lands empty with one ember in it,
+            // catches fire, the film burns away outward along the strip, and the phoenix mark climbs out of the flames and sparks
+            const tau = t - land, sh = (L * .282 + 154) / 2, cx = W / 2, cy = H * .44
+            if (Q.cutstrip) {
+              const bp = u(tau, 0, 900), BR = (bp * bp * .75 + bp * .25) * (W * .5 + 120)
+              const lin = 'linear-gradient(90deg,transparent 0,#000 calc(50% - var(--fw,650px) / 2),#000 calc(50% + var(--fw,650px) / 2),transparent 100%)'
+              const mk = tau > 0 ? `radial-gradient(ellipse ${BR.toFixed(0)}px ${(BR * .55).toFixed(0)}px at 50% 50%,transparent 0 86%,#000 100%),${lin}` : ''
+              Q.cutstrip.style.webkitMaskImage = mk; Q.cutstrip.style.maskImage = mk
+              if (Q.fire) {
+                const fc = Q.fire
+                if (tau <= 0 || t >= M.dock[0]) { if (fc._on) { fc._on = false; fc.getContext('2d').clearRect(0, 0, fc.width, fc.height) } }
+                else {
+                  const fw2 = Math.round(W * dpr), fh2 = Math.round(H * dpr); if (fc.width !== fw2 || fc.height !== fh2) { fc.width = fw2; fc.height = fh2 }
+                  const g = fc.getContext('2d'); fc._on = true
+                  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'
+                  const blob = (x, y, r, al) => { if (al <= .01 || r <= .3) return; g.globalAlpha = Math.min(1, al); g.drawImage(EMBER, x - r, y - r, r * 2, r * 2) }
+                  const fade = 1 - u(tau, 1250, 1700), env = Math.sin(Math.PI * u(tau, 0, 950)), lw = Q.logo?.offsetWidth || 236, lh = Q.logo?.offsetHeight || 220
+                  blob(cx, cy + lh * .1, lw * (.9 + .5 * env), .42 * env) // the fire's own light behind the bird
+                  const edge = 1 - u(tau, 760, 940) // the burning edge of the film, eating outward
+                  for (let k = 0; k < 64; k++) { const f = FIRE[k], a = (k + f[0]) / 64 * Math.PI * 2, rr = BR * .93 + (f[1] - .5) * 30 + Math.sin(tau / 80 + k) * 7, y = cy + rr * .55 * Math.sin(a); if (Math.abs(y - cy) < sh + 8) blob(cx + rr * Math.cos(a), y, 16 + f[2] * 26, (.45 + .5 * f[3]) * edge) }
+                  for (let k = 0; k < 16; k++) { const f = FIRE[k + 64], age = (tau + f[0] * 420) % 420 / 420; blob(cx + (f[1] - .5) * lw * .9 + Math.sin(tau / 130 + k) * 8, cy + lh * .46 - age * lh * (.7 + f[2] * .4), (34 + f[3] * 30) * (1 - age * .75), .3 * (1 - age) * env) } // flame tongues
+                  for (let k = 0; k < 90; k++) { // sparks: thrown up and out, cooling as they climb
+                    const f = FIRE[k + 80], age = tau - f[0] * 1050, life = 650 + f[1] * 750; if (age < 0 || age > life) continue
+                    const q = age / life, x = cx + (f[2] - .5) * fw * .9 + (f[2] - .5) * 150 * q + Math.sin(age / 240 + f[3] * 6.3) * (8 + f[4] * 20), y = cy + sh * (.7 * f[5] - .1) - q * (150 + f[1] * 240)
+                    blob(x, y, (2.2 + f[4] * 4.5) * (1 - q * .5), Math.pow(Math.sin(Math.PI * q), .6) * fade * (.6 + .4 * f[3]))
+                  }
+                  // "something more creative, attractive, awesome": light bursts out from behind the bird, a shockwave rolls off the frame,
+                  // and two wings of fire unfold from its shoulders, beat once, and burn out as the mark settles
+                  const rayp = easeOut(u(tau, 80, 700)) * (1 - u(tau, 1150, 1650))
+                  if (rayp > .01) {
+                    const RL = Math.max(W, H) * .62 * (.35 + .65 * rayp), rg = g.createRadialGradient(cx, cy, lw * .25, cx, cy, RL)
+                    rg.addColorStop(0, 'rgba(255,206,110,.34)'); rg.addColorStop(.35, 'rgba(232,160,19,.13)'); rg.addColorStop(1, 'rgba(232,120,19,0)')
+                    g.fillStyle = rg; g.globalAlpha = rayp
+                    for (let k = 0; k < 16; k++) { const f = FIRE[k + 20], a = (k + f[0] * .7) / 16 * Math.PI * 2 + tau / 3800, hw = .018 + f[1] * .05; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + RL * Math.cos(a - hw), cy + RL * Math.sin(a - hw)); g.lineTo(cx + RL * Math.cos(a + hw), cy + RL * Math.sin(a + hw)); g.closePath(); g.fill() }
+                  }
+                  const sw = u(tau, 0, 620)
+                  if (sw > 0 && sw < 1) { g.globalAlpha = (1 - sw) * .16; g.strokeStyle = 'rgba(255,214,140,1)'; g.lineWidth = 3 + 14 * (1 - sw); g.beginPath(); g.ellipse(cx, cy, easeOut(sw) * W * .55, easeOut(sw) * W * .2, 0, 0, Math.PI * 2); g.stroke() }
+                  const wp = easeOut(u(tau, 140, 760)), wf = 1 - u(tau, 1150, 1650), beat = Math.sin(Math.PI * u(tau, 700, 1250)) * .16
+                  if (wp > .01 && wf > .01) for (let sd = -1; sd <= 1; sd += 2) for (let j = 0; j < 9; j++) { // nine feathers a side, fanned from near-upright to spread wide
+                    const th = (78 - j * 9.5) * Math.PI / 180 * (1 - beat) + beat * .5, len = lw * (1.55 - Math.abs(j - 3) * .11) * wp, fl = FIRE[j + (sd > 0 ? 40 : 52)]
+                    for (let m = 0; m < 26; m++) {
+                      const q = m / 25, d = lw * .5 + len * q, fk = Math.sin(tau / 70 + j * 1.7 + m * .9 + fl[0] * 6) * (2 + 7 * q)
+                      const x = cx + sd * (d * Math.cos(th) + fk * Math.sin(th)), y = cy - lh * .12 - d * Math.sin(th) + q * q * len * .34 + fk * Math.cos(th) // the tips droop, like primaries
+                      blob(x, y, (lw * .2) * (1 - q * .8) * (.8 + .4 * fl[1]), (.17 - .08 * q) * Math.min(1, .15 + q * 3) * wf * Math.min(1, wp * 1.6))
+                    }
+                  }
+                  g.globalAlpha = 1
+                }
+              }
+            }
+            set('flash', 'opacity', (Math.sin(Math.PI * u(t, land - 40, land + 260)) * .3).toFixed(3)) // the frame catching
+            if (Q.cut) { const sk = tau > 0 && tau < 320 ? (1 - tau / 320) * 5 : 0; Q.cut.style.translate = sk ? `${(Math.sin(tau / 17) * sk).toFixed(1)}px ${(Math.cos(tau / 13) * sk).toFixed(1)}px` : '' }
+            if (Q.logo) {
+              const rp = easeOut(u(tau, 60, 800)), ls = Q.logo.style
+              ls.opacity = tau > 60 ? '1' : '0'; Q.logo.classList.remove('sk-cut')
+              if (tau < 900) {
+                ls.translate = `0px ${((1 - rp) * 40).toFixed(1)}px`; ls.scale = (.88 + .12 * rp).toFixed(3)
+                const mk = `linear-gradient(0deg,#000 ${(rp * 135 - 35).toFixed(1)}%,transparent ${(rp * 135).toFixed(1)}%)`; ls.webkitMaskImage = mk; ls.maskImage = mk
+                ls.filter = `brightness(${(1 + 1.7 * (1 - rp)).toFixed(2)}) drop-shadow(0 0 ${(30 + 44 * (1 - rp)).toFixed(0)}px rgba(232,160,19,${(.35 + .55 * (1 - rp)).toFixed(2)}))`
+              } else { ls.translate = '0px 0px'; ls.scale = ''; ls.webkitMaskImage = ''; ls.maskImage = ''; ls.filter = '' }
             }
           }
-        } else if (CUT_REVEAL && Q.cut) { Q.logo?.classList.remove('sk-cut'); if (Q.logo) Q.logo.style.translate = ''; Q.cut.style.opacity = (1 - u(t, M.dock[0], M.dock[0] + 450)).toFixed(2) }
+        } else if (CUT_REVEAL && Q.cut) { Q.logo?.classList.remove('sk-cut'); if (Q.logo) { const ls = Q.logo.style; ls.translate = ''; ls.scale = ''; ls.webkitMaskImage = ''; ls.maskImage = ''; ls.filter = '' } if (Q.fire?._on) { Q.fire._on = false; Q.fire.getContext('2d').clearRect(0, 0, Q.fire.width, Q.fire.height) } Q.cut.style.opacity = (1 - u(t, M.dock[0], M.dock[0] + 450)).toFixed(2) }
         if (!CUT_REVEAL && t >= M.logo[0] && Q.logo && !Q.logo.classList.contains('sk-lit')) Q.logo.classList.add('sk-lit')
         set('skip', 'opacity', (u(t, 1200, 1800) * (1 - u(t, M.hold[1] - 200, M.hold[1]))).toFixed(3))
         if (t >= M.dock[0] && !docked) { dock(); set('sun', 'transition', 'opacity .6s'); set('sun', 'opacity', 0) }
@@ -1042,7 +1099,8 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <span className="cut-cap"><i></i><b className="r">REC</b><b className="c">CUT</b><em ref={el('cuttc')}>00:00:00:00</em></span>
           </div>
         )}
-        <img ref={el('logo')} className="sk-logo" src="/brand/logo-light.svg" alt="" aria-hidden="true" />
+        <img ref={el('logo')} className="sk-logo" src="/brand/logo-phoenix-light.png?v=5" alt="" aria-hidden="true" />
+        {CUT_REVEAL && <canvas ref={el('fire')} className="cut-fire" aria-hidden="true"></canvas>}
         <span ref={el('skip')} className="sk-skip" aria-hidden="true">Skip ▸</span>
 
         {/* the hero itself */}
@@ -1061,7 +1119,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <span className="l l2"><i>that sell.</i></span>
           </h1>)}
           <div className={'vf-cta' + In('cta')}>
-            <a className="vf-btn" href="#films" onClick={slideToFilms} aria-label="What we deliver"><span>What we deliver</span><i aria-hidden="true">↓</i></a>
+            <a className="vf-btn" href="#films" onClick={slideToFilms} aria-label="See what we have delivered"><span className="vb-t"><b>See what</b><em>we have delivered</em></span><i aria-hidden="true">↓</i></a>
           </div>
         </div>
 

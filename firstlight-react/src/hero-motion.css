@@ -533,3 +533,35 @@ html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 .vf-btn:hover{background:#F2F1EC;color:#120C07;box-shadow:0 0 0 6px rgba(5,5,5,.55),0 0 0 7px rgba(242,241,236,.6),0 18px 44px -12px rgba(242,241,236,.5)}
 @media(max-width:600px){.vf-btn{padding:13px 16px 13px 20px}}
 @media(prefers-reduced-motion:reduce){.vf-btn i{animation:none}}
+
+/* hero button: "See what we DELIVER" — serif italic lead-in, display caps for the word that matters */
+.vf-btn{padding:9px 12px 9px 30px;gap:16px;letter-spacing:0}
+.vf-btn .vb-t{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.vf-btn .vb-t em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:23px;letter-spacing:0;text-transform:none;line-height:1}
+.vf-btn .vb-t b{font-family:var(--disp);font-weight:900;font-size:27px;letter-spacing:.05em;text-transform:uppercase;line-height:1}
+.vf-btn i{width:40px;height:40px;font-size:17px}
+@media(max-width:600px){.vf-btn{padding:8px 10px 8px 22px;gap:12px}.vf-btn .vb-t em{font-size:19px}.vf-btn .vb-t b{font-size:22px}.vf-btn i{width:34px;height:34px}}
+
+/* same lockup as the section heading: display caps in paper + serif italic in amber, on a solid dark pill */
+.vf-btn{background:#0E0D0B;color:#F2F1EC;padding:10px 12px 10px 30px;box-shadow:0 0 0 1.5px #E8A013,0 0 0 7px rgba(5,5,5,.6),0 18px 44px -12px rgba(232,160,19,.6)}
+.vf-btn .vb-t{gap:10px}
+.vf-btn .vb-t b{font-size:28px;letter-spacing:.02em;color:#F2F1EC}
+.vf-btn .vb-t em{font-size:29px;color:#E8A013}
+.vf-btn i{background:#E8A013;color:#120C07}
+.vf-btn:hover{background:#E8A013;color:#120C07;box-shadow:0 0 0 1.5px #E8A013,0 0 0 7px rgba(5,5,5,.6),0 18px 44px -12px rgba(232,160,19,.8)}
+.vf-btn:hover .vb-t b,.vf-btn:hover .vb-t em{color:#120C07}
+.vf-btn:hover i{background:#120C07;color:#E8A013}
+@media(max-width:600px){.vf-btn .vb-t b{font-size:22px}.vf-btn .vb-t em{font-size:23px}}
+
+/* intro: the phoenix emblem in the last frame (it is near-square, so it is sized by the frame height, not its width) */
+.sk-logo{width:min(27vw,236px)}
+@media(max-width:600px){.sk-logo{width:min(40vw,190px)}}
+
+/* 2026-12-08 the phoenix rises: the last frame arrives holding one ember; on landing the film burns away and the mark climbs out of the fire */
+.cut-fire{position:absolute;inset:0;z-index:8;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.cut-strip{-webkit-mask-composite:source-in;mask-composite:intersect}
+.cut-fr.last{position:relative}
+.cut-fr.last::after{content:"";position:absolute;left:50%;top:58%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95) 0,rgba(255,180,60,.7) 16%,rgba(232,120,19,.28) 42%,transparent 70%);animation:cut-ember .5s ease-in-out infinite alternate}
+.cut.land .cut-fr.last::after{opacity:0;transition:opacity .2s}
+@keyframes cut-ember{from{transform:scale(.8);opacity:.75}to{transform:scale(1.15);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cut-fr.last::after{animation:none}}

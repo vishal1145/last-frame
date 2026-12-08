@@ -16,7 +16,7 @@ const smallClip = (src) => (src && /^\/video\/[^/]+\.mp4$/.test(src) && SMALL.ha
 
 const W = 16, H = 9, COLS = 200, ROWS = 112
 // timing inside the act (ms from act0): film k forms at STEP·k, holds, then blows away
-const STEP = 1900, IN = 1000, HOLD = 1650, OUT = 750
+const STEP = 1350, IN = 700, HOLD = 1170, OUT = 550
 const STORMS = ['galaxy', 'tunnel', 'sphere', 'wave'] // index = uniform value
 
 const VERT = /* glsl */`
@@ -142,7 +142,7 @@ export function createParticles3d(host, films, { getPointer } = {}) {
     const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; group.add(pts)
     const tmat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 })
     const title = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.25, W * 1.25 * 200 / 2048), tmat)
-    title.position.y = -H / 2 - 1.25; group.add(title)
+    title.position.y = -H / 2 - 1.25; group.add(title); title.visible = false // 2026-12-08 "image ke neeche jo text aa rhe hai use hta do": no film number / name under the picture
     fonts.then(() => { tmat.map = titleTexture(film.title || '', k, films.length, !!host.closest('.hx-light')); tmat.needsUpdate = true })
     return { k, v, group, mat, tmat, title }
   })
@@ -162,7 +162,7 @@ export function createParticles3d(host, films, { getPointer } = {}) {
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh; camera.updateProjectionMatrix()
     vH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); vW = vH * camera.aspect
     stage.scale.setScalar(Math.min(vW * .72 / W, vH * .74 / (H + 3)))
-    stage.position.y = 1.15 * stage.scale.x // the picture and its title sit centred together
+    stage.position.y = 0 // the picture and its title sit centred together
     const px = vh * dpr / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
     F.forEach((f) => { f.mat.uniforms.uPx.value = px; f.mat.uniforms.uScale.value = stage.scale.x })
   }
