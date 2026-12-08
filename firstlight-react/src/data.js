@@ -142,8 +142,11 @@ export const tilesA2 = [
 
 // 2026-12-05: the Team section ("The people behind the frame"). Placeholder people — swap in the real names, roles and lines.
 // photo: put the picture in public/team/ and write its path here, e.g. '/team/asha.jpg' (portrait, about 800×1000). Empty = initials.
+// links: each person's own YouTube / Instagram / Facebook page. An empty '' hides that icon.
+// PLACEHOLDERS for now (they open the sites' home pages) — replace with the real profile links before release.
+const SOCIAL = { youtube: 'https://www.youtube.com/', instagram: 'https://www.instagram.com/', facebook: 'https://www.facebook.com/' }
 export const team = [
-  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.' },
-  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.' },
-  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.' },
+  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.', links: { ...SOCIAL } },
+  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.', links: { ...SOCIAL, youtube: 'https://www.youtube.com/@VishalKumar1145', instagram: 'https://www.instagram.com/vis894/', facebook: 'https://www.facebook.com/profile.php?id=1618885231' } },
+  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.', links: { ...SOCIAL } },
 ]

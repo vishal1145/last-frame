@@ -22,15 +22,15 @@ const PAGES = {
     ],
   },
   privacy: {
-    title: 'Privacy', accent: 'policy.', updated: '2 December 2026',
+    title: 'Privacy', accent: 'policy.', updated: '8 December 2026',
     intro: 'This policy explains what information LastFrame receives when you use this website, and how it is used.',
     sections: [
       ['What we collect', <>
-        The brief form on this site does not store anything. When you send it, your own email app opens with the details you entered, and nothing reaches us unless you choose to send that email. If you do email us, we receive what you include, such as your name, email address, phone number, company name and details about your product or project.
+        When you send the brief form on this site, the details you entered (your phone number and, if you add them, your name, email address, the kind of film you want and your message) are sent to our inbox through EmailJS, an email delivery service. If the form cannot send, your own email app opens with the same details instead. If you email us directly, we receive what you include, such as your name, email address, phone number, company name and details about your product or project.
       </>],
       ['How we use it', 'We use this information to reply to you, discuss your project and carry out any work we agree on. We do not sell it.'],
       ['Cookies and tracking', 'This site uses Google Analytics and Mixpanel to understand how it is used: which pages are opened, how far down the page visitors get, roughly where visitors are from, and which device and browser they use. Google Analytics sets cookies in your browser for this, and Mixpanel stores a random visitor id in your browser\'s local storage. The reports we see are aggregated; we do not use them to identify you, and we do not use advertising trackers. You can block these cookies and this storage in your browser settings or with the Google Analytics opt-out add-on without affecting the site, and Mixpanel honours your browser\'s Do Not Track setting.'],
-      ['Third-party services', "The site loads fonts from Google Fonts and the Google Analytics script, and sends usage events to Mixpanel's servers in the European Union, which means your browser shares your IP address with Google and Mixpanel when a page opens. Google's and Mixpanel's own privacy policies apply to those requests. Email you send us is also handled by your and our email providers."],
+      ['Third-party services', "The site loads fonts from Google Fonts and the Google Analytics script, and sends usage events to Mixpanel's servers in the European Union, which means your browser shares your IP address with Google and Mixpanel when a page opens. Google's and Mixpanel's own privacy policies apply to those requests. Briefs sent from the form pass through EmailJS, whose own privacy policy applies to that delivery. Email you send us is also handled by your and our email providers."],
       ['Keeping and deleting information', 'We keep project emails only as long as we need them for the work and our records. You can ask us to access, correct or delete your information at any time.'],
       ['Changes', 'We may update this policy from time to time. The date at the top of this page shows the latest version.'],
       ['Contact', <>For any privacy request, write to {mail}</>],

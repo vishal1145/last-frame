@@ -38,9 +38,12 @@ const WALK = 4600 // long enough to watch each shape break and re-form // ms the
 const LOOKING = ['Product ad film', 'Brand film', 'Social reels', 'Explainer / demo', 'Launch film', 'Testimonial film']
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Brief form. No backend here: submit opens the visitor's email app with the brief pre-filled (mailto).
+// Brief form. With the three EmailJS values set (see .env.example) the brief is sent straight from the page through EmailJS and
+// lands in the studio inbox. Without them, or if EmailJS fails, submit opens the visitor's email app with the brief pre-filled.
+const EJ = { service: import.meta.env.VITE_EMAILJS_SERVICE, template: import.meta.env.VITE_EMAILJS_TEMPLATE, key: import.meta.env.VITE_EMAILJS_KEY }
+const EJ_ON = !!(EJ.service && EJ.template && EJ.key)
 function BriefForm({ live, shape }) {
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(false) // false | 'sending' | 'ok' | 'mail' (fell back to the email app)
   // the slate (2026-11-23, "contact form aise hi rahega, bas design unique and creative"): same fields, now a production
   // slate — a running REC timecode, chalk cells, and sprocket holes down both edges that light up as the brief fills in
   const tc = useRef(null)
@@ -72,8 +75,20 @@ function BriefForm({ live, shape }) {
     ].join('\n')
     // the one conversion on the site — mark generate_lead as a key event in GA to see it in the reports
     track('generate_lead', { method: 'email', looking_for: g('looking') || 'Ad film' })
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    const mailto = () => { window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; setSent('mail') }
+    if (!EJ_ON) return mailto()
+    if (sent === 'sending') return
+    const form = e.currentTarget
+    setSent('sending')
+    // EmailJS REST call (no library needed). The template can use: {{subject}} {{phone}} {{name}} {{email}} {{looking_for}} {{runs_on}} {{message}} {{reply_to}}
+    fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: EJ.service, template_id: EJ.template, user_id: EJ.key, template_params: {
+        subject, phone: g('phone'), name: g('name') || '—', email: g('email') || '—', reply_to: g('email') || EMAIL,
+        looking_for: g('looking') || '—', runs_on: `${shape.use} (${shape.label})`, message: g('message') || '—',
+      } }),
+    }).then((r) => { if (!r.ok) throw new Error(String(r.status)); setSent('ok'); form.reset(); form.querySelectorAll('.fld').forEach((x) => { x.dataset.full = '' }); form.style.setProperty('--fill', '0') })
+      .catch(() => mailto()) // never lose a brief: if EmailJS is down or over its quota, hand it to the visitor's email app
   }
   return (
     <form id="contact" className={'bform' + (live ? ' live' : '') + (sent ? ' sent' : '')} onSubmit={onSubmit} onInput={onInput} onChange={onInput} aria-label="Send a brief">
@@ -97,8 +112,9 @@ function BriefForm({ live, shape }) {
       </div>
       <div className="fld"><label htmlFor="bf-msg">The product, the audience, the deadline</label>
         <textarea id="bf-msg" name="message" placeholder="A few lines is plenty — we'll write the full brief with you." /></div>
-      <button className="btn btn-amber sub" type="submit">Send the brief</button>
-      {sent && <p className="ok-msg">Opening your email app — if nothing happens, write to {EMAIL}</p>}
+      <button className="btn btn-amber sub" type="submit" disabled={sent === 'sending'}>{sent === 'sending' ? 'Sending…' : 'Send the brief'}</button>
+      {sent === 'ok' && <p className="ok-msg" role="status">Brief received — we'll call you back soon.</p>}
+      {sent === 'mail' && <p className="ok-msg" role="status">Opening your email app — if nothing happens, write to {EMAIL}</p>}
     </form>
   )
 }
