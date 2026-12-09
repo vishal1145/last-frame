@@ -17,8 +17,8 @@ export function createWallGlass(host, { shapes, films, getChosen, getRegion, get
   const media = {}
   for (const s of shapes) {
     const f = films[s.k], v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none'; v.src = f.src
-    const im = new Image(); im.src = f.src.replace('.mp4', '.jpg')
-    media[s.k] = { v, im, ar: s.ar }
+    const im = new Image() // its poster is fetched on the first start(), i.e. when the section scrolls into view
+    media[s.k] = { v, im, ar: s.ar, poster: f.src.replace('.mp4', '.jpg') }
   }
   let vw = 0, vh = 0, tiles = []
   const cache = document.createElement('canvas'), cg = cache.getContext('2d'); let cacheOk = false
@@ -147,7 +147,7 @@ export function createWallGlass(host, { shapes, films, getChosen, getRegion, get
     g.strokeStyle = `rgba(232,160,19,${(.75 * wa).toFixed(3)})`; g.lineWidth = 1.5; g.strokeRect(Wn.x + .5, Wn.y + .5, Wn.w - 1, Wn.h - 1)
   }
   return {
-    start() { if (running) return; running = true; raf = requestAnimationFrame(frame); if (cur) media[cur].v.play().catch(() => {}) },
+    start() { if (running) return; running = true; for (const k in media) if (!media[k].im.src) media[k].im.src = media[k].poster; raf = requestAnimationFrame(frame); if (cur) media[cur].v.play().catch(() => {}) },
     stop() { running = false; cancelAnimationFrame(raf); raf = 0; for (const k in media) media[k].v.pause() },
     destroy() { this.stop(); ro.disconnect(); host.replaceChildren() },
   }

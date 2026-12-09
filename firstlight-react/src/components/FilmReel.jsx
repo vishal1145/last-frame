@@ -182,7 +182,7 @@ export default function FilmReel() {
         {CARDS.map((c, i) => (
           <button className="reel-card" type="button" key={c.src} tabIndex={i < projects.length ? 0 : -1} aria-label={`Play ${projects[c.film].title}`}
                   onClick={(e) => setOpen({ film: c.film, from: e.currentTarget.getBoundingClientRect() })}>
-            <img src={c.src} alt="" draggable="false" />
+            <img src={c.src} alt={`${projects[c.film].title}, film by Last Frame Studio`} draggable="false" />
             <canvas width="240" height="320"></canvas>
           </button>
         ))}

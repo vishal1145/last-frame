@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { projects, workFilms, heroVideo } from '../data.js'
 import { LAND, INDIA } from '../globeDots.js'
 import FilmReel from './FilmReel.jsx'
+import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
 import Lightbox from './Lightbox.jsx'
 import '../hero-motion.css'
 import { createShards } from '../shards.js'
@@ -57,7 +58,27 @@ const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pre
 const T = { space: 1200, approach: 1750, clouds: 350, corridor: 4550, converge: 1000, logo: 900, hold: 1550, dock: 700 }
 // (2026-11-25, user: "ye earth thoda slow work krna hai": space 1400→2000, approach 1900→3200 — the earth comes in calmly)
 const M = {}; { let a = 0; for (const k in T) { M[k] = [a, a + T[k]]; a += T[k] } M.end = a }
-const LEAD_MS = 2600
+// 2026-12-09 (manager: "Intro: cut to about 3 seconds, skip it on repeat visits"). The 3-second cut was tried twice the same day (only the
+// logo act; then everything fast-forwarded) and the user turned both down: "jaise pehle tha sab rakho, bas animation use na dikhe jo pehle
+// dekh liye hai". So the opening plays in full, as before, and only the repeat-visit skip stays: a browser that has seen the intro once
+// goes straight to the hero; ?intro=1 plays it again.
+const INTRO_KEY = 'lf-intro-seen'
+// read once, when the page loads (the effect below then marks the intro as seen)
+const introSeen0 = () => { try { if (new URLSearchParams(location.search).has('intro')) return false; return localStorage.getItem(INTRO_KEY) === '1' } catch { return false } }
+const INTRO_SEEN = !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('hx_t')) && introSeen0()
+const LEAD_MS = 1300 // was 2600 until 2026-12-09 ("5 sec ka do": 3 × 1.0 s screens + 0.7 s dock + 1.3 s lead = 5.0 s)
+// 2026-12-09 (user: "abhi sabka 1.5 sec karna, saari screen ka"): the opening keeps every act, but each of its three screens — the
+// earth (space → clouds), the film tunnel (corridor) and the logo (converge → hold) — now plays in SCREEN_MS of real time. The acts keep
+// their own lengths in T; warp() maps the real clock onto them. The dock after it runs at normal speed. SCREEN_MS = 0 → the old full length.
+const SCREEN_MS = 1000 // 1500 earlier the same day
+const SCREENS = [[0, M.corridor[0]], [M.corridor[0], M.converge[0]], [M.converge[0], M.dock[0]]]
+const warp = (r) => {
+  if (!SCREEN_MS) return r
+  const i = Math.floor(r / SCREEN_MS)
+  if (i >= SCREENS.length) return M.dock[0] + (r - SCREENS.length * SCREEN_MS)
+  const [a, b] = SCREENS[Math.max(0, i)]
+  return a + (b - a) * Math.max(0, r - i * SCREEN_MS) / SCREEN_MS
+}
 const SPIN = 11 // deg/s: the film ring's resting spin (a full turn in ~33 s)
 const DAY_STAGE = false // was on with the 3D glass hero (HERO_GL, defined below) (ink type on greige, like the reference); before: greige settled stage rejected the same day ("background not looking good"); history: back on 2026-11-23 as the HyperFrames-like greige studio (user: dark settled bg "theek nahi lag raha"); was false since 2026-11-22 — true = the pastel "lights on" stage after the logo docks; off since 2026-11-22 (user: "jaisa pehle tha background waise hi rehne do")
 // pastel light in the night stage (user, 2026-11-22: "use pastel colour also"): peach, rose, lavender, mint, sky, butter
@@ -83,7 +104,9 @@ const TN = (n, title, dir = 'tunnel') => ({ title, poster: `/video/${dir}/${n}.j
 // 1280x720, silent, in public/video/real/. The stock list they replaced is kept below as TUNNEL_STOCK.
 const REAL = Array.from({ length: 26 }, (_, i) => { const sn = i % 2 === 1, n = (sn ? 's' : 'b') + two0((i >> 1) + 1); return TN(n, sn ? 'Snow Gate' : 'Barbarik', 'real') })
   .concat(['e01', 'e02', 'e03', 'e04', 'e05', 'e06'].map((n) => TN(n, 'The Broken Wheel', 'real'))) // 2026-12-07: six cuts from the third film, appended so the indices above them stay put
-const TUNNEL_FILMS = REAL
+// 2026-12-09 (manager: "compress videos and load each only when it scrolls into view"): the tunnel's frames are small and dimmed, so they
+// use the 960×540 copies in /video/real/sm/ (about half the bytes); a clicked frame still opens the 720p film (REAL) in the lightbox.
+const TUNNEL_FILMS = REAL.map((f) => ({ ...f, poster: f.poster.replace('/real/', '/real/sm/'), clip: f.clip.replace('/real/', '/real/sm/') }))
 // eslint-disable-next-line no-unused-vars
 const TUNNEL_STOCK = [TN('soda', 'The Pour'), TN('fashion', 'Studio Fashion'), TN('launch', 'The Launch'), TN('social', 'Social Reel'),
   TN('explainer', 'The Explainer'), TN('brand', 'Fresh Press'), TN('food', 'Food Film'), TN('beauty', 'Beauty Close-Up'), TN('chocolate', 'Dark Chocolate'),
@@ -228,7 +251,7 @@ export default function Hero() {
     if (!HERO_TUNNEL || !R.current.tunnel || reduceMotion()) return
     const opts = {
       getPointer: () => st.current.ptr || { x: 0, y: 0, in: false }, alpha: () => st.current.tnA || 0,
-      onPick: (i) => { const f = TUNNEL_FILMS[i]; setPlay({ title: f.title, sub: f.word, src: f.clip, poster: f.poster }) },
+      onPick: (i) => { const f = REAL[i]; setPlay({ title: f.title, sub: f.word, src: f.clip, poster: f.poster }) },
     }
     const host = R.current.tunnel
     let tn = null, gone = false
@@ -257,7 +280,7 @@ export default function Hero() {
     return () => { rb.destroy(); ribbonRef.current = null }
   }, [])
   useEffect(() => { // the glass films of the corridor act (shards.js), built once; the frame loop drives them
-    if (!R.current.shards || reduceMotion()) return
+    if (!R.current.shards || reduceMotion() || INTRO_SEEN) return // a repeat visit has no opening: its three films are not fetched
     const host = R.current.shards
     let sh = null, gone = false
     const flat = () => { host.replaceChildren(); sh = shardsRef.current = createShards(host, SHARD_FILMS, { start: M.corridor[0] + 250, step: 1350 }) }
@@ -344,10 +367,14 @@ export default function Hero() {
     const lightsOn = () => { if (dayOn || !DAY_STAGE) return; dayOn = true; setDay(true); html.classList.add('hx-day') } // the night gives way to the pastel stage (off: DAY_STAGE)
     const finishInstant = () => { lightsOn(); html.classList.remove('hx-intro'); setLift(true); setStage('settled'); setSeen({ h1: 1, cta: 1, ring: 1 }); ['globe', 'haze', 'clouds', 'logo', 'sun', 'skip', 'corridor', 'flash', 'nebula', 'meteors', 'shards'].forEach((k) => Q[k] && (Q[k].style.display = 'none')); Q.rays && (Q.rays.style.opacity = .6) }
     if (rm) { finishInstant(); skyC.style.opacity = '1'; return () => { ro.disconnect(); skyC.remove() } }
-    html.classList.add('hx-intro')
+    // a repeat visit: no opening at all — the clock starts after the end, so the first frame goes straight to the hero and its tunnel
+    const quick = INTRO_SEEN
+    if (quick) ['globe', 'haze', 'clouds', 'logo', 'sun', 'skip', 'corridor', 'flash', 'nebula', 'meteors', 'shards', 'vf', 'cut'].forEach((k) => Q[k] && (Q[k].style.display = 'none'))
+    else html.classList.add('hx-intro')
+    try { localStorage.setItem(INTRO_KEY, '1') } catch { /* private mode */ }
     // the page stays at the top until the whole opening has played (the lead has lit the ring); a pinned frame or a #hash load is left alone
     // (except #call: that is this hero, the nav logo links to it)
-    const lockable = PIN == null && (!location.hash || location.hash === '#call'), keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
+    const lockable = PIN == null && !quick && (!location.hash || location.hash === '#call'), keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '])
     const block = (e) => { if (e.type === 'keydown' && !keys.has(e.key)) return; if (e.cancelable) e.preventDefault() }
     // the page must sit at the very top while the opening plays: a refresh restores the old scroll position and a #hash in the URL
     // scrolls to its target after we have locked, which left the hero cut off with the next section showing under it (2026-12-03)
@@ -447,7 +474,7 @@ export default function Hero() {
     const dock = () => {
       docked = true
       const logo = Q.logo, b = brandEl()
-      if (!logo || !b) { html.classList.remove('hx-intro'); return afterDock() }
+      if (quick || !logo || !b) { html.classList.remove('hx-intro'); return afterDock() }
       const lr = logo.getBoundingClientRect(), br = b.getBoundingClientRect(), hr = root.getBoundingClientRect()
       const sc = br.height / lr.height
       // from here the rays fan out from the nav mark: the light has become the logo
@@ -468,7 +495,12 @@ export default function Hero() {
       const y1 = logo.y + logo.size / 2 + 16
       const pts = [{ x: logo.x, y: logo.y }, { x: logo.x, y: y1 }, { x: railX, y: y1 }]
       let ringHit
-      if (mobile) { // the ring sits above the words: visit it first, loop round it, then down the rail past the words
+      if (mobile && ring === cta) { // 2026-12-09 (user: "ye line neeche ki taraf… what we deliver us taraf"): no ring on the phone hero, so the
+        // line runs down the rail past the words, turns in under the "See our films" button and ends pointing down, at the films below
+        const yLow = cta.bottom + 18, yEnd = Math.min(H - 14, yLow + 44)
+        ringHit = { x: ringCX, y: yEnd }
+        pts.push({ x: railX, y: yLow }, { x: ringCX, y: yLow }, { x: ringCX, y: yEnd })
+      } else if (mobile) { // the ring sits above the words: visit it first, loop round it, then down the rail past the words
         ringHit = { x: ringCX, y: ringMidY }
         pts.push({ x: railX, y: ringMidY }, { x: ringCX, y: ringMidY }, { x: ringCX, y: ringLow }, { x: railX, y: ringLow }, { x: railX, y: yCta })
       } else {
@@ -491,7 +523,7 @@ export default function Hero() {
       const wps = Object.entries(tests).map(([k, test]) => [k, lenOf(test)])
       const done = new Set(), tl = performance.now()
       leadRun = (now) => {
-        const t = Math.min(1, (now - tl) / LEAD_MS), e = easeInOut(t), len = e * L, pt = trace.current.getPointAtLength(len)
+        const t = Math.min(1, (now - tl) / (quick ? 1 : LEAD_MS)), e = easeInOut(t), len = e * L, pt = trace.current.getPointAtLength(len)
         trace.current.style.strokeDashoffset = L - len
         const tail = Math.min(150, len)
         for (const r of [comet, cometGlow]) { r.current.style.strokeDasharray = `${tail} ${L}`; r.current.style.strokeDashoffset = -(len - tail) }
@@ -505,10 +537,11 @@ export default function Hero() {
       raf = requestAnimationFrame(frame)
       if (!t0) t0 = now
       const dt = Math.min(now - last || 16, 50); last = now
-      let t = now - t0
+      const real = now - t0
+      let t = quick ? real + M.end + 60 : warp(real)
       if (PIN != null) t = PIN // ?hx_t=<ms> freezes the ident at that moment (for checking frames)
-      if (st.current.skip && !st.current.skipAt) st.current.skipAt = t
-      if (st.current.skipAt) t = Math.max(t, M.dock[0] + (t - st.current.skipAt)) // skip: jump to the dock
+      if (st.current.skip && !st.current.skipAt) st.current.skipAt = real || 1
+      if (st.current.skipAt) t = Math.max(t, M.dock[0] + (real - st.current.skipAt)) // skip: jump to the dock
       par.x += ((ptr.in ? (ptr.x / W - .5) : 0) - par.x) * .04; par.y += ((ptr.in ? (ptr.y / H - .5) : 0) - par.y) * .04
 
       if (!ended) {
@@ -992,7 +1025,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
     <button type="button" className={'pill pill-' + k} onClick={() => setPlay({ title: film.title, sub: film.word, src: film.clip, poster: film.poster })}
             onMouseEnter={() => setPillHold(true)} onMouseLeave={() => setPillHold(false)} aria-label={`Play ${film.title}`}>
       <span className="pill-in" key={film.title}>
-        <img src={film.poster} alt="" decoding="async" />
+        <img src={film.poster} alt={`${film.title}, short film by Last Frame Studio`} decoding="async" />
         {live && <video src={film.clip} poster={film.poster} muted loop playsInline autoPlay preload="auto" />}
       </span>
     </button>
@@ -1032,7 +1065,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           </svg>
           <span className="sk-sunflare"></span>
         </div>
-        {OPEN_VF && (
+        {OPEN_VF && !INTRO_SEEN && ( /* the opening's five takes are only fetched when the opening will play */
           <div ref={el('vf')} className="opn" aria-hidden="true">
             <div ref={el('vfmon')} className="opn-shot">
               {VF_SHOTS.map((n) => <video key={n} src={`/video/${n}.mp4`} poster={`/video/${n}.jpg`} muted loop playsInline preload="auto" />)}
@@ -1068,7 +1101,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           <div ref={el('cam')} className="sk-cam">
             {CORR.map((f, i) => (
               <div key={i} className="sk-fly">
-                <img src={f.poster} alt="" decoding="async" />
+                <img src={f.poster} alt={`${f.title}, short film by Last Frame Studio`} decoding="async" />
                 <b>{two(i + 1)}</b><span>{f.title}</span>
               </div>
             ))}
@@ -1090,7 +1123,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <span className="opn-c tl"></span><span className="opn-c tr"></span><span className="opn-c bl"></span><span className="opn-c br"></span>
             <div ref={el('cutstrip')} className="cut-strip">
               <div ref={el('cuttrack')} className="cut-track">
-                {CUT_FILMS.map((f, i) => <span key={i} className="cut-fr"><img src={f.poster} alt="" decoding="async" /></span>)}
+                {CUT_FILMS.map((f, i) => <span key={i} className="cut-fr">{!INTRO_SEEN && <img src={f.poster.replace('/real/', '/real/sm/')} alt={`${f.title}, short film by Last Frame Studio`} decoding="async" />}</span>)}
                 <span className="cut-fr last"></span>
                 <span className="cut-fr lead"></span>
                 {CUT_TAIL.map((n) => <span key={n} className="cut-fr tail"><video src={`/video/3d/${n}.mp4`} poster={`/video/3d/${n}.jpg`} muted loop playsInline preload="auto" /></span>)}
@@ -1099,7 +1132,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <span className="cut-cap"><i></i><b className="r">REC</b><b className="c">CUT</b><em ref={el('cuttc')}>00:00:00:00</em></span>
           </div>
         )}
-        <img ref={el('logo')} className="sk-logo" src="/brand/logo-phoenix-light.png?v=5" alt="" aria-hidden="true" />
+        <img ref={el('logo')} className="sk-logo" src="/brand/logo-phoenix-light.webp?v=6" alt="Last Frame Studio logo" aria-hidden="true" />
         {CUT_REVEAL && <canvas ref={el('fire')} className="cut-fire" aria-hidden="true"></canvas>}
         <span ref={el('skip')} className="sk-skip" aria-hidden="true">Skip ▸</span>
 
@@ -1113,13 +1146,17 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             </h1>
           ) : (
           <h1 className={'vf-h' + In('h1')}>
-            <span className="l"><i>We cut</i></span>{' '}
-            <span className="w"><em key={word}>{word}</em></span>
+            <span className="l"><i>Ad films that look</i></span>
             <br />
-            <span className="l l2"><i>that sell.</i></span>
+            <span className="l l2"><i>like <em>cinema.</em></i></span>
           </h1>)}
+          <p className={'vf-sub' + In('cta')}>Product ads, brand films and reels for brands across India.</p>
           <div className={'vf-cta' + In('cta')}>
-            <a className="vf-btn" href="#films" onClick={slideToFilms} aria-label="See what we have delivered"><span className="vb-t"><b>See what</b><em>we have delivered</em></span><i aria-hidden="true">↓</i></a>
+            <a className="vf-wa" href={wa(WA_MSG.hero)} target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg>
+              <span>Tell us about your product</span>
+            </a>
+            <a className="vf-btn" href="#films" onClick={slideToFilms}><span className="vb-t"><b>See our</b><em>films</em></span><i aria-hidden="true">↓</i></a>
           </div>
         </div>
 
@@ -1128,12 +1165,12 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           <div className={'pl-stage' + In('ring')}>
           {/* the film itself, big, on the right (user: "this side showing blank"); the next two wait behind it like a deck */}
           <div className="pl-frame-wrap">
-            <span className="pl-deck pl-d2" aria-hidden="true"><img src={FILMS[(wi + 2) % N].poster} alt="" /></span>
-            <span className="pl-deck pl-d1" aria-hidden="true"><img src={FILMS[(wi + 1) % N].poster} alt="" /></span>
+            <span className="pl-deck pl-d2" aria-hidden="true"><img src={FILMS[(wi + 2) % N].poster} alt={`${FILMS[(wi + 2) % N].title}, film by Last Frame Studio`} /></span>
+            <span className="pl-deck pl-d1" aria-hidden="true"><img src={FILMS[(wi + 1) % N].poster} alt={`${FILMS[(wi + 1) % N].title}, film by Last Frame Studio`} /></span>
             <button type="button" className="pl-frame" onClick={() => { const f = FILMS[wi]; setPlay({ title: f.title, sub: f.word, src: f.clip, poster: f.poster }) }}
                     onMouseEnter={() => setPillHold(true)} onMouseLeave={() => setPillHold(false)} aria-label={`Play ${FILMS[wi].title}`}>
               <span className="pl-frame-in" key={wi}>
-                <img src={FILMS[wi].poster} alt="" />
+                <img src={FILMS[wi].poster} alt={`${FILMS[wi].title}, film by Last Frame Studio`} />
                 <video src={FILMS[wi].clip} poster={FILMS[wi].poster} muted loop playsInline autoPlay preload="auto" />
               </span>
               <span className="pl-play" aria-hidden="true">▶</span>
@@ -1154,7 +1191,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             {FILMS.map((f, i) => (
               <a key={i} href="#work" className="sk-card" data-i={i} style={{ '--a': (i * 360 / N) + 'deg', '--i': i, '--pc': PASTEL_CSS[i % PASTEL_CSS.length] }} aria-label={`Play ${f.title}`} draggable="false">
                 <span className="face">
-                  <img src={f.poster} alt="" loading="lazy" decoding="async" draggable="false" />
+                  <img src={f.poster} alt={`${f.title}, film by Last Frame Studio`} loading="lazy" decoding="async" draggable="false" />
                   <video data-src={f.clip} muted loop playsInline preload="none"></video>
                   <b>{two(i + 1)}</b>
                 </span>
@@ -1167,7 +1204,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           <div ref={el('mirror')} className="sk-orbit sk-mirror" aria-hidden="true">
             {FILMS.map((f, i) => (
               <span key={i} className="sk-card sk-mcard" style={{ '--a': (i * 360 / N) + 'deg', '--i': i }}>
-                <span className="face"><img src={f.poster} alt="" loading="lazy" decoding="async" draggable="false" /></span>
+                <span className="face"><img src={f.poster} alt={`${f.title}, film by Last Frame Studio`} loading="lazy" decoding="async" draggable="false" /></span>
               </span>
             ))}
             <span className="sk-spark sk-spark-m" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((k) => <i key={k} data-k={k} style={{ '--k': k }}></i>)}</span>

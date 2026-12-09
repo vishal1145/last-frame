@@ -1,4 +1,6 @@
 export const EMAIL = 'hi@lastframe.studio'
+// the studio's own accounts (footer icons, 2026-12-09). facebook: add the page URL here when the manager sends it — the icon appears by itself
+export const SOCIAL = { instagram: 'https://www.instagram.com/thelastframestudio/', youtube: 'https://www.youtube.com/@lastframe.studio', facebook: '' }
 
 // the highlighted word in the hero title cycles through these
 export const heroWords = ['Demo Videos', 'Launch Films', 'Explainer Videos', 'App Trailers']
@@ -44,6 +46,9 @@ export const projects = [
 ]
 
 // the Work reel shows the six films above plus three more (Hero + film-reel components keep using `projects` only).
+// 2026-12-08 "kya ham apne video ke liye ese nhi use kra skte" (streaming like the big video sites): a film may also carry
+// `hls`, the same film cut into 4-second pieces at two or three qualities (made by video-originals/hls-off/scripts/hls.sh, in public/video/work/hls/).
+// A clicked film streams from that; `full` (one MP4) stays as the fallback for a browser that cannot stream.
 // Its clips are its own: free Mixkit stock (mixkit.co licence) re-encoded to 1280px / 10 s / no audio in public/video/work/
 const W = (n) => ({ clip: `/video/work/${n}.mp4`, poster: `/video/work/${n}.jpg` })
 const WORK_CLIPS = ['perfume', 'coffee', 'runway', 'unboxing', 'ember', 'sneakers']
@@ -52,7 +57,7 @@ export const workFilms = [
     // 2026-11-26: our own film in place of "House of Ember" (Work reel only; the hero still uses projects[4]).
     // clip = a silent 10 s loop for the frame; full = the whole film with sound, played when the frame is clicked
     no: 'PRJ 05', title: 'Snow Gate', cat: 'Cinematic Short Films', kind: 'Short film', meta: '2026 · 04:36', tc: '04:36',
-    art: 'radial-gradient(circle at 50% 40%,#E8552F,#120C07 72%)', ...W('snowgate'), full: '/video/work/snowgate-full.mp4',
+    art: 'radial-gradient(circle at 50% 40%,#E8552F,#120C07 72%)', ...W('snowgate'), full: '/video/work/snowgate-full.mp4', hls: '/video/work/hls/snowgate/master.m3u8',
   }),
   { no: 'PRJ 07', title: 'Behind the Lens', cat: 'Documentary & Interviews', kind: 'Interview film', meta: '2026 · 00:50', tc: '00:50',
     art: 'linear-gradient(165deg,#1b1b1f,#4a4a55)', ...W('interview') },
@@ -61,23 +66,45 @@ export const workFilms = [
   // 2026-12-04: our own film "Barbarik" in place of the stock "Studio Light" teaser. Like Snow Gate: clip = silent 10 s loop,
   // full = the whole film with sound (re-encoded to ~20 MB; the 57 MB original is in video-originals/, outside public/)
   { no: 'PRJ 09', title: 'Barbarik', cat: 'Animated Mythological Films', kind: 'Animated film', meta: '2026 · 03:58', tc: '03:58',
-    art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('barbarik'), full: '/video/work/barbarik-full.mp4' },
+    art: 'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)', ...W('barbarik'), full: '/video/work/barbarik-full.mp4', hls: '/video/work/hls/barbarik/master.m3u8' },
   // 2026-12-07: a third own film (P01 episode 01, a medieval fantasy series). Same set-up: clip = silent 10 s loop, full = the
   // whole episode with sound re-encoded to fit Cloudflare's 25 MB file limit; the 252 MB original is in video-originals/.
   // TITLE IS A PLACEHOLDER - the file carries no series name; replace 'The Broken Wheel' with the real one.
   { no: 'PRJ 10', title: 'The Broken Wheel', cat: 'Cinematic Series', kind: 'Series · Episode 01', meta: '2026 · 03:53', tc: '03:53',
-    art: 'radial-gradient(circle at 50% 45%,#3E5A6B,#0B0E10 72%)', ...W('episode'), full: '/video/work/episode-full.mp4' },
+    art: 'radial-gradient(circle at 50% 45%,#3E5A6B,#0B0E10 72%)', ...W('episode'), full: '/video/work/episode-full.mp4', hls: '/video/work/hls/episode/master.m3u8' },
   // 2026-12-07: the ApnaMunshi ad (27 s, shot 9:16). It sits in the same wide frame as every other film (user: "jaise sari
   // video hai vaise hi krna hoga"), so both files are a 16:9 re-crop of the vertical picture: each scene is cropped around its
   // own subject (face, phone, clock), cut by cut. Tried and dropped the same day: blurred side fill (manager: "why do we see
   // this space"), three panels, and a 9:16 frame (`portrait: true` in Work.jsx / styles.css still works if a film sets it).
   { no: 'PRJ 11', title: 'ApnaMunshi', cat: 'Product Commercials', kind: 'App ad', meta: '2026 · 00:27', tc: '00:27',
-    art: 'radial-gradient(circle at 50% 45%,#8A2F3A,#160B0D 72%)', clip: '/video/work/apnamunshi.mp4?v=5', poster: '/video/work/apnamunshi.jpg?v=5', full: '/video/work/apnamunshi-full.mp4?v=5', pillar: true },
+    art: 'radial-gradient(circle at 50% 45%,#8A2F3A,#160B0D 72%)', clip: '/video/work/apnamunshi.mp4?v=5', poster: '/video/work/apnamunshi.jpg?v=5', full: '/video/work/apnamunshi-full.mp4?v=5', hls: '/video/work/hls/apnamunshi/master.m3u8',
+    // shot 9:16 for phones. `wide` is its desktop cut (re-framed scene by scene); wide screens play it, phones play the vertical film above
+    wide: { clip: '/video/work/apnamunshi-wide.mp4?v=1', poster: '/video/work/apnamunshi-wide.jpg?v=1', full: '/video/work/apnamunshi-wide-full.mp4?v=1', hls: '/video/work/hls/apnamunshi-wide/master.m3u8' } },
+  // 2026-12-08: the BrokerGully ad (42 s, shot 9:16; the original is in video-originals/). clip = silent first 10 s,
+  // hls = the whole ad in streaming pieces up to 1080x1920, full = a 720x1280 single-file fallback.
+  { no: 'PRJ 12', title: 'BrokerGully', cat: 'Product Commercials', kind: 'App ad', meta: '2026 · 00:42', tc: '00:42',
+    art: 'radial-gradient(circle at 50% 45%,#2F6B4A,#0B140F 72%)', ...W('brokergully'), full: '/video/work/brokergully-full.mp4', hls: '/video/work/hls/brokergully/master.m3u8' },
+  // 2026-12-09: the "Ashwatthama" trailer (70 s, 1920x1080; the 60 MB original is in video-originals/). clip = a silent 10 s loop
+  // (0:05-0:15), full = the whole trailer with sound at 1080p, re-encoded to 19 MB to fit Cloudflare's 25 MB file limit.
+  // NOT SHOWN (user, same day: "ashwatthama wala video yahan se hata do"): taken out of workShown below, and its three web files were moved
+  // from public/video/work/ to video-originals/ashwatthama-web/. To show it again: move them back and add workFilms[12] to workShown.
+  { no: 'PRJ 13', title: 'Ashwatthama', cat: 'Animated Mythological Films', kind: 'Trailer', meta: '2026 · 01:10', tc: '01:10',
+    art: 'radial-gradient(circle at 50% 45%,#1F7A55,#07110D 72%)', ...W('ashwatthama'), full: '/video/work/ashwatthama-full.mp4' },
 ]
 
-// 2026-12-04: the Work section shows only three films — our two own films and one product ad.
+// 2026-12-04: the Work section shows only a few of the films above (2026-12-08: five - three own films and two app ads).
 // workFilms above stays as it is because the hero and the edit suite read it by index.
-export const workShown = [workFilms[8], workFilms[4], workFilms[9], workFilms[10]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}` }))
+// Order (2026-12-08): Barbarik, Snow Gate, then the two upright app ads in the middle (ApnaMunshi, BrokerGully), then The Broken Wheel.
+// The films' YouTube links, by title. A film listed here shows a "Watch the full film →" button on its card (opens in a new tab);
+// a film that is not listed has no button. ApnaMunshi and BrokerGully have no link yet (2026-12-09: to come from the manager).
+const YT = {
+  Barbarik: 'https://youtu.be/q43XZK6sJ-I',
+  'Snow Gate': 'https://youtu.be/SZlIAk2wHc0',
+  'The Broken Wheel': 'https://youtu.be/iqlDpRafeCw',
+}
+// `hls` on a film is NOT read at the moment: streaming was switched off on 2026-12-09 (clicked films play their `full` MP4). The stream
+// files were moved out of public/ to video-originals/hls-off/; see video-originals/hls-off/scripts/hls-player.removed.txt to turn it back on.
+export const workShown = [workFilms[8], workFilms[4], workFilms[10], workFilms[11], workFilms[9]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title] }))
 
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [
@@ -142,11 +169,13 @@ export const tilesA2 = [
 
 // 2026-12-05: the Team section ("The people behind the frame"). Placeholder people — swap in the real names, roles and lines.
 // photo: put the picture in public/team/ and write its path here, e.g. '/team/asha.jpg' (portrait, about 800×1000). Empty = initials.
-// links: each person's own YouTube / Instagram / Facebook page. An empty '' hides that icon.
-// PLACEHOLDERS for now (they open the sites' home pages) — replace with the real profile links before release.
-const SOCIAL = { youtube: 'https://www.youtube.com/', instagram: 'https://www.instagram.com/', facebook: 'https://www.facebook.com/' }
+// links: each person's OWN YouTube / Instagram / Facebook. A missing or empty '' link hides that icon; no links = no icon row.
+// 2026-12-09 (manager: "use each person's own accounts or remove them"): each person has only their own links now. Vishal's Facebook is a
+// personal profile, which Facebook may not show to visitors who are not logged in (the manager saw it as broken) — a public Page link
+// would be safer. Ankur has his own YouTube channel; Yash has none yet.
+const VISHAL = { youtube: 'https://www.youtube.com/@VishalKumar1145', instagram: 'https://www.instagram.com/vis894/', facebook: 'https://www.facebook.com/profile.php?id=1618885231' }
 export const team = [
-  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.', links: { ...SOCIAL } },
-  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.', links: { ...SOCIAL, youtube: 'https://www.youtube.com/@VishalKumar1145', instagram: 'https://www.instagram.com/vis894/', facebook: 'https://www.facebook.com/profile.php?id=1618885231' } },
-  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.', links: { ...SOCIAL } },
+  { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.', links: { youtube: 'https://www.youtube.com/@epicstoriesbyankur' } },
+  { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.', links: VISHAL },
+  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.', links: {} },
 ]

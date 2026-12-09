@@ -97,11 +97,11 @@ export default function Clients() {
             <circle className="net-ring" cx="50" cy="50" r="11" />
             <circle className="net-ring late" cx="50" cy="50" r="11" />
           </svg>
-          <span className="hub"><img src="/brand/logo-phoenix-paper.png?v=5" alt="" /></span>
+          <span className="hub"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" loading="lazy" decoding="async" /></span>
           {BUBBLES.map((b, i) => (
             <span className={'bubble' + (b.odd ? ' odd' : '') + (i === active ? ' on' : '')} key={b.name} style={{ left: `${b.x}%`, top: `${b.y}%`, '--rot': `${b.rot}deg`, '--sc': b.sc, '--wd': `${i * -.7}s` }}
                   onMouseEnter={() => { setHold(true); setActive(i) }} onMouseLeave={() => setHold(false)}>
-              <img src={b.logo} alt="" loading="lazy" />
+              <img src={b.logo} alt={`${b.name} logo`} loading="lazy" />
             </span>
           ))}
         </div>

@@ -1616,10 +1616,23 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 /* the phoenix emblem at the centre of the clients globe (it carries more detail than the old mark, so it fills more of the hub) */
 .hub img{width:86%;height:86%}
 
-/* a film shot 9:16 (phone video) sits upright in the middle of the usual wide frame, whole, with black on both sides */
-.frame.pillar{background:#000}
-.frame.pillar.open video.art{object-fit:contain;object-position:50% 50%;transform:none}
-@media(max-width:900px){.frame.pillar video.art{object-fit:contain;object-position:50% 50%}}
+/* a film shot 9:16 (phone video), detected by Work.jsx from the video itself (.tall):
+   wide screens — it fills the wide frame like the others; with no desktop cut, crop it, keeping the upper part (faces)
+   phones — an upright card, the film as shot */
+.frame.tall video.art{object-position:50% 28%}
+/* 2026-12-08 (manager): the reel follows the open film's shape. A vertical film opens as an upright 9:16 frame, shown whole;
+   the other films stay thin strips beside it and the deck closes up around them, centred. Wide films: unchanged. */
+@media(min-width:901px){
+  /* the deck's width is a plain length in both states so it can animate with the frames (fit-content jumped through 0: a blank flash) */
+  .reel{width:100cqw;margin-inline:auto}
+  .reel,html.js .reel.rv{transition:opacity .85s cubic-bezier(.2,.75,.25,1),transform .85s cubic-bezier(.2,.75,.25,1),width 1.1s cubic-bezier(.3,.75,.2,1),translate 1.1s cubic-bezier(.3,.75,.2,1)} /* .rv's own transition + the width */
+  /* 2026-12-08 "mobile screen wala video center me kar do": the upright film itself sits in the middle of the page - the deck
+     slides sideways by half the difference between the strips on its right and on its left (--oi = the open film's place) */
+  .reel:has(.frame.open.tall){width:calc((var(--n,9) - 1) * var(--strip) + var(--rh) * 9 / 16);translate:calc((var(--n,9) - 1 - 2 * var(--oi,0)) * var(--strip) / 2) 0}
+  .reel:has(.frame.open.tall) .frame.open{flex:0 0 calc(var(--rh) * 9 / 16)}
+  .frame.open.tall video.art{object-position:50% 50%;transform:none}
+}
+@media(max-width:900px){.frame.tall,.frame.tall.open{aspect-ratio:9/16;width:min(100%,340px);margin-inline:auto}.frame.tall video.art{object-position:50% 50%}}
 
 /* 2026-12-08 legal pages: sub-headings and paragraphs are set like a crew card (name + bio) on the home page */
 .legal h2{font-weight:900;font-size:clamp(26px,2.9vw,40px);line-height:1;letter-spacing:.015em;margin:40px 0 10px;color:var(--ink)}
@@ -1636,3 +1649,83 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 
 /* 2026-12-08 contact intro paragraph: the same paragraph size as the crew bios and the legal pages */
 .mk-head .mk-sub{font-size:15.5px;line-height:1.55}
+
+/* 2026-12-08 "jis color me hote hai usi color me do": each social icon in its own brand colour, on a white disc */
+.tm-soc a{background:#fff;box-shadow:inset 0 0 0 1px rgba(25,26,22,.12),0 2px 6px rgba(25,26,22,.08)}
+.tm-soc a svg{width:20px;height:20px}
+.tm-soc a.s-youtube{color:#FF0000}
+.tm-soc a.s-facebook{color:#1877F2}
+.tm-soc a:hover,.tm-soc a:focus-visible{background:#fff;box-shadow:inset 0 0 0 1px rgba(25,26,22,.12),0 6px 14px rgba(25,26,22,.16)}
+.tm-soc a.s-youtube:hover,.tm-soc a.s-youtube:focus-visible{color:#FF0000}
+.tm-soc a.s-facebook:hover,.tm-soc a.s-facebook:focus-visible{color:#1877F2}
+
+/* 2026-12-08 brief form validation: the message under a wrong field, and its red edge */
+.mk .bform .bf-err{display:block;margin-top:6px;font-family:var(--body);font-size:12.5px;line-height:1.35;color:#B3261E}
+.mk .bform .fld [aria-invalid="true"]{border-color:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.12)}
+
+/* 2026-12-09: WhatsApp buttons with their own pre-typed message (Nav.jsx WA_MSG). .wa-pill is the green button used under the films
+   ("Want a film like this?") and under the brief form once it is sent. */
+.wa-pill{display:inline-flex;align-items:center;gap:11px;min-height:54px;padding:0 28px 0 22px;border-radius:99px;background:#25D366;color:#0B2E16;font-family:var(--body);font-weight:600;font-size:17px;line-height:1;text-decoration:none;white-space:nowrap;
+  box-shadow:0 14px 30px -14px rgba(37,211,102,.9);transition:background .25s,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.wa-pill svg{width:24px;height:24px;flex:0 0 auto}
+.wa-pill:hover{background:#2EE673;transform:translateY(-2px);box-shadow:0 18px 34px -14px rgba(37,211,102,1)}
+.wa-pill:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px}
+.work-cta{display:flex;justify-content:center;margin-top:44px}
+@media(max-width:900px){.work-cta{margin-top:32px}}
+.bform .ok-box{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
+.bform .ok-box .ok-msg,.mk .bform .ok-box .ok-msg{margin:0;font-family:var(--body);font-size:17px;font-weight:600;letter-spacing:0;text-transform:none}
+.bform .ok-box .wa-pill{min-height:46px;font-size:15.5px;padding:0 22px 0 16px}
+.bform .ok-box .wa-pill svg{width:21px;height:21px}
+
+/* 2026-12-09: "Watch the full film →" on a film card (data.js YT): sits under the film's title, opens YouTube in a new tab */
+.frame .fmeta{gap:12px;align-items:flex-start;pointer-events:none}
+.frame .fwatch{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 16px 0 18px;border-radius:99px;background:rgba(14,13,11,.72);color:#F2F1EC;font-family:var(--body);font-weight:600;font-size:14.5px;line-height:1;text-decoration:none;white-space:nowrap;
+  box-shadow:0 0 0 1.5px #E8A013;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .25s,color .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.frame .fwatch i{font-style:normal;color:#E8A013;transition:translate .25s,color .25s}
+.frame .fwatch:hover{background:#E8A013;color:#120C07;transform:translateY(-2px)}
+.frame .fwatch:hover i{color:#120C07;translate:3px 0}
+.frame .fwatch:focus-visible{outline:3px solid #F2F1EC;outline-offset:3px}
+.frame.open .fwatch{pointer-events:auto}
+@media(max-width:900px){.frame .fwatch{pointer-events:auto;min-height:38px;font-size:14px}.frame .fmeta{gap:10px}}
+
+/* 2026-12-09 (manager's list, 8 + 9): less air under the crew; footer: division line + the studio's own social icons */
+#team{padding-bottom:clamp(20px,2.6vw,36px)}
+.cred-div{margin:8px 0 0;font-family:var(--body);font-size:15.5px;color:var(--ink);opacity:.78}
+.cred-soc{justify-content:flex-start;margin:16px 0 0}
+/* 2026-12-09 (user, on a phone: Contact / Terms on one row, Privacy alone on the next): on phones the footer links stack in one tidy column */
+@media(max-width:600px){.cred-row{flex-direction:column;align-items:flex-start;align-self:flex-start;gap:4px;width:100%}.cred-row a:hover{padding-left:0}.cred-row a:hover::before{opacity:0}}
+/* 2026-12-09 (user: "saare whatsapp button ka same color ho, na ki alag alag"): the four WhatsApp buttons (nav, hero, under the films, contact)
+   had the same green but different glows and text weights; now one green, one text colour, one glow and one hover for all of them */
+.wa-btn,.vf-wa,.wa-pill,.mk-reach li:nth-child(2){background:#25D366;color:#0B2E16;font-weight:600;box-shadow:0 12px 26px -14px rgba(37,211,102,.9)}
+.wa-btn:hover,.vf-wa:hover,.wa-pill:hover,.mk-reach li:nth-child(2):hover,.mk-reach li:nth-child(2):focus-within{background:#2EE673;color:#0B2E16;box-shadow:0 16px 30px -12px rgba(37,211,102,.95)}
+.mk-reach li:nth-child(2) span svg{color:inherit}
+
+/* 2026-12-09, PHONES ONLY (desktop untouched). First the desktop deck was copied to phones (upright strips); the manager found the open
+   film too small / cropped: "horizontal kar sakte hai kya… but video me gap na ho". So on phones the deck is turned on its side: every film
+   is a full-width horizontal bar with its name, and the open one is a full-width 16:9 picture (the whole wide film, no bars, no gaps).
+   Scrolling opens them one by one (pinned); a tap plays the film with sound in the same frame. A phone-shaped film opens a little taller.
+   Undo: delete this block and restore the 901px test + usePlayWhenVisible in Work.jsx (then phones get the old stacked cards). */
+@media(max-width:900px){
+  .reel{--strip:46px;--openh:calc(100cqw * 9 / 16);flex-direction:column;width:100cqw;height:auto;gap:0;border-radius:14px;overflow:hidden;box-shadow:0 24px 44px -24px rgba(25,26,22,.65)}
+  .frame,.frame.open,.frame.tall,.frame.tall.open{flex:none;aspect-ratio:auto;width:auto;height:var(--strip);margin:0;border-radius:0;z-index:auto;box-shadow:inset 0 1px 0 rgba(242,241,236,.14);transition:height .7s cubic-bezier(.3,.75,.2,1)}
+  .frame.open{height:var(--openh)}
+  .frame.tall.open{height:min(calc(100cqw * 1.1),calc(100svh - 190px - (var(--n,6) - 1) * var(--strip)))}
+  .frame .art{filter:saturate(.8) brightness(.7)}.frame.open .art{filter:none;transform:none}
+  .frame video.art{object-position:50% 30%}.frame.open video.art{object-position:50% 50%}
+  .frame::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%)}
+  .frame.open::after{background:linear-gradient(180deg,rgba(0,0,0,.05) 45%,rgba(0,0,0,.74))}
+  .frame .fside{display:block;writing-mode:horizontal-tb;transform:none;left:16px;top:50%;bottom:auto;translate:0 -50%;font-size:19px}
+  .frame .fmeta{opacity:0;transform:translateY(10px);left:16px;right:16px;bottom:12px;gap:8px}.frame.open .fmeta{opacity:1;transform:none}
+  .frame .fmeta b{font-size:26px;line-height:1}
+  .frame .fwatch{pointer-events:none;min-height:36px}.frame.open .fwatch{pointer-events:auto}
+}
+/* 2026-12-09 (user: "mobile screen what we deliver section se text remove kar do, only mobile"): no film names on the phone deck -
+   neither on the bars nor on the open film. The "Watch the full film" button stays. Names are still read out (aria-label on each film). */
+@media(max-width:900px){.frame .fside,.frame .fmeta{display:none}.frame::after,.frame.open::after{background:none}.frame .art{filter:saturate(.9) brightness(.82)}}
+.pin-cta{display:none}
+/* the pinned block = deck + the WhatsApp button, centred in the screen under the nav (no empty band under the deck) */
+@media(max-width:900px) and (prefers-reduced-motion:no-preference){
+  .reel-space{display:block;height:calc(var(--n,6) * 50svh)}
+  .reel-pin{--bh:calc((var(--n,6) - 1) * 46px + 100cqw * 9 / 16);position:sticky;top:calc(80px + max(8px,(100svh - 80px - var(--bh) - 82px) / 2))}
+  .pin-cta{display:flex;margin-top:22px}.out-cta{display:none}
+}

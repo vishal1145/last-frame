@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { track } from '../analytics.js'
 import { EMAIL } from '../data.js'
-import { WA_URL } from './Nav.jsx'
+import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
 import Footer from './Footer.jsx'
 // ribbon.js (WebGL strip), formatStage.js (projector stage) and the viewfinder (in git-less backups) were replaced 2026-11-23 by
 // the glass mosaic below (shapeGlass.js): the chosen shape is built of glass, and breaks and re-forms into the next one
@@ -42,7 +42,21 @@ const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(pre
 // lands in the studio inbox. Without them, or if EmailJS fails, submit opens the visitor's email app with the brief pre-filled.
 const EJ = { service: import.meta.env.VITE_EMAILJS_SERVICE, template: import.meta.env.VITE_EMAILJS_TEMPLATE, key: import.meta.env.VITE_EMAILJS_KEY }
 const EJ_ON = !!(EJ.service && EJ.template && EJ.key)
+// 2026-12-08 "use validation": the form checks itself (the browser's own bubbles are off) and says what is wrong under the field.
+// Phone is the only required field: 10 to 15 digits, with + spaces - ( ) allowed around them. Name, email and the message are
+// optional but checked once something is typed. A field is checked when it is left and again on every keystroke after an error.
+const RULES = {
+  phone: (v) => { const d = v.replace(/\D/g, ''); return !v ? 'Enter your phone number.' : /[^\d+\-\s()]/.test(v) ? 'Use digits only.' : d.length < 10 ? 'Enter a full number — at least 10 digits.' : d.length > 15 ? 'That number is too long.' : '' },
+  name: (v) => !v ? '' : v.length < 2 ? 'Enter your full name.' : /[^\p{L}\p{M}\s.'-]/u.test(v) ? 'Use letters only.' : '',
+  email: (v) => !v ? '' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email, like name@company.com.',
+  message: (v) => v.length > 1000 ? 'Keep it under 1000 characters.' : '',
+}
 function BriefForm({ live, shape }) {
+  const [err, setErr] = useState({}) // field name -> message, only for fields that are wrong
+  const check = (e) => { const { name, value } = e.target; if (RULES[name]) setErr((o) => ({ ...o, [name]: RULES[name](value.trim()) })) }
+  const recheck = (e) => { if (err[e.target.name]) check(e) } // once a field has shown an error, clear it as soon as it is fixed
+  const Err = ({ k }) => err[k] ? <span className="bf-err" id={`bf-${k}-err`} role="alert">{err[k]}</span> : null
+  const bad = (k) => (err[k] ? { 'aria-invalid': true, 'aria-describedby': `bf-${k}-err` } : {})
   const [sent, setSent] = useState(false) // false | 'sending' | 'ok' | 'mail' (fell back to the email app)
   // the slate (2026-11-23, "contact form aise hi rahega, bas design unique and creative"): same fields, now a production
   // slate — a running REC timecode, chalk cells, and sprocket holes down both edges that light up as the brief fills in
@@ -68,6 +82,10 @@ function BriefForm({ live, shape }) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
     const g = (k) => (f.get(k) || '').toString().trim()
+    const found = Object.fromEntries(Object.keys(RULES).map((k) => [k, RULES[k](g(k))]))
+    setErr(found)
+    const first = Object.keys(found).find((k) => found[k])
+    if (first) { e.currentTarget.elements[first]?.focus(); return } // nothing is sent until every field is right
     const subject = `Brief: ${g('looking') || 'Ad film'} — ${g('name') || g('phone')}`
     const body = [
       `Phone: ${g('phone')}`, `Name: ${g('name')}`, `Email: ${g('email')}`,
@@ -91,7 +109,7 @@ function BriefForm({ live, shape }) {
       .catch(() => mailto()) // never lose a brief: if EmailJS is down or over its quota, hand it to the visitor's email app
   }
   return (
-    <form id="contact" className={'bform' + (live ? ' live' : '') + (sent ? ' sent' : '')} onSubmit={onSubmit} onInput={onInput} onChange={onInput} aria-label="Send a brief">
+    <form id="contact" noValidate className={'bform' + (live ? ' live' : '') + (sent ? ' sent' : '')} onSubmit={onSubmit} onInput={(e) => { onInput(e); recheck(e) }} onChange={onInput} onBlur={check} aria-label="Send a brief">
       <span className="clapstick" aria-hidden="true"></span>
       <span className="bf-stick" aria-hidden="true"></span>
       <span className="bf-perf bf-l" aria-hidden="true"></span><span className="bf-perf bf-r" aria-hidden="true"></span>
@@ -99,10 +117,10 @@ function BriefForm({ live, shape }) {
       <p className="mk-runs">Runs on <b key={shape.k}>{shape.use} · {shape.label}</b></p>
       {/* 2026-12-03: the Company field was removed, the card widened, and "I'm looking for" became chips instead of a dropdown */}
       {/* 2026-12-04: only the phone number is required, and it leads; name + email share the second row */}
-      <div className="fld"><label htmlFor="bf-phone">Phone *</label><input id="bf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" /></div>
+      <div className="fld"><label htmlFor="bf-phone">Phone *</label><input id="bf-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" maxLength={20} {...bad('phone')} /><Err k="phone" /></div>
       <div className="row2">
-        <div className="fld"><label htmlFor="bf-name">Name</label><input id="bf-name" name="name" autoComplete="name" /></div>
-        <div className="fld"><label htmlFor="bf-email">Email</label><input id="bf-email" name="email" type="email" autoComplete="email" /></div>
+        <div className="fld"><label htmlFor="bf-name">Name</label><input id="bf-name" name="name" autoComplete="name" maxLength={60} {...bad('name')} /><Err k="name" /></div>
+        <div className="fld"><label htmlFor="bf-email">Email</label><input id="bf-email" name="email" type="email" autoComplete="email" maxLength={120} {...bad('email')} /><Err k="email" /></div>
       </div>
       <div className="fld" role="radiogroup" aria-labelledby="bf-looking-l">
         <span className="bf-lab" id="bf-looking-l">I'm looking for</span>
@@ -111,9 +129,14 @@ function BriefForm({ live, shape }) {
         </div>
       </div>
       <div className="fld"><label htmlFor="bf-msg">The product, the audience, the deadline</label>
-        <textarea id="bf-msg" name="message" placeholder="A few lines is plenty — we'll write the full brief with you." /></div>
+        <textarea id="bf-msg" name="message" placeholder="A few lines is plenty — we'll write the full brief with you." {...bad('message')} /><Err k="message" /></div>
       <button className="btn btn-amber sub" type="submit" disabled={sent === 'sending'}>{sent === 'sending' ? 'Sending…' : 'Send the brief'}</button>
-      {sent === 'ok' && <p className="ok-msg" role="status">Brief received — we'll call you back soon.</p>}
+      {sent === 'ok' && (
+        <div className="ok-box" role="status">
+          <p className="ok-msg">Thanks! We'll reply within a day.</p>
+          <a className="wa-pill" href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Chat on WhatsApp</span></a>
+        </div>
+      )}
       {sent === 'mail' && <p className="ok-msg" role="status">Opening your email app — if nothing happens, write to {EMAIL}</p>}
     </form>
   )
@@ -144,7 +167,7 @@ function ContactFx() {
       {[['top', FX_A], ['bot', FX_B]].map(([k, list]) => (
         <div className={`fx-strip fx-${k}`} key={k}>
           <div className="fx-run">
-            {[0, 1, 2, 3].map((r) => list.map((n) => <span className="fx-fr" key={r + n}><img src={`/video/real/${n}.jpg`} alt="" loading="lazy" decoding="async" /></span>))}
+            {[0, 1, 2, 3].map((r) => list.map((n) => <span className="fx-fr" key={r + n}><img src={`/video/real/${n}.jpg`} alt={`${{ b: 'Barbarik', s: 'Snow Gate', e: 'The Broken Wheel' }[n[0]] || 'Film'}, short film by Last Frame Studio`} loading="lazy" decoding="async" /></span>))}
           </div>
         </div>
       ))}
@@ -200,7 +223,7 @@ export default function Contact() {
               <p className="mk-sub">Tell us what you're launching and where it will run. We'll come back with an <strong>idea, a timeline and a quote</strong>.</p>
               <ul className="mk-reach">
                 <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M3.5 5.5h17v13h-17z"/><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7"/></svg>Email</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-                <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</span><a href={WA_URL} target="_blank" rel="noopener noreferrer">Chat with us</a></li>
+                <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</span><a href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer">Chat with us</a></li>
               </ul>
             </div>
             {/* the film window (sg-region) was removed 2026-11-26 ("remove this, keep word only"); put it back to show a film again */}

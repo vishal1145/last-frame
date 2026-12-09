@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { SOCIAL } from '../data.js'
+import { SOC } from './Team.jsx'
+const FOOT_SOC = ['instagram', 'youtube', 'facebook'].map((k) => SOC.find(([n]) => n === k)).filter(([k]) => SOCIAL[k])
 
 // every letter of the footer wordmark is a different film ("creative attractive and awesome"): nine clips, one per letter —
 // nine frames of one strip, and the E is the last frame
@@ -71,8 +74,10 @@ export default function Footer() {
 
       <div className="cred">
         <div className="cred-lead">
-          <p className="cred-brand"><img src="/brand/logo-phoenix-paper.png?v=5" alt="LastFrame" width="520" height="485" loading="lazy" decoding="async" /></p>
-          <p className="cred-tag">advertisement videos, made in-house</p>
+          <p className="cred-brand"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" loading="lazy" decoding="async" /></p>
+          <p className="cred-tag">Cinematic ad films, made in-house.</p>
+          <p className="cred-div">Last Frame Studio, a division of AlgoFolks</p>
+          <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
         </div>
         {/* one row of links (2026-11-26): the Studio / Office / Legal columns were removed */}
         <nav className="credits cred-row" aria-label="Footer">
@@ -81,7 +86,7 @@ export default function Footer() {
       </div>
 
       <div className="cred-base num">
-        <span>© 2026 LastFrame. All rights reserved.</span>
+        <span>© 2026 Last Frame Studio.</span>
       </div>
 
       <div className="horizon" aria-hidden="true">
@@ -95,7 +100,7 @@ export default function Footer() {
             <text ref={textRef} className="giant-fallback" x="500" y="214" textAnchor="middle" textLength="936" lengthAdjust="spacing">{WORD}</text>
             {cells && <foreignObject x="-20" y="-20" width="1040" height="260" clipPath="url(#wm-clip)">
               <div xmlns="http://www.w3.org/1999/xhtml" className="giant-cells" ref={cellsRef} style={{ width: 0 }}>
-                {cells.map((c, i) => <video key={i} className="giant-cell" style={{ left: c.left, width: c.width }} src={`/video/real/${LETTER_FILMS[i]}.mp4`} poster={`/video/real/${LETTER_FILMS[i]}.jpg`} muted loop playsInline preload="none" />)}
+                {cells.map((c, i) => <video key={i} className="giant-cell" style={{ left: c.left, width: c.width }} src={`/video/real/sm/${LETTER_FILMS[i]}.mp4`} poster={`/video/real/sm/${LETTER_FILMS[i]}.jpg`} muted loop playsInline preload="none" />)}
               </div>
             </foreignObject>}
             <text className="giant-edge" x="500" y="214" textAnchor="middle" textLength="936" lengthAdjust="spacing">{WORD}</text>
