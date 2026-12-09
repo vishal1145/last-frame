@@ -5,6 +5,7 @@ import FilmReel from './FilmReel.jsx'
 import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
 import Lightbox from './Lightbox.jsx'
 import '../hero-motion.css'
+import { VX_TOTAL } from '../vortexTiming.js'
 import { createShards } from '../shards.js'
 import { createTunnel } from '../tunnel.js'
 import { createGlass3d } from '../glass3d.js'
@@ -66,18 +67,27 @@ const INTRO_KEY = 'lf-intro-seen'
 // read once, when the page loads (the effect below then marks the intro as seen)
 const introSeen0 = () => { try { if (new URLSearchParams(location.search).has('intro')) return false; return localStorage.getItem(INTRO_KEY) === '1' } catch { return false } }
 const INTRO_SEEN = !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('hx_t')) && introSeen0()
-const LEAD_MS = 1300 // was 2600 until 2026-12-09 ("5 sec ka do": 3 × 1.0 s screens + 0.7 s dock + 1.3 s lead = 5.0 s)
+const LEAD_MS = 800 // was 2600 until 2026-12-09 ("5 sec ka do": 3 × 1.0 s screens + 0.7 s dock + 1.3 s lead = 5.0 s)
 // 2026-12-09 (user: "abhi sabka 1.5 sec karna, saari screen ka"): the opening keeps every act, but each of its three screens — the
 // earth (space → clouds), the film tunnel (corridor) and the logo (converge → hold) — now plays in SCREEN_MS of real time. The acts keep
 // their own lengths in T; warp() maps the real clock onto them. The dock after it runs at normal speed. SCREEN_MS = 0 → the old full length.
-const SCREEN_MS = 1000 // 1500 earlier the same day
-const SCREENS = [[0, M.corridor[0]], [M.corridor[0], M.converge[0]], [M.converge[0], M.dock[0]]]
+// 2026-12-09, evening (user, with a reference clip: "aise… ek video close-up chale, phir logo aaye, logo navbar pe, then hero section as it
+// is"): the opening is now  wall of films → vortex → rush  (the corridor act, vortex3d.js), then the film-strip close-up and the logo (the
+// converge → hold acts, as before), then the dock. The earth acts (space → clouds) are no longer played: the clock starts at the corridor.
+// Later the same evening ("starting me jo ACTION wala aa raha hai wo na aaye, thoda slow karo, ek video aaye phir jaye… phir logo ban jaye"):
+// the old viewfinder opening (the "we make … ACTION" words) is not rendered at all now (VORTEX_OPEN), the clock starts just after its
+// exposure flash would have ended (VX0), everything is slower, and the vortex act ends on one film in close-up (vortex3d.js).
+// Real lengths: 4.6 s vortex + film close-up, 1.6 s strip and logo, 0.7 s dock, 0.8 s lead = 7.7 s. An empty SCREEN_MS = the old full opening.
+const VORTEX_OPEN = true
+const VX0 = M.corridor[0] + 430
+const SCREEN_MS = [VX_TOTAL, 900] // the vortex act (vortexTiming.js: logo → wall → three films open one after another → vortex → the logo comes out of its light) · 0.9 s: the logo holds, lit · then 0.7 dock + 0.8 lead
+// the film-strip reveal (converge → logo acts) is skipped now: the logo is born in the vortex, so the clock jumps to the end of the hold
+const VX1 = M.converge[0] - 340 // the vortex act ends before the old film-strip layer (which wakes 300 ms ahead of the converge act) can show
+const SCREENS = [[VX0, VX1], [M.hold[1] - 420, M.dock[0]]]
 const warp = (r) => {
-  if (!SCREEN_MS) return r
-  const i = Math.floor(r / SCREEN_MS)
-  if (i >= SCREENS.length) return M.dock[0] + (r - SCREENS.length * SCREEN_MS)
-  const [a, b] = SCREENS[Math.max(0, i)]
-  return a + (b - a) * Math.max(0, r - i * SCREEN_MS) / SCREEN_MS
+  if (!SCREEN_MS.length) return r
+  for (let i = 0; i < SCREENS.length; i++) { if (r < SCREEN_MS[i]) return SCREENS[i][0] + (SCREENS[i][1] - SCREENS[i][0]) * Math.max(0, r) / SCREEN_MS[i]; r -= SCREEN_MS[i] }
+  return M.dock[0] + r
 }
 const SPIN = 11 // deg/s: the film ring's resting spin (a full turn in ~33 s)
 const DAY_STAGE = false // was on with the 3D glass hero (HERO_GL, defined below) (ink type on greige, like the reference); before: greige settled stage rejected the same day ("background not looking good"); history: back on 2026-11-23 as the HyperFrames-like greige studio (user: dark settled bg "theek nahi lag raha"); was false since 2026-11-22 — true = the pastel "lights on" stage after the logo docks; off since 2026-11-22 (user: "jaisa pehle tha background waise hi rehne do")
@@ -175,6 +185,8 @@ const SETTLED_RIBBON = false // off 2026-11-23: the ribbon in the settled hero w
 // night stage, glass assembles into a clean screen per film, shatters toward the camera, the last one falls into the point the
 // logo flares from. false = the 2D glass ribbon on the greige studio
 const SHARDS_3D = true
+// the vortex's films: the tunnel's stills plus the third film (The Broken Wheel, e01-e06 in /video/real/sm/); the last one (e05: the rider facing the line of horsemen) is opened full screen; e03 (the wounded man asleep) was dropped by the user
+const VX_FILMS = TUNNEL_FILMS.concat(['e01', 'e03', 'e05'].map((n) => ({ title: 'The Broken Wheel', poster: `/video/real/sm/${n}.jpg`, clip: `/video/real/sm/${n}.mp4` })))
 const SHARD_FILMS = [REAL[6], REAL[5], REAL[18]] // Barbarik (the horse ride), Snow Gate (the gate), Barbarik (the last light); was FILMS[0], Runway, STOCK[0]
 // the clouds we punch through: set round the middle (never on it), each flies outward as it grows, so the view opens
 const CLOUDS = Array.from({ length: 9 }, (_, i) => { const a = i * 2.4 + .6, r = .15 + (i % 3) * .055; return { x: 50 + Math.cos(a) * r * 125, y: 50 + Math.sin(a) * r * 100, w: 300 + ((i * 131) % 380) } })
@@ -286,10 +298,12 @@ export default function Hero() {
     const flat = () => { host.replaceChildren(); sh = shardsRef.current = createShards(host, SHARD_FILMS, { start: M.corridor[0] + 250, step: 1350 }) }
     // three.js loads in its own chunk during the first acts (space, the globe, the clouds: ~3.8 s before the glass)
     // 2026-11-25: the films now form out of a particle storm (user: "kuchh awsome look wala"); ?hx_fx=shards shows the glass shards
-    const glass = new URLSearchParams(location.search).get('hx_fx') === 'shards'
-    if (SHARDS_3D) (glass ? import('../shards3d.js').then((m) => m.createShards3d) : import('../particles3d.js').then((m) => m.createParticles3d)).then((create) => {
+    // 2026-12-09 (user, with a reference picture: "I want something on intro, this type of creativity"): the act is now a video-wall
+    // vortex - a twisting tunnel of our film stills rushing into a light (vortex3d.js). ?hx_fx=particles shows the particle storm again.
+    const fx = new URLSearchParams(location.search).get('hx_fx'), glass = fx === 'shards', vortex = !glass && fx !== 'particles'
+    if (SHARDS_3D) (glass ? import('../shards3d.js').then((m) => m.createShards3d) : vortex ? import('../vortex3d.js').then((m) => m.createVortex3d) : import('../particles3d.js').then((m) => m.createParticles3d)).then((create) => {
       if (gone) return
-      try { sh = shardsRef.current = create(host, SHARD_FILMS, { getPointer: () => st.current.ptr || { x: 0, y: 0, in: false } }) } catch (e) { console.warn('films3d', e); flat() }
+      try { sh = shardsRef.current = create(host, vortex ? VX_FILMS : SHARD_FILMS, { getPointer: () => st.current.ptr || { x: 0, y: 0, in: false } }) } catch (e) { console.warn('films3d', e); flat() }
     }, () => { if (!gone) flat() })
     else flat()
     return () => { gone = true; sh?.destroy(); shardsRef.current = null }
@@ -550,7 +564,7 @@ export default function Hero() {
         // the studio lights: up as we leave the clouds, down before the logo
         const brightV = SHOW_CORRIDOR || SHARDS_3D ? 0 : smooth(u(t, M.corridor[0] - 350, M.corridor[0] + 250)) * (1 - smooth(u(t, M.corridor[1] - 800, M.corridor[1] - 100)))
         set('bright', 'opacity', brightV.toFixed(3))
-        shardsRef.current?.update(t, M.corridor[0], M.corridor[1])
+        shardsRef.current?.update(t, VORTEX_OPEN ? VX0 : M.corridor[0], VORTEX_OPEN ? VX1 : M.corridor[1])
         starsV = Math.max(u(t, 0, 900) * (1 - cl), .8 * u(t, M.clouds[0] + 150, M.corridor[0] + 500)) * (1 - brightV)
         // space: a pastel nebula breathes behind the stars and two meteors cross
         set('nebula', 'opacity', (u(t, 150, 1100) * (1 - u(t, M.approach[0] + 600, M.clouds[0]))).toFixed(3))
@@ -808,6 +822,9 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
         // out of the clouds into the night stage: dust field up, the corridor flies past
         if (t >= M.corridor[0] - 250 && !lifted) { lifted = true; setLift(true) }
         dustV = u(t, M.corridor[0] - 200, M.corridor[0] + 1000)
+        // while the vortex plays, the old layers behind it (star warp, streaks, dust) are not drawn at all: they were hidden work that made
+        // the films stutter (user: "video beech beech me stuck ho ja raha hai")
+        if (VORTEX_OPEN && t < VX1 + 60) { starsV = 0; zoomV = 0; dustV = 0 }
         const camZ = (.35 * co + .65 * co * co) * CAM_TOTAL // gentle start, then the flight keeps gathering speed
         const corrOn = t >= M.corridor[0] - 300 && t <= M.converge[0] + 200 // up while the clouds part: the first film waits in the middle
         if (Q.corridor) Q.corridor.classList.toggle('on', corrOn)
@@ -1065,7 +1082,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           </svg>
           <span className="sk-sunflare"></span>
         </div>
-        {OPEN_VF && !INTRO_SEEN && ( /* the opening's five takes are only fetched when the opening will play */
+        {OPEN_VF && !INTRO_SEEN && !VORTEX_OPEN && ( /* the opening's five takes are only fetched when the opening will play */
           <div ref={el('vf')} className="opn" aria-hidden="true">
             <div ref={el('vfmon')} className="opn-shot">
               {VF_SHOTS.map((n) => <video key={n} src={`/video/${n}.mp4`} poster={`/video/${n}.jpg`} muted loop playsInline preload="auto" />)}

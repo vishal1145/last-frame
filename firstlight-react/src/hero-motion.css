@@ -594,3 +594,5 @@ html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 /* 2026-12-09 (user: the WhatsApp greens "same nahi lag rahe"): the film-grain layer (z 10, overlay) sat over the hero's green button and
    shifted it by a shade. Once the intro has settled, the hero copy sits above the grain, so its button is exactly the nav button's green. */
 #call.settled .dv-copy.tn{z-index:11}
+/* the pointer's "AF" focus bracket belongs to the settled hero; it was showing over the opening (user's screenshot, 2026-12-09) */
+#call:not(.settled) .vf-focus{display:none}
