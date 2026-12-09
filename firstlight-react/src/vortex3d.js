@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { VX, VX_FILM0, VX_FILM, VX_TUNNEL0, VX_TOTAL } from './vortexTiming.js'
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
+const BARS = false
 const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t) }
 
 const COLS = 8, ROWS = 8, CW = 256, CH = 144 // the atlas: 64 cells of 256×144 in one 2048×1152 texture
@@ -246,7 +247,8 @@ export function createVortex3d(host, films, { getPointer } = {}) {
       const lk = Math.min(.8, speed * .55); leak.style.display = lk > .02 ? 'block' : 'none'; leak.style.opacity = lk.toFixed(3)
       let playing = 0
       shots.forEach((h, k) => { const s0 = VX_FILM0 + k * VX_FILM; playing = Math.max(playing, seg(s0 + VX.IN - 100, s0 + VX.IN + 300) * (1 - seg(s0 + VX.IN + VX.PLAY - 150, s0 + VX.IN + VX.PLAY + 150))) })
-      bars.forEach((b) => { b.style.transform = `scaleY(${(vw < vh ? 0 : playing).toFixed(3)})` })
+      // the cinema bars are off (user: "top and bottom black aa raha hai, kat raha hai"): the film now shows edge to edge. BARS = true brings them back.
+      bars.forEach((b) => { b.style.transform = `scaleY(${(BARS && vw >= vh ? playing : 0).toFixed(3)})` })
       // two bursts: when the logo gives way to the wall (the films blast out from it), and when it comes back out of the tunnel's light
       const burst0 = seg(VX.LOGO - 60, VX.LOGO + 900) , burst1 = seg(VX_TOTAL - 760, VX_TOTAL - 60), first = ms < VX_TOTAL / 2, burst = first ? burst0 : burst1
       ringEl.style.top = mark.style.top
