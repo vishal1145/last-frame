@@ -1729,3 +1729,9 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
   .reel-pin{--bh:calc((var(--n,6) - 1) * 46px + 100cqw * 9 / 16);position:sticky;top:calc(80px + max(8px,(100svh - 80px - var(--bh) - 82px) / 2))}
   .pin-cta{display:flex;margin-top:22px}.out-cta{display:none}
 }
+
+/* 2026-12-14: the hero's WhatsApp button has the same green as every other one (#25D366), but on the hero's black its green glow
+   read as neon and made the button look like a different colour ("iska color different lag raha baaki se"). The glow is now faint
+   there, so the button reads as the same flat green as the others. Fill, text and size are unchanged. */
+#call .vf-wa{box-shadow:0 10px 20px -16px rgba(37,211,102,.45)}
+#call .vf-wa:hover{box-shadow:0 12px 22px -14px rgba(37,211,102,.6)}
