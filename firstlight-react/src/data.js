@@ -86,10 +86,15 @@ export const workFilms = [
     art: 'radial-gradient(circle at 50% 45%,#2F6B4A,#0B140F 72%)', ...W('brokergully'), full: '/video/work/brokergully-full.mp4', hls: '/video/work/hls/brokergully/master.m3u8' },
   // 2026-12-09: the "Ashwatthama" trailer (70 s, 1920x1080; the 60 MB original is in video-originals/). clip = a silent 10 s loop
   // (0:05-0:15), full = the whole trailer with sound at 1080p, re-encoded to 19 MB to fit Cloudflare's 25 MB file limit.
-  // NOT SHOWN (user, same day: "ashwatthama wala video yahan se hata do"): taken out of workShown below, and its three web files were moved
-  // from public/video/work/ to video-originals/ashwatthama-web/. To show it again: move them back and add workFilms[12] to workShown.
+  // NOT SHOWN: taken out of workShown below. Its three web files live in video-originals/ashwatthama-web/ (not in public/).
+  // (2026-12-22: briefly added back and uploaded to the admin server to stream, then both removed on request.) To show it again:
+  // copy the three files back to public/video/work/ and add workFilms[12] to workShown.
   { no: 'PRJ 13', title: 'Ashwatthama', cat: 'Animated Mythological Films', kind: 'Trailer', meta: '2026 · 01:10', tc: '01:10',
     art: 'radial-gradient(circle at 50% 45%,#1F7A55,#07110D 72%)', ...W('ashwatthama'), full: '/video/work/ashwatthama-full.mp4' },
+  // 2026-12-21: perfume product ad added from the admin video server (slug 'fragrance-film'). clip + poster were downloaded from
+  // the server into public/video/work/; on click it streams from the server when that film is published there (no local `full` yet).
+  { no: 'PRJ 14', title: 'Fragrance Film', cat: 'Product Commercials', kind: 'Perfume ad', meta: '2026 · 00:19', tc: '00:19',
+    art: 'radial-gradient(circle at 50% 45%,#C9A24B,#140F07 72%)', clip: '/video/work/fragrance-full.mp4', poster: '/video/work/fragrance.jpg', full: '/video/work/fragrance-full.mp4' },
 ]
 
 // 2026-12-04: the Work section shows only a few of the films above (2026-12-08: five - three own films and two app ads).
@@ -104,7 +109,11 @@ const YT = {
 }
 // `hls` on a film is NOT read at the moment: streaming was switched off on 2026-12-09 (clicked films play their `full` MP4). The stream
 // files were moved out of public/ to video-originals/hls-off/; see video-originals/hls-off/scripts/hls-player.removed.txt to turn it back on.
-export const workShown = [workFilms[8], workFilms[4], workFilms[10], workFilms[11], workFilms[9]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title] }))
+// The films' names on the video server (../server), by title. Used only when the site is built with VITE_API_URL: a film the
+// server can stream then plays from there when clicked; any other film, or all of them without a server, play their `full` file.
+const SLUG = { Barbarik: 'barbarik', 'Snow Gate': 'snow-gate', ApnaMunshi: 'apnamunshi', BrokerGully: 'brokergully', 'The Broken Wheel': 'the-broken-wheel', 'Fragrance Film': 'fragrance-film' }
+// Fragrance Film (workFilms[13]) shown first on request. ApnaMunshi (workFilms[10]) and BrokerGully (workFilms[11]) hidden — add them back here to restore.
+export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title], slug: SLUG[p.title] }))
 
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [
