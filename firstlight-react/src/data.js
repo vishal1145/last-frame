@@ -95,6 +95,10 @@ export const workFilms = [
   // the server into public/video/work/; on click it streams from the server when that film is published there (no local `full` yet).
   { no: 'PRJ 14', title: 'Fragrance Film', cat: 'Product Commercials', kind: 'Perfume ad', meta: '2026 · 00:19', tc: '00:19',
     art: 'radial-gradient(circle at 50% 45%,#C9A24B,#140F07 72%)', clip: '/video/work/fragrance-full.mp4', poster: '/video/work/fragrance.jpg', full: '/video/work/fragrance-full.mp4' },
+  // 2026-12-22: the Nivara Cream ad (20 s, 1920x1080; uploaded to the admin video server, slug 'nivara-cream'). clip + poster
+  // were downloaded from the server into public/video/work/; on click it streams from the server (site built with VITE_API_URL).
+  { no: 'PRJ 15', title: 'Nivara Cream', cat: 'Product Commercials', kind: 'Skincare ad', meta: '2026 · 00:20', tc: '00:20',
+    art: 'radial-gradient(circle at 50% 45%,#CBB487,#14110B 72%)', clip: '/video/work/nivara-cream.mp4?v=2', poster: '/video/work/nivara-cream.jpg', full: '/video/work/nivara-cream.mp4?v=2' },
 ]
 
 // 2026-12-04: the Work section shows only a few of the films above (2026-12-08: five - three own films and two app ads).
@@ -111,9 +115,9 @@ const YT = {
 // files were moved out of public/ to video-originals/hls-off/; see video-originals/hls-off/scripts/hls-player.removed.txt to turn it back on.
 // The films' names on the video server (../server), by title. Used only when the site is built with VITE_API_URL: a film the
 // server can stream then plays from there when clicked; any other film, or all of them without a server, play their `full` file.
-const SLUG = { Barbarik: 'barbarik', 'Snow Gate': 'snow-gate', ApnaMunshi: 'apnamunshi', BrokerGully: 'brokergully', 'The Broken Wheel': 'the-broken-wheel', 'Fragrance Film': 'fragrance-film' }
-// Fragrance Film (workFilms[13]) shown first on request. ApnaMunshi (workFilms[10]) and BrokerGully (workFilms[11]) hidden — add them back here to restore.
-export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title], slug: SLUG[p.title] }))
+const SLUG = { Barbarik: 'barbarik', 'Snow Gate': 'snow-gate', ApnaMunshi: 'apnamunshi', BrokerGully: 'brokergully', 'The Broken Wheel': 'the-broken-wheel', 'Fragrance Film': 'fragrance-film', 'Nivara Cream': 'nivara-cream' }
+// Fragrance Film (workFilms[13]) shown first on request. Nivara Cream (workFilms[14]) added 2026-12-22, shown last. ApnaMunshi (workFilms[10]) and BrokerGully (workFilms[11]) hidden — add them back here to restore.
+export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9], workFilms[14]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title], slug: SLUG[p.title] }))
 
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [

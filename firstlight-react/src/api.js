@@ -5,19 +5,63 @@ import { useEffect, useState } from 'react'
 export const API = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 
 // LLD step 1, "page load -> metadata": one GET for the catalog. Asked once per page, shared by everything that needs it.
+// Films come back in the admin's order (sort_order): useWorkFilms reads the ordered list, useCatalog the by-slug map.
 let catalog = null
 const loadCatalog = () => (catalog ||= fetch(`${API}/api/videos`, { signal: AbortSignal.timeout(5000) }) // a server that does not answer must not keep a clicked film waiting
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-  .then((d) => new Map(d.videos.map((v) => [v.slug, v])))
-  .catch(() => new Map())) // server unreachable: no streaming, the films still play from their own files
+  .then((d) => d.videos)
+  .catch(() => null)) // server unreachable: no streaming, the site shows its built-in films instead
 
-// The films the server can stream, by slug. Empty until the answer arrives, and for good when there is no server.
+// The films the server can stream, by slug. Null until the answer arrives, and an empty map when there is no server.
 export function useCatalog() {
   const [films, setFilms] = useState(null)
   useEffect(() => {
     if (!API) return
     let live = true
-    loadCatalog().then((m) => { if (live) setFilms(m) })
+    loadCatalog().then((vs) => { if (live) setFilms(new Map((vs || []).map((v) => [v.slug, v]))) })
+    return () => { live = false }
+  }, [])
+  return films
+}
+
+// default gradients shown behind a film's name while its loop loads; server films get one by position
+const WORK_ART = [
+  'radial-gradient(circle at 50% 45%,#C9A24B,#140F07 72%)',
+  'radial-gradient(circle at 35% 50%,#F2B34A,#120C07 70%)',
+  'radial-gradient(circle at 50% 40%,#E8552F,#120C07 72%)',
+  'radial-gradient(circle at 50% 45%,#3E5A6B,#0B0E10 72%)',
+  'radial-gradient(circle at 50% 45%,#2F6B4A,#0B140F 72%)',
+  'radial-gradient(circle at 50% 45%,#8A2F3A,#160B0D 72%)',
+]
+// "Watch the full film" YouTube links by slug (the server does not store them). Add a slug here to show the button.
+const WORK_YT = { barbarik: 'https://youtu.be/q43XZK6sJ-I', 'snow-gate': 'https://youtu.be/SZlIAk2wHc0', 'the-broken-wheel': 'https://youtu.be/iqlDpRafeCw' }
+
+// The Work reel's films, straight from the video server in the admin's order. Every published film shows, so a film is
+// put on the site by publishing it in the admin and placed by its Order there — no code change. Returns null until the
+// answer arrives (Work shows the built-in list meanwhile) and when the server is unreachable; [] when it has no films.
+export function useWorkFilms() {
+  const [films, setFilms] = useState(null)
+  useEffect(() => {
+    if (!API) return
+    let live = true
+    loadCatalog().then((vs) => {
+      if (!live || !vs) return // unreachable: keep the built-in list
+      setFilms(vs.map((v, i) => ({
+        no: `PRJ ${String(i + 1).padStart(2, '0')}`,
+        slug: v.slug,
+        title: v.title,
+        kind: v.kind || 'Film',
+        cat: v.category || '',
+        meta: v.duration ? `2026 · ${v.duration}` : '2026',
+        tc: v.duration || '',
+        poster: v.poster,
+        clip: v.clip,
+        full: null, // the full film comes from the server stream on click; no single-file fallback here
+        durationSeconds: v.durationSeconds,
+        art: WORK_ART[i % WORK_ART.length],
+        yt: WORK_YT[v.slug],
+      })))
+    })
     return () => { live = false }
   }, [])
   return films
