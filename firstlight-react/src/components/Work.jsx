@@ -44,19 +44,15 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
   const [noStream, setNoStream] = useState(false) // streaming is not possible for this film here: play the single file
   // Decided once, when the film is clicked. A click that comes before the server has said which films it has waits for that answer
   // (a moment) instead of starting the single file and then jumping to the stream halfway.
-  // A short film (an ad, ≤40 s) plays in FULL on its card — muted, looping — as soon as the card opens; a longer film
-  // shows its preview loop and streams in full only when clicked. durationSeconds comes from the video server (0 otherwise).
-  const short = !!f.durationSeconds && f.durationSeconds <= 40
-  const previewFull = open && !playing && short && !!remote && !noStream
-  const wantStream = (playing || previewFull) && (!!remote || asking) && !!STREAM && !noStream
+  const wantStream = playing && (!!remote || asking) && !!STREAM && !noStream
   useEffect(() => {
     if (!wantStream || stream || !remote) return
     let live = true
     startPlayback(remote.id).then((pb) => { if (live) pb?.manifestUrl ? setStream(pb.manifestUrl) : setNoStream(true) })
     return () => { live = false }
   }, [wantStream, stream, remote])
-  // the stream (the whole film) once it is ready and wanted; otherwise the silent loop, or the single file on a click
-  const how = wantStream && stream ? STREAM : playing && f.full ? 'mp4' : 'clip'
+  // while the server is being asked (a moment), the loop keeps showing
+  const how = !playing ? 'clip' : wantStream ? (stream ? STREAM : 'clip') : f.full ? 'mp4' : 'clip'
   const src = how === 'clip' ? f.clip : how === 'native' ? stream : how === 'mp4' ? f.full : undefined // 'js': hls.js sets it
   // Fragrance's card plays its own film with sound only when the SAME file is its loop and its full (the built-in
   // fallback). From the video server the loop is a muted preview and the full streams on click, like every film.
@@ -70,7 +66,7 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
       if (!Hls.isSupported()) { setNoStream(true); return }
       hls = new Hls({ capLevelToPlayerSize: true }) // never fetch a bigger picture than the frame can show
       hls.on(Hls.Events.ERROR, (_, e) => { if (e.fatal) { hls.destroy(); hls = null; setNoStream(true) } })
-      hls.on(Hls.Events.MANIFEST_PARSED, () => { v.muted = !playing; v.play().catch(() => {}) }) // card preview stays muted; a clicked film has sound
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { v.muted = false; v.play().catch(() => {}) })
       hls.loadSource(stream)
       hls.attachMedia(v)
     }).catch(() => setNoStream(true))
@@ -99,17 +95,17 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
   const toggle = () => { const v = vid.current; if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause() }
   const handleClick = () => {
     if (playing) return toggle()
-    // Start sound inside the click gesture so the browser does not block it: a same-file film (built-in fallback), or a
-    // short film already streaming on its card.
+    // Fragrance uses the same file for its preview and full film. Start it unmuted
+    // inside the click gesture so browsers don't block audio until a second click.
     const v = vid.current
-    if (v && (f.clip === f.full || stream)) { v.muted = false; v.play().catch(() => {}) }
+    if (f.clip && f.clip === f.full && v) { v.muted = false; v.play().catch(() => {}) }
     onOpen(i)
   }
   return (
     <div role="button" tabIndex={0} className={'frame' + (open ? ' open' : '') + (playing ? ' playing' : '') + (tall ? ' tall' : '')} style={{ '--d': d, '--sh': after ? '30px' : '-30px' }}
          onClick={handleClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } }} aria-label={`Play ${p.title}`}>
       {p.clip && !broken
-        ? <video ref={vid} className="art" src={src} poster={(near && f.poster) || undefined} muted={!playing && !autoAudio} loop={!playing && !autoAudio} playsInline preload={near ? 'metadata' : 'none'} onLoadedMetadata={measure} onError={() => { if (how === 'native') setNoStream(true); else if (how !== 'js') setBroken(true) }} aria-hidden={!playing} aria-label={`${p.title}, ${p.kind.toLowerCase()} by Last Frame Studio`} />
+        ? <video ref={vid} className="art" src={src} poster={(near && f.poster) || undefined} muted={!playing && !autoAudio} loop={how === 'clip' && !autoAudio} playsInline preload={near ? 'metadata' : 'none'} onLoadedMetadata={measure} onError={() => { if (how === 'native') setNoStream(true); else if (how !== 'js') setBroken(true) }} aria-hidden={!playing} aria-label={`${p.title}, ${p.kind.toLowerCase()} by Last Frame Studio`} />
         : <span className="art" style={{ background: p.art }} aria-hidden="true"></span>}
       <span className="fside" aria-hidden="true">{p.title}</span>
       <span className="fmeta">

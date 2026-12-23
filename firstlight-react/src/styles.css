@@ -327,12 +327,12 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 .frame.open .fdur{opacity:1}
 /* collapsed: title runs up the strip */
 .frame .fside{position:absolute;z-index:2;left:calc(50% + var(--sh,0px));bottom:18px;translate:-50% 0;writing-mode:vertical-rl;transform:rotate(180deg);
-  font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(23px,2.2vw,33px);letter-spacing:.05em;white-space:nowrap;transition:opacity .25s}
+  font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(17px,1.6vw,24px);letter-spacing:.05em;white-space:nowrap;transition:opacity .25s}
 .frame.open .fside{opacity:0}
 .frame.playing{cursor:default}.frame.playing::after,.frame.playing .fmeta,.frame.playing .fdur{display:none}.frame.playing .art{filter:none;transform:none;object-fit:cover}
 .frame .fmeta{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(10px);transition:opacity .35s .12s,transform .45s .12s}
 .frame.open .fmeta{opacity:1;transform:none}
-.frame .fmeta b{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(28px,3.4vw,52px);line-height:.95;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame .fmeta b{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.5vw,38px);line-height:.95;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){ /* phones + portrait tablets: a plain stacked list, no scroll-pinning */
   .reel{flex-direction:column;height:auto;gap:12px;border-radius:0;overflow:visible;box-shadow:none}
   .frame,.frame.open{flex:none;width:auto;aspect-ratio:16/9;margin-left:0;z-index:auto;border-radius:14px}
@@ -1677,9 +1677,11 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 .bform .ok-box .wa-pill{min-height:46px;font-size:15.5px;padding:0 22px 0 16px}
 .bform .ok-box .wa-pill svg{width:21px;height:21px}
 
-/* 2026-12-09: "Watch the full film →" on a film card (data.js YT): sits under the film's title, opens YouTube in a new tab */
-.frame .fmeta{gap:12px;align-items:flex-start;pointer-events:none}
-.frame .fwatch{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 16px 0 18px;border-radius:99px;background:rgba(14,13,11,.72);color:#F2F1EC;font-family:var(--body);font-weight:600;font-size:14.5px;line-height:1;text-decoration:none;white-space:nowrap;
+/* 2026-12-09: "Watch the full film →" on a film card (data.js YT): opens YouTube in a new tab.
+   2026-12-22 (manager): title and button share one line, button right after the title, button made thinner. */
+.frame .fmeta{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;pointer-events:none}
+.frame .fmeta b{flex:0 1 auto;min-width:0}
+.frame .fwatch{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:0 13px 0 15px;border-radius:99px;background:rgba(14,13,11,.72);color:#F2F1EC;font-family:var(--body);font-weight:600;font-size:13.5px;line-height:1;text-decoration:none;white-space:nowrap;
   box-shadow:0 0 0 1.5px #E8A013;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .25s,color .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
 .frame .fwatch i{font-style:normal;color:#E8A013;transition:translate .25s,color .25s}
 .frame .fwatch:hover{background:#E8A013;color:#120C07;transform:translateY(-2px)}
