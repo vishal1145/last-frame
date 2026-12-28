@@ -1,13 +1,14 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Nav from './Nav.jsx'
 import Contact, { LOOKING } from './Contact.jsx'
 import Lightbox from './Lightbox.jsx'
 import { useWorkFilms, usePlayback } from '../api.js'
 import { isTouch, usePlayWhenVisible } from '../video.js'
 import { useReveal } from '../reveal.js'
+import { track, watchSections } from '../analytics.js'
 import '../ad-studio.css'
 
-// /ad-studio: the studio's screening room. A paper intro, then one dark band with every ad as a card, then the same
+// /ads: the studio's screening room. A paper intro, then one dark band with every ad as a card, then the same
 // contact section (brief form, WhatsApp, footer) as the landing page. A card's silent loop runs on hover (on touch
 // screens: while the card is in view); a click opens the full film, with sound, in the lightbox. The ads come from the video server: every published film whose admin "Category" is "Ad", in the admin's
 // order. Nothing else ever shows here, so unlike Work.jsx this page has no built-in fallback: the room stays empty until
@@ -39,19 +40,19 @@ function AdCard({ film, index, onPlay }) {
   const { vid, progress, roll, rewind, videoProps } = useLoop()
   usePlayWhenVisible(vid, isTouch)
   return (
-    <li className="ad-card" style={{ '--i': index }}>
-      <button type="button" className="ad-open" onClick={() => onPlay(film)} onMouseEnter={roll} onMouseLeave={rewind} onFocus={roll} onBlur={rewind}
+    <li className="film-card" style={{ '--i': index }}>
+      <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={roll} onMouseLeave={rewind} onFocus={roll} onBlur={rewind}
               aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}, ${film.tc}`}>
-        <span className="ad-art">
+        <span className="film-art">
           <img src={film.poster} alt="" loading="lazy" decoding="async" />
           <video {...videoProps} src={film.clip} />
           <span className="slate">{film.no}</span>
-          <span className="ad-play" aria-hidden="true"><PlayGlyph /></span>
+          <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
         </span>
-        <span className="ad-meta">
-          <b className="ad-title">{film.title}</b>
-          <span className="ad-tc">{film.tc}</span>
+        <span className="film-meta">
+          <b className="film-title">{film.title}</b>
+          <span className="film-tc">{film.tc}</span>
         </span>
       </button>
     </li>
@@ -60,32 +61,35 @@ function AdCard({ film, index, onPlay }) {
 
 export default function AdStudio() {
   useReveal() // the contact section's .rv blocks fade up as they scroll into view
+  useEffect(() => watchSections(), []) // analytics: section_view for the films and the contact section
   const films = useWorkFilms(CATEGORY) // null until the server answers
   const [open, setOpen] = useState(null) // the film playing in the lightbox
   const stream = usePlayback(open?.id)
+  // a click on a card opens the film in the lightbox and counts as one film_play (GA and Mixpanel)
+  const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind }) }
   return (
     <>
       <div className="grain" aria-hidden="true"></div>
       <Nav />
-      <section id="ad-studio">
-        <header className="ads-intro gut rail">
-          <div className="ads-lead">
-            <h1 className="sec-h nw one">Every ad, <span className="ser ser-in">one studio.</span></h1>
-            <p className="ads-sub">Product commercials, animated films and series, straight from our edit suite. Hover a film to preview it, click to watch it with sound.</p>
+      <main id="studio">
+        <header className="studio-intro gut rail">
+          <div className="studio-lead">
+            <h1 className="sec-h nw one">Ads made to <span className="ser ser-in">stop the scroll.</span></h1>
+            <p className="studio-sub">Product launches, app ads and brand spots: short films cut to make people watch, remember and buy. Hover to preview, click to watch with sound.</p>
           </div>
-          <a className="ads-go" href="#wrap-sec">Want an ad? Contact us <DownGlyph /></a>{/* the contact section, below the films (the footer links there too) */}
+          <a className="studio-go" href="#wrap-sec" onClick={() => track('cta_click', { cta: 'get your ad made' })}>Get your ad made <DownGlyph /></a>{/* the contact section, below the films (the footer links there too) */}
         </header>
 
-        <div className="room">
+        <section id="screening" className="room">
           <div className="gut rail">
             {films && (films.length > 0
-              ? <ul className="ads-grid">{films.map((f, i) => <AdCard key={f.slug} film={f} index={i} onPlay={setOpen} />)}</ul>
-              : <p className="ads-empty">Nothing here yet. The first ads go up soon.</p>)}
+              ? <ul className="studio-grid">{films.map((f, i) => <AdCard key={f.slug} film={f} index={i} onPlay={play} />)}</ul>
+              : <p className="studio-empty">Nothing here yet. The first ads go up soon.</p>)}
           </div>
-        </div>
+        </section>
 
         <Contact looking={['Ad film', ...LOOKING]} />{/* "Got a product? let's make it a film.", with the footer; an "Ad film" chip first on this page */}
-      </section>
+      </main>
       <Lightbox item={open && { title: open.title, sub: `${open.kind} · ${open.tc}`, poster: open.poster, stream }} onClose={() => setOpen(null)} />
     </>
   )

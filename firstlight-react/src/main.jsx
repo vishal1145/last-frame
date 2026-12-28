@@ -7,7 +7,7 @@ import './styles.css'
 import './analytics.js' // Google Analytics, when VITE_GA_ID is set
 
 document.documentElement.classList.add('js')
-// terms.html, privacy.html and ad-studio.html set data-page on <body>; every other page is the landing page
-const PAGES = { terms: <Legal page="terms" />, privacy: <Legal page="privacy" />, 'ad-studio': <AdStudio /> }
+// terms.html, privacy.html and ads.html set data-page on <body>; every other page is the landing page
+const PAGES = { terms: <Legal page="terms" />, privacy: <Legal page="privacy" />, ads: <AdStudio /> }
 const { page } = document.body.dataset
 createRoot(document.getElementById('root')).render(PAGES[page] ?? <App />)

@@ -1,17 +1,17 @@
-/* ---------- /ad-studio (AdStudio.jsx): the studio's screening room ---------- */
-#ad-studio{overflow:clip}
+/* ---------- /ads (AdStudio.jsx): the studio's screening room ---------- */
+#studio{overflow:clip}
 
 /* intro, on paper: the words on the left, the contact button at the right end (below them on a phone) */
-.ads-intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 40px;padding-block:136px 56px}
-.ads-lead{min-width:0}
-.ads-sub{max-width:54ch;margin-top:22px;font-size:16.5px;line-height:1.6;color:#3D3E37}
+.studio-intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 40px;padding-block:136px 56px}
+.studio-lead{min-width:0}
+.studio-sub{max-width:54ch;margin-top:22px;font-size:16.5px;line-height:1.6;color:#3D3E37}
 /* "Want an ad? Contact us": an ink pill, amber on hover, that scrolls down to the contact section */
-.ads-go{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--paper);
+.studio-go{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--paper);
   font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .25s,color .25s,transform .25s}
-.ads-go svg{width:16px;height:16px;transition:transform .25s}
-.ads-go:hover{background:var(--amber);color:var(--ink);transform:translateY(-2px)}
-.ads-go:hover svg{transform:translateY(2px)}
-.ads-go:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
+.studio-go svg{width:16px;height:16px;transition:transform .25s}
+.studio-go:hover{background:var(--amber);color:var(--ink);transform:translateY(-2px)}
+.studio-go:hover svg{transform:translateY(2px)}
+.studio-go:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
 
 /* the screening room: one dark band, a hairline of set-tape light along its top edge */
 .room{position:relative;min-height:380px;padding-block:48px 96px;background:var(--night);color:var(--paper)} /* min-height: the band is there before the server has answered */
@@ -19,44 +19,44 @@
 
 /* a card's picture: the poster, with the silent loop fading in over it while it rolls; the slate number top-left; the
    amber line along the bottom that tracks the loop */
-.ad-art img,.ad-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ad-art video{opacity:0;transition:opacity .6s}
-.ad-art video.rolling{opacity:1}
+.film-art img,.film-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film-art video{opacity:0;transition:opacity .6s}
+.film-art video.rolling{opacity:1}
 .slate{position:absolute;z-index:2;top:16px;left:16px;padding:6px 10px;border-radius:99px;border:1px solid rgba(242,241,236,.22);
   background:rgba(19,19,16,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper)}
 .bar{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px;background:var(--amber);transform-origin:left;transform:scaleX(var(--p,0))}
 
 /* the ads */
-.ads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 22px;margin:0;padding:0;list-style:none}
-.ad-card{min-width:0;animation:ad-in .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 22px;margin:0;padding:0;list-style:none}
+.film-card{min-width:0;animation:ad-in .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
 @keyframes ad-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.ad-open{display:block;width:100%;padding:0;border:0;border-radius:16px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.ad-open:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px;border-radius:16px}
-.ad-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0B0B09;isolation:isolate;
+.film-open{display:block;width:100%;padding:0;border:0;border-radius:16px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.film-open:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px;border-radius:16px}
+.film-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0B0B09;isolation:isolate;
   box-shadow:0 24px 48px -28px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
-.ad-art img,.ad-art video{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
-.ad-open:hover .ad-art{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(232,160,19,.55),0 32px 60px -28px rgba(0,0,0,.95)}
-.ad-open:hover .ad-art img,.ad-open:hover .ad-art video{transform:scale(1.04)}
+.film-art img,.film-art video{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+.film-open:hover .film-art{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(232,160,19,.55),0 32px 60px -28px rgba(0,0,0,.95)}
+.film-open:hover .film-art img,.film-open:hover .film-art video{transform:scale(1.04)}
 /* the play mark: a glass disc, gone while the loop rolls */
-.ad-play{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:56px;height:56px;translate:-50% -50%;border-radius:50%;
+.film-play{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:56px;height:56px;translate:-50% -50%;border-radius:50%;
   border:1px solid rgba(242,241,236,.35);background:rgba(242,241,236,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--paper);transition:opacity .3s,transform .3s}
-.ad-play svg{width:20px;height:20px;margin-left:2px}
-.ad-art:has(video.rolling) .ad-play{opacity:0;transform:scale(.8)}
+.film-play svg{width:20px;height:20px;margin-left:2px}
+.film-art:has(video.rolling) .film-play{opacity:0;transform:scale(.8)}
 /* caption: title · running time */
-.ad-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 4px 0}
-.ad-title{font-family:var(--disp);font-weight:800;font-size:25px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
-.ad-tc{flex:none;font-family:var(--mono);font-size:12px;color:#9D9A87}
+.film-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 4px 0}
+.film-title{font-family:var(--disp);font-weight:800;font-size:25px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+.film-tc{flex:none;font-family:var(--mono);font-size:12px;color:#9D9A87}
 /* the server has no ads yet */
-.ads-empty{margin:0;padding:48px 0;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9D9A87}
+.studio-empty{margin:0;padding:48px 0;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9D9A87}
 
 @media(max-width:600px){
-  .ads-intro{padding-block:108px 40px}
+  .studio-intro{padding-block:108px 40px}
   .room{padding-block:32px 64px}
-  .ads-grid{grid-template-columns:1fr;gap:26px}
+  .studio-grid{grid-template-columns:1fr;gap:26px}
 }
 @media(prefers-reduced-motion:reduce){
-  .ad-card{animation:none}
-  .ad-art,.ad-art img,.ad-art video,.ad-play{transition:none}
-  .ad-open:hover .ad-art,.ad-open:hover .ad-art img,.ad-open:hover .ad-art video{transform:none}
+  .film-card{animation:none}
+  .film-art,.film-art img,.film-art video,.film-play{transition:none}
+  .film-open:hover .film-art,.film-open:hover .film-art img,.film-open:hover .film-art video{transform:none}
 }

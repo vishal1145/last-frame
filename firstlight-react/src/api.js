@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 
 export const API = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 
-// LLD step 1, "page load -> metadata": one GET for the catalog, or for one category of it (/ad-studio asks for the ads).
+// LLD step 1, "page load -> metadata": one GET for the catalog, or for one category of it (/ads asks for the ads).
 // Asked once per page and category, shared by everything that needs it. Films come back in the admin's order
 // (sort_order): useWorkFilms reads the ordered list, useCatalog the by-slug map.
 const catalogs = new Map()

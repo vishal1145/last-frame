@@ -1,8 +1,8 @@
 // Analytics: Google Analytics 4 (gtag.js) and Mixpanel, each switched on by its own env var, read at build time by Vite: locally
 // from .env (see .env.example), on the live site from the Cloudflare Pages project's variables (Settings → Variables and
 // Secrets), since Pages builds from GitHub and never sees a local .env. No ID / token → that tool stays off. Both load only in
-// production builds, so `vite` dev and the ngrok tunnel never show up in the reports. All three pages (index, terms, privacy) go
-// through main.jsx, so one import there covers the site. track() sends every event to whichever of the two is on, under the
+// production builds, so `vite` dev and the ngrok tunnel never show up in the reports. All four pages (index, terms, privacy,
+// ads) go through main.jsx, so one import there covers the site. track() sends every event to whichever of the two is on, under the
 // same name and params, so the GA and Mixpanel reports line up.
 const GA_ID = import.meta.env.VITE_GA_ID
 const MP_TOKEN = import.meta.env.VITE_MIXPANEL_TOKEN
@@ -49,8 +49,8 @@ export const track = (name, params) => {
 // the middle band of the screen, with `section` = a readable name (the ids are layout names). GA's own scroll event only fires
 // at 90 % of the page, so this is what shows how far down people get. Register `section` as an event-scoped custom
 // dimension in GA (Admin → Custom definitions) to break the event down per section in the reports; Mixpanel breaks it down
-// by the property as it is.
-const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', team: 'team', 'wrap-sec': 'contact', legal: 'legal' }
+// by the property as it is. Called once per page: App.jsx (the landing page) and AdStudio.jsx.
+const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', team: 'team', 'wrap-sec': 'contact', legal: 'legal', screening: 'ad films' }
 export const watchSections = () => {
   if (!(GA_ON || MP_ON) || typeof IntersectionObserver === 'undefined') return () => {}
   const seen = new Set()
