@@ -13,6 +13,7 @@ import Shapes from './components/Shapes.jsx'
 import Process from './components/Process.jsx'
 import RoughCut from './components/RoughCut.jsx'
 import Contact from './components/Contact.jsx'
+import { useReveal } from './reveal.js'
 import { tilesA, tilesA2 } from './data.js'
 import { watchSections } from './analytics.js'
 
@@ -27,23 +28,11 @@ const SHOW_PROCESS = false // "From brief to final frame" steps — replaced by 
 const SHOW_HUB = false // "One brief in, every film out" network scene — hidden for now (user: not looking good)
 
 export default function App() {
+  useReveal() // .rv sections fade up as they scroll into view (reveal.js)
   useEffect(() => {
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } })
-    }, { threshold: 0.14 })
-    const watch = (root) => root.querySelectorAll?.('.rv:not(.in)').forEach((el) => io.observe(el))
-    watch(document)
-    // pick up .rv elements added later (hot reloads, sections that mount after this effect), or they stay invisible
-    const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
-      if (n.nodeType !== 1) return
-      if (n.matches('.rv:not(.in)')) io.observe(n)
-      watch(n)
-    })))
-    mo.observe(document.body, { childList: true, subtree: true })
     // arriving from another page with #section: React renders after the browser's own jump, so do it here
     if (location.hash) document.fonts.ready.then(() => document.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' }))
-    const stopSections = watchSections() // Google Analytics: which sections get seen
-    return () => { io.disconnect(); mo.disconnect(); stopSections() }
+    return watchSections() // Google Analytics: which sections get seen
   }, [])
 
   return (

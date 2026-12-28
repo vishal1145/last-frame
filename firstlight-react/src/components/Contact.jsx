@@ -35,7 +35,7 @@ const fold = (list) => { const u = [...new Set(list.map((f) => f[1]))]; return l
 // the projector stage: one film per shape, warm and bright clips only
 const STAGE = [['cine', 'coffee'], ['wide', 'sneakers'], ['sq', 'honey'], ['port', 'mascara'], ['tall', 'runway']]
 const WALK = 4600 // long enough to watch each shape break and re-form // ms the amber edge stays on a shape before moving to the next (until the visitor picks)
-const LOOKING = ['Product ad film', 'Brand film', 'Social reels', 'Explainer / demo', 'Launch film', 'Testimonial film']
+export const LOOKING = ['Product ad film', 'Brand film', 'Social reels', 'Explainer / demo', 'Launch film', 'Testimonial film'] // the "I'm looking for" chips; a page can pass its own list (AdStudio.jsx adds "Ad film")
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Brief form. With the three EmailJS values set (see .env.example) the brief is sent straight from the page through EmailJS and
@@ -51,7 +51,7 @@ const RULES = {
   email: (v) => !v ? '' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email, like name@company.com.',
   message: (v) => v.length > 1000 ? 'Keep it under 1000 characters.' : '',
 }
-function BriefForm({ live, shape }) {
+function BriefForm({ live, shape, looking }) {
   const [err, setErr] = useState({}) // field name -> message, only for fields that are wrong
   const check = (e) => { const { name, value } = e.target; if (RULES[name]) setErr((o) => ({ ...o, [name]: RULES[name](value.trim()) })) }
   const recheck = (e) => { if (err[e.target.name]) check(e) } // once a field has shown an error, clear it as soon as it is fixed
@@ -125,7 +125,7 @@ function BriefForm({ live, shape }) {
       <div className="fld" role="radiogroup" aria-labelledby="bf-looking-l">
         <span className="bf-lab" id="bf-looking-l">I'm looking for</span>
         <div className="bf-chips">
-          {LOOKING.map((o) => <label key={o} className="bf-chip"><input type="radio" name="looking" value={o} /><span>{o}</span></label>)}
+          {looking.map((o) => <label key={o} className="bf-chip"><input type="radio" name="looking" value={o} /><span>{o}</span></label>)}
         </div>
       </div>
       <div className="fld"><label htmlFor="bf-msg">The product, the audience, the deadline</label>
@@ -176,7 +176,7 @@ function ContactFx() {
   )
 }
 
-export default function Contact() {
+export default function Contact({ looking = LOOKING }) {
   const root = useRef(null), glassHost = useRef(null), region = useRef(null), glass = useRef(null), ptr = useRef({ x: 0, y: 0, in: false })
   const [live, setLive] = useState(false) // on screen: the strip runs, clips play, the clapper claps
   const [idx, setIdx] = useState(0)
@@ -230,7 +230,7 @@ export default function Contact() {
             {/* the format chips were removed 2026-11-23 ("not looking good"): the shapes walk on their own */}
           </div>
           <div className="rb-right rv">
-            <BriefForm live={live} shape={shape} />
+            <BriefForm live={live} shape={shape} looking={looking} />
           </div>
         </div>
       </div>

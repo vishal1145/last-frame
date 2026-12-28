@@ -2,12 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
 import { workShown as fallbackFilms } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
-
-// How this browser plays a stream: 'js' = hls.js feeds the pieces to the <video> (Chrome, Firefox, Edge, desktop Safari),
-// 'native' = the browser plays the playlist itself (iPhone), null = neither, so the film plays as its single file.
-const STREAM = typeof document === 'undefined' ? null
-  : 'MediaSource' in window || 'ManagedMediaSource' in window ? 'js'
-  : document.createElement('video').canPlayType('application/vnd.apple.mpegurl') ? 'native' : null
+import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
 
 // One film frame. The open frame plays its clip; on touch devices clips play while in view. No native video controls.
 // `remote` = this film's entry on the video server, when the site is built with one and the server can stream it (else undefined);

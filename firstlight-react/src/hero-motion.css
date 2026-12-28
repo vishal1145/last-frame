@@ -54,7 +54,8 @@ html.hx-lock,html.hx-lock body{overflow:hidden;touch-action:none;overscroll-beha
 #call.day .vf-btn{box-shadow:0 14px 34px -14px rgba(232,160,19,.6)}
 #call.day .hx-grain{opacity:.05}
 #call.day .sk-count button{color:rgba(25,26,22,.5)}#call.day .sk-count button.on,#call.day .sk-count button:hover{color:var(--amber-deep)}
-/* the nav over the day stage shows the ink wordmark */
+/* the nav over the day stage shows the ink wordmark, and ink text (the Ad Studio button reads --nav-fg) */
+html.hx-day .nav-wrap:not(.past){--nav-fg:var(--ink)}
 html.hx-day .nav-wrap:not(.past) .brand .lg-light{display:none}
 html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 /* pastel aurora over the stage: four soft pools of peach, rose, lavender and mint that drift very slowly */
@@ -502,6 +503,7 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 #call.hx-light .cut-strip{background:#131310}
 #call.hx-light .cut-fr,#call.hx-light .cut-fr.tail{background:#1B1B17}
 #call.hx-light .cut-fr.last{background:#131310}
+html.hx-lt .nav-wrap:not(.past){--nav-fg:var(--ink)} /* the Ad Studio button follows the logo over a light hero */
 html.hx-lt .nav-wrap:not(.past) .brand .lg-light{display:none}
 html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 #call.hx-light .vf-h.in .l i{background-image:linear-gradient(100deg,#191A16 0 42%,#7A4B08 47%,#3A3A30 52%,#191A16 57% 100%);background-color:#191A16}

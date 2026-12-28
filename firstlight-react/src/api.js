@@ -4,13 +4,20 @@ import { useEffect, useState } from 'react'
 
 export const API = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 
-// LLD step 1, "page load -> metadata": one GET for the catalog. Asked once per page, shared by everything that needs it.
-// Films come back in the admin's order (sort_order): useWorkFilms reads the ordered list, useCatalog the by-slug map.
-let catalog = null
-const loadCatalog = () => (catalog ||= fetch(`${API}/api/videos`, { signal: AbortSignal.timeout(5000) }) // a server that does not answer must not keep a clicked film waiting
-  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-  .then((d) => d.videos)
-  .catch(() => null)) // server unreachable: no streaming, the site shows its built-in films instead
+// LLD step 1, "page load -> metadata": one GET for the catalog, or for one category of it (/ad-studio asks for the ads).
+// Asked once per page and category, shared by everything that needs it. Films come back in the admin's order
+// (sort_order): useWorkFilms reads the ordered list, useCatalog the by-slug map.
+const catalogs = new Map()
+const loadCatalog = (category = '') => {
+  if (!catalogs.has(category)) {
+    const url = `${API}/api/videos${category ? `?category=${encodeURIComponent(category)}` : ''}`
+    catalogs.set(category, fetch(url, { signal: AbortSignal.timeout(5000) }) // a server that does not answer must not keep a clicked film waiting
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => d.videos)
+      .catch(() => null)) // server unreachable: no streaming, the site shows its built-in films instead
+  }
+  return catalogs.get(category)
+}
 
 // The films the server can stream, by slug. Null until the answer arrives, and an empty map when there is no server.
 export function useCatalog() {
@@ -36,18 +43,20 @@ const WORK_ART = [
 // "Watch the full film" YouTube links by slug (the server does not store them). Add a slug here to show the button.
 const WORK_YT = { barbarik: 'https://youtu.be/q43XZK6sJ-I', 'snow-gate': 'https://youtu.be/SZlIAk2wHc0', 'the-broken-wheel': 'https://youtu.be/iqlDpRafeCw' }
 
-// The Work reel's films, straight from the video server in the admin's order. Every published film shows, so a film is
-// put on the site by publishing it in the admin and placed by its Order there — no code change. Returns null until the
-// answer arrives (Work shows the built-in list meanwhile) and when the server is unreachable; [] when it has no films.
-export function useWorkFilms() {
+// The Work reel's films, straight from the video server in the admin's order; with `category`, only the films of that
+// category (the admin's "Category"). Every published film shows, so a film is put on the site by publishing it in the
+// admin and placed by its Order there — no code change. Returns null until the answer arrives (the page shows the
+// built-in list meanwhile) and when the server is unreachable; [] when the server has no such films.
+export function useWorkFilms(category = '') {
   const [films, setFilms] = useState(null)
   useEffect(() => {
     if (!API) return
     let live = true
-    loadCatalog().then((vs) => {
+    loadCatalog(category).then((vs) => {
       if (!live || !vs) return // unreachable: keep the built-in list
       setFilms(vs.map((v, i) => ({
         no: `PRJ ${String(i + 1).padStart(2, '0')}`,
+        id: v.id, // on the video server: startPlayback(id) asks it for the film's stream
         slug: v.slug,
         title: v.title,
         kind: v.kind || 'Film',
@@ -63,7 +72,7 @@ export function useWorkFilms() {
       })))
     })
     return () => { live = false }
-  }, [])
+  }, [category])
   return films
 }
 
@@ -78,4 +87,18 @@ export const startPlayback = (id) => {
       .catch(() => null))
   }
   return started.get(id)
+}
+
+// The stream of one server film for a player: its address once the server has answered "press play", null before that,
+// when the film cannot be streamed, and for films that are not on the server (no id).
+export function usePlayback(id) {
+  const [url, setUrl] = useState(null)
+  useEffect(() => {
+    setUrl(null)
+    if (!id) return
+    let live = true
+    startPlayback(id).then((pb) => { if (live) setUrl(pb?.manifestUrl || null) })
+    return () => { live = false }
+  }, [id])
+  return url
 }
