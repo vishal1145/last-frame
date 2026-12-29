@@ -35,7 +35,7 @@ function useLoop() {
   return { vid, progress, roll, rewind, videoProps }
 }
 
-// One film: poster, loop, slate number, progress line, title and running time
+// One film: poster, loop, progress line and title (2026-12-29: the slate number and the running time were dropped)
 function AdCard({ film, index, onPlay }) {
   const { vid, progress, roll, rewind, videoProps } = useLoop()
   // a film in view (and a hovered one) is fetched ahead, so a click plays it at once
@@ -45,17 +45,15 @@ function AdCard({ film, index, onPlay }) {
   return (
     <li className="film-card" style={{ '--i': index }}>
       <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
-              aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}, ${film.tc}`}>
+              aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}`}>
         <span className="film-art">
           <img src={film.poster} alt="" loading="lazy" decoding="async" />
           <video {...videoProps} src={film.clip} />
-          <span className="slate">{film.no}</span>
           <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
         </span>
         <span className="film-meta">
           <b className="film-title">{film.title}</b>
-          <span className="film-tc">{film.tc}</span>
         </span>
       </button>
     </li>

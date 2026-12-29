@@ -121,7 +121,12 @@ export default function Work() {
   const open = pick ?? scrollOpen
   const playing = pick
   const serverFilms = useWorkFilms() // the admin's published films, in order; null without a server or until it answers
-  const projects = serverFilms ?? fallbackFilms // then the built-in list ships as the fallback
+  const listed = serverFilms ?? fallbackFilms // then the built-in list ships as the fallback
+  // 2026-12-29 (reviewer): the ads come first, then the other films under an "Our films" mark. Within each group the
+  // admin's order holds. The mark is a thin labelled strip in the deck (styles.css, .reel-mark); none when a group is empty.
+  const isAd = (p) => p.cat === 'Ad'
+  const projects = [...listed.filter(isAd), ...listed.filter((p) => !isAd(p))]
+  const mark = projects.findIndex((p) => !isAd(p)) // the first of the other films; -1 = only ads, 0 = only films
   const n = projects.length
   const catalog = useCatalog() // null without a video server, or until it answers
   // click plays the film right inside its frame (no popup)
@@ -149,7 +154,7 @@ export default function Work() {
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [n])
   return (
-    <section id="work" style={{ '--n': n }}>
+    <section id="work" style={{ '--n': n, '--marks': mark > 0 ? 1 : 0, '--ms': mark > open ? 1 : -1 }}>{/* --ms: the mark stands right (1) or left (-1) of the open film */}
       <div className="gut rail">
         <div className="sec-head-row rv">
           <h2 className="sec-h nw one">See what <span className="ser ser-in">we have delivered.</span></h2>
@@ -157,7 +162,10 @@ export default function Work() {
         <div className="reel-track" id="films" ref={trackRef}>{/* #films: the hero button lands here, with the film cards filling the screen */}
         <div className="reel-pin" ref={pinRef}>
           <div className="reel rv" style={{ '--oi': open }}>{/* --oi: which film is open, so an upright film can be centred on the page */}
-            {projects.map((p, i) => <Frame key={p.no} p={p} i={i} open={i === open} after={i > open} d={Math.abs(i - open)} playing={i === playing} onOpen={openFilm} remote={catalog?.get(p.slug)?.canStream ? catalog.get(p.slug) : undefined} asking={!!API && !!p.slug && !catalog} />)}
+            {projects.map((p, i) => <React.Fragment key={p.no}>
+              {i === mark && mark > 0 && <div className="reel-mark" style={{ '--d': Math.abs(mark - 0.5 - open) }} aria-hidden="true"><span>Our films</span></div>}
+              <Frame p={p} i={i} open={i === open} after={i > open} d={Math.abs(i - open)} playing={i === playing} onOpen={openFilm} remote={catalog?.get(p.slug)?.canStream ? catalog.get(p.slug) : undefined} asking={!!API && !!p.slug && !catalog} />
+            </React.Fragment>)}
           </div>
           {/* phones: the WhatsApp button rides with the pinned deck, so the screen under it is not empty (styles.css, 2026-12-09) */}
           <div className="work-cta pin-cta"><a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a></div>
