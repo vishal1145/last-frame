@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { track } from '../analytics.js'
 import { EMAIL } from '../data.js'
-import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
+import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
 import Footer from './Footer.jsx'
 // ribbon.js (WebGL strip), formatStage.js (projector stage) and the viewfinder (in git-less backups) were replaced 2026-11-23 by
 // the glass mosaic below (shapeGlass.js): the chosen shape is built of glass, and breaks and re-forms into the next one
@@ -91,8 +91,6 @@ function BriefForm({ live, shape, looking }) {
       `Phone: ${g('phone')}`, `Name: ${g('name')}`, `Email: ${g('email')}`,
       `Looking for: ${g('looking')}`, `Runs on: ${shape.use} (${shape.label})`, '', g('message'),
     ].join('\n')
-    // the one conversion on the site — mark generate_lead as a key event in GA to see it in the reports
-    track('generate_lead', { method: 'email', looking_for: g('looking') || 'Ad film' })
     const mailto = () => { window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; setSent('mail') }
     if (!EJ_ON) return mailto()
     if (sent === 'sending') return
@@ -105,7 +103,14 @@ function BriefForm({ live, shape, looking }) {
         subject, phone: g('phone'), name: g('name') || '—', email: g('email') || '—', reply_to: g('email') || EMAIL,
         looking_for: g('looking') || '—', runs_on: `${shape.use} (${shape.label})`, message: g('message') || '—',
       } }),
-    }).then((r) => { if (!r.ok) throw new Error(String(r.status)); setSent('ok'); form.reset(); form.querySelectorAll('.fld').forEach((x) => { x.dataset.full = '' }); form.style.setProperty('--fill', '0') })
+    }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      setSent('ok')
+      // the site's conversion, with the WhatsApp clicks (Nav.jsx waLead) — mark generate_lead as a key event in GA to see it in
+      // the reports. 2026-12-29 (reviewer): counted only once the brief has gone (EmailJS answered 200), in GA and Mixpanel
+      // both; before, it was counted on submit, before sending. The mailto fallback is not counted: the visitor may not send it.
+      track('generate_lead', { method: 'email', looking_for: g('looking') || 'Ad film' })
+      form.reset(); form.querySelectorAll('.fld').forEach((x) => { x.dataset.full = '' }); form.style.setProperty('--fill', '0') })
       .catch(() => mailto()) // never lose a brief: if EmailJS is down or over its quota, hand it to the visitor's email app
   }
   return (
@@ -134,7 +139,7 @@ function BriefForm({ live, shape, looking }) {
       {sent === 'ok' && (
         <div className="ok-box" role="status">
           <p className="ok-msg">Thanks! We'll reply within a day.</p>
-          <a className="wa-pill" href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Chat on WhatsApp</span></a>
+          <a className="wa-pill" href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer" onClick={waLead('contact')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Chat on WhatsApp</span></a>
         </div>
       )}
       {sent === 'mail' && <p className="ok-msg" role="status">Opening your email app — if nothing happens, write to {EMAIL}</p>}
@@ -229,7 +234,7 @@ export default function Contact({ looking = LOOKING, frames }) {
               <p className="mk-sub">Tell us what you're launching and where it will run. We'll come back with an <strong>idea, a timeline and a quote</strong>.</p>
               <ul className="mk-reach">
                 <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M3.5 5.5h17v13h-17z"/><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="m3.5 6 8.5 7 8.5-7"/></svg>Email</span><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-                <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</span><a href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer">Chat with us</a></li>
+                <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</span><a href={wa(WA_MSG.contact)} target="_blank" rel="noopener noreferrer" onClick={waLead('details')}>Chat with us</a></li>
               </ul>
             </div>
             {/* the film window (sg-region) was removed 2026-11-26 ("remove this, keep word only"); put it back to show a film again */}

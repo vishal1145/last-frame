@@ -5,6 +5,9 @@ import { track } from '../analytics.js'
 const WA_NUMBER = '919953813101'
 // every WhatsApp button opens the chat with its own pre-typed message, so the studio can tell where on the site the visitor wrote from
 export const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
+// 2026-12-29 (reviewer): a click on any WhatsApp button counts as a lead, in GA and Mixpanel both, like a sent brief;
+// `from` = which button (nav, hero, films, contact, details), so the reports can say where people write from
+export const waLead = (from) => () => track('generate_lead', { method: 'whatsapp', from })
 export const WA_MSG = {
   nav: "Hi Last Frame Studio, I'd like to talk about an ad film.",
   hero: 'Hi Last Frame Studio, I want an ad film for my product.',
@@ -45,7 +48,7 @@ export default function Nav() {
           <a className="brand" href="/#call" aria-label="Last Frame Studio — home"><img className="lg lg-light" src="/brand/logo-phoenix-light.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" decoding="async" /><img className="lg lg-dark" src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" decoding="async" /></a>
           <div className="nav-actions">
             <a className="nav-pill" href={AD_STUDIO_URL} aria-current={onAdStudio ? 'page' : undefined} onClick={() => track('cta_click', { cta: 'ad studio' })}><ClapperIcon /><span>Ad Studio</span></a>
-            <a className="wa-btn" href={wa(WA_MSG.nav)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+            <a className="wa-btn" href={wa(WA_MSG.nav)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" onClick={waLead('nav')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON}/></svg>
               <span>Chat on WhatsApp</span>
             </a>

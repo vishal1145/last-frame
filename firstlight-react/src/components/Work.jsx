@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
+import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
 import { workShown as fallbackFilms } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
 import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
@@ -168,12 +168,12 @@ export default function Work() {
             </React.Fragment>)}
           </div>
           {/* phones: the WhatsApp button rides with the pinned deck, so the screen under it is not empty (styles.css, 2026-12-09) */}
-          <div className="work-cta pin-cta"><a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a></div>
+          <div className="work-cta pin-cta"><a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer" onClick={waLead('films')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a></div>
         </div>
         <div className="reel-space" aria-hidden="true"></div>
         </div>
         <div className="work-cta out-cta rv">
-          <a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a>
+          <a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer" onClick={waLead('films')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a>
         </div>
       </div>
     </section>

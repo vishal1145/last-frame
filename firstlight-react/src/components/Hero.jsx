@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { projects, workFilms, heroVideo } from '../data.js'
 import { LAND, INDIA } from '../globeDots.js'
 import FilmReel from './FilmReel.jsx'
-import { wa, WA_MSG, WA_ICON } from './Nav.jsx'
+import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
 import Lightbox from './Lightbox.jsx'
 import '../hero-motion.css'
 import { VX_TOTAL } from '../vortexTiming.js'
@@ -1169,7 +1169,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
           </h1>)}
           <p className={'vf-sub' + In('cta')}>Product ads, brand films and reels for brands across India.</p>
           <div className={'vf-cta' + In('cta')}>
-            <a className="vf-wa" href={wa(WA_MSG.hero)} target="_blank" rel="noreferrer">
+            <a className="vf-wa" href={wa(WA_MSG.hero)} target="_blank" rel="noreferrer" onClick={waLead('hero')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg>
               <span>Tell us about your product</span>
             </a>
