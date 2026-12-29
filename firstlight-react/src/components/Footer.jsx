@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { SOCIAL } from '../data.js'
+import { SOCIAL, EMAIL } from '../data.js'
+const WA_NUMBER = '919953813101' // footer contact line; same number as the WhatsApp buttons (Nav.jsx)
 import { SOC } from './Team.jsx'
 const FOOT_SOC = ['instagram', 'youtube', 'facebook'].map((k) => SOC.find(([n]) => n === k)).filter(([k]) => SOCIAL[k])
 
@@ -76,18 +77,26 @@ export default function Footer() {
         <div className="cred-lead">
           <p className="cred-brand"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" loading="lazy" decoding="async" /></p>
           <p className="cred-tag">Cinematic ad films, made in-house.</p>
-          <p className="cred-div">Last Frame Studio, a division of AlgoFolks · Delhi NCR, India</p>
-          <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
+          <p className="cred-div">Last Frame Studio, a division of AlgoFolks · © 2026</p>
         </div>
-        {/* one row of links (2026-11-26): the Studio / Office / Legal columns were removed */}
-        <nav className="credits cred-row" aria-label="Footer">
-          <a href="/#wrap-sec">Contact us</a><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a>
-        </nav>
+        {/* 2026-12-29 (user): two stacked columns on the right — the links, and the studio's address/phone/email with its socials */}
+        <div className="cred-cols">
+          <nav className="credits cred-links" aria-label="Footer">
+            <a href="/#wrap-sec">Contact us</a>
+            <a href="/terms">Terms &amp; Conditions</a>
+            <a href="/privacy">Privacy Policy</a>
+          </nav>
+          <div className="cred-contact-col">
+            <span>Delhi NCR, India</span>
+            <a href={`tel:+${WA_NUMBER}`}>+91&nbsp;99538&nbsp;13101</a>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
+          </div>
+        </div>
       </div>
 
-      <div className="cred-base num">
-        <span>© 2026 Last Frame Studio.</span>
-      </div>
+      {/* 2026-12-29 (user, "give full"): the rule between the credits and the wordmark runs edge to edge of the screen */}
+      <div className="foot-rule" aria-hidden="true" />
 
       <div className="horizon" aria-hidden="true">
         {/* the wordmark is a window — the film plays inside the letters (SVG text clip) */}

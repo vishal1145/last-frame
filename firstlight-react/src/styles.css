@@ -1619,7 +1619,7 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.fx-iris,.fx-iris g,.fx-barrel,.fx-rec b{animation:none}.fx-pool{transition:none}}
 
 /* contact: film strips top and bottom (replaces the faint viewfinder marks) */
-.mk{padding-block:clamp(150px,15vw,190px) clamp(150px,15vw,190px)}
+.mk{padding-block:var(--sec-gap)} /* 2026-12-29: film strips removed — section now uses the same rhythm as every other section */
 .fx-strip{position:absolute;left:-6%;width:112%;height:112px;background:#131310;box-shadow:0 18px 30px -18px rgba(25,26,22,.55);overflow:hidden}
 .fx-top{top:-14px;rotate:-1.6deg}
 .fx-bot{bottom:-14px;rotate:-1.6deg}
@@ -1631,7 +1631,7 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 .fx-fr{flex:none;height:100%;aspect-ratio:16/9;border-radius:3px;overflow:hidden;background:#2A2B25}
 .fx-fr img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
 .fx-rec{left:28px;top:138px;color:rgba(25,26,22,.6)}
-@media(max-width:700px){.mk{padding-block:120px 120px}.fx-strip{height:84px}.fx-run{padding-block:17px}.fx-strip::before,.fx-strip::after{height:7px}.fx-strip::before{top:5px}.fx-strip::after{bottom:5px}.fx-rec{top:100px;left:18px}}
+@media(max-width:700px){.mk{padding-block:var(--sec-gap)}.fx-strip{height:84px}.fx-run{padding-block:17px}.fx-strip::before,.fx-strip::after{height:7px}.fx-strip::before{top:5px}.fx-strip::after{bottom:5px}.fx-rec{top:100px;left:18px}}
 @media(prefers-reduced-motion:reduce){.fx-run{animation:none}}
 
 /* ---- one gap between sections (2026-12-05, user: "jitna gap hai deliver se hero section me utna gap sbhi section me") ----
@@ -1748,7 +1748,26 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 /* 2026-12-09 (manager's list, 8 + 9): less air under the crew; footer: division line + the studio's own social icons */
 #team{padding-bottom:clamp(20px,2.6vw,36px)}
 .cred-div{margin:8px 0 0;font-family:var(--body);font-size:15.5px;color:var(--ink);opacity:.78}
-.cred-soc{justify-content:flex-start;margin:16px 0 0}
+/* 2026-12-29 (user): two stacked columns on the right — links, and address/phone/email with socials under. Both columns share one type
+   size, weight, colour and row rhythm, so "Contact us" sits level with "Delhi NCR", Terms with the phone, Privacy with the email.
+   .cred-links{padding-block:0} undoes the global nav{padding-block:14px} that pushed the links 14px below the address. */
+.cred-cols{display:flex;gap:clamp(36px,6vw,88px);align-items:flex-start}
+.cred-links,.cred-contact-col{display:flex;flex-direction:column;align-items:flex-start;gap:0} /* 2026-12-29 (user, "itna gap kyu"): the rows sit close; each item's own 5px padding is the only spacing */
+.cred-links{padding-block:0}
+.cred-contact-col{font-family:var(--body)}
+.cred-contact-col>span,.cred-contact-col>a{font-size:16.5px;font-weight:500;color:var(--ink);padding-block:5px;white-space:nowrap}
+.cred-contact-col>a{text-decoration:none;transition:color .2s,opacity .2s}
+.cred-contact-col>a:hover{color:var(--amber-deep,#E8A013)}
+/* 2026-12-29 (user): both columns in the same muted ink as the "a division of AlgoFolks" line (.cred-div); full ink on hover */
+.cred-links a,.cred-contact-col>span,.cred-contact-col>a{opacity:.78}
+.cred-links a:hover,.cred-contact-col>a:hover{opacity:1}
+.cred-contact-col .cred-soc{justify-content:flex-start;margin:4px 0 0}
+/* 2026-12-29 (user, "give full"): the divider above the wordmark runs edge to edge of the screen, not just the content rail (same
+   full-bleed as .mstage). 100vw counts the scrollbar, so #root clips the few px that would poke out under it — clip, not hidden, so it
+   makes no scroll container and sticky/vertical scrolling are untouched. */
+.foot-rule{height:1px;background:var(--line);width:100vw;margin:30px 0 0 calc(50% - 50vw)}
+#root{overflow-x:clip}
+@media(max-width:560px){.cred-cols{flex-direction:column;gap:22px}}
 /* 2026-12-09 (user, on a phone: Contact / Terms on one row, Privacy alone on the next): on phones the footer links stack in one tidy column */
 @media(max-width:600px){.cred-row{flex-direction:column;align-items:flex-start;align-self:flex-start;gap:4px;width:100%}.cred-row a:hover{padding-left:0}.cred-row a:hover::before{opacity:0}}
 /* 2026-12-09 (user: "saare whatsapp button ka same color ho, na ki alag alag"): the four WhatsApp buttons (nav, hero, under the films, contact)

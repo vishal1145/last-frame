@@ -1,20 +1,9 @@
 /* ---------- /ads (AdStudio.jsx): the studio's screening room ---------- */
 #studio{overflow:clip}
 
-/* intro, on paper: the words on the left, the contact button at the right end (below them on a phone) */
-.studio-intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 40px;padding-block:136px 56px}
-.studio-lead{min-width:0}
-.studio-sub{max-width:54ch;margin-top:22px;font-size:16.5px;line-height:1.6;color:#3D3E37}
-/* "Want an ad? Contact us": an ink pill, amber on hover, that scrolls down to the contact section */
-.studio-go{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--paper);
-  font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .25s,color .25s,transform .25s}
-.studio-go svg{width:16px;height:16px;transition:transform .25s}
-.studio-go:hover{background:var(--amber);color:var(--ink);transform:translateY(-2px)}
-.studio-go:hover svg{transform:translateY(2px)}
-.studio-go:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
-
-/* the screening room: one dark band, a hairline of set-tape light along its top edge */
-.room{position:relative;min-height:380px;padding-block:48px 96px;background:var(--night);color:var(--paper)} /* min-height: the band is there before the server has answered */
+/* the screening room: one dark band, a hairline of set-tape light along its top edge. 2026-12-29 (user): the intro above it is gone,
+   so the room is the first thing on the page and takes the clearance under the fixed nav that the intro used to hold (136px / 108px) */
+.room{position:relative;min-height:380px;padding-block:136px 96px;background:var(--night);color:var(--paper)} /* min-height: the band is there before the server has answered */
 .room::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent 5%,rgba(232,160,19,.65) 50%,transparent 95%)}
 
 /* a card's picture: the poster, with the silent loop fading in over it while it rolls; the amber line along the bottom
@@ -22,7 +11,7 @@
 .film-art img,.film-art video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .film-art video{opacity:0;transition:opacity .6s}
 .film-art video.rolling{opacity:1}
-.bar{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px;background:var(--amber);transform-origin:left;transform:scaleX(var(--p,0))}
+.bar{position:absolute;z-index:3;left:0;right:0;bottom:0;height:3px;background:var(--amber);transform-origin:left;transform:scaleX(var(--p,0))}
 
 /* the ads */
 .studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 22px;margin:0;padding:0;list-style:none}
@@ -40,20 +29,36 @@
   border:1px solid rgba(242,241,236,.35);background:rgba(242,241,236,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--paper);transition:opacity .3s,transform .3s}
 .film-play svg{width:20px;height:20px;margin-left:2px}
 .film-art:has(video.rolling) .film-play{opacity:0;transform:scale(.8)}
-/* caption: title · running time */
-.film-meta{display:block;padding:16px 4px 0}
+/* caption: tag · title. 2026-12-29 (user): it lies inside the picture along the bottom edge, on a dark fade, and only shows while the
+   card is hovered or focused; a touch screen has no hover, so there it is always on. The amber bar sits above the fade (z-index 3). */
+.film-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;padding:40px 18px 16px;color:var(--paper);
+  background:linear-gradient(to top,rgba(11,11,9,.9) 0%,rgba(11,11,9,.55) 55%,rgba(11,11,9,0) 100%);
+  opacity:0;transform:translateY(8px);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.film-open:hover .film-meta,.film-open:focus-visible .film-meta{opacity:1;transform:none}
+@media(hover:none){.film-meta{opacity:1;transform:none}}
 .film-tag{display:block;margin-bottom:7px;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
 .film-title{font-family:var(--disp);font-weight:800;font-size:25px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+/* 2026-12-29 (user): "Get your ad made" floats at the bottom centre of the screen, like a "scroll down" pill: ink, a faint light ring so it
+   reads on the dark room, amber on hover; the arrow sits in an amber disc. It slides away (.away) once the contact section is on screen.
+   z-index 920: above the page and the grain (900), under the nav (940) and the lightbox (2000). */
+.studio-go{position:fixed;z-index:920;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:inline-flex;align-items:center;gap:10px;
+  min-height:50px;padding:0 22px 0 12px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(242,241,236,.16),0 18px 40px -16px rgba(0,0,0,.85);transition:background .25s,color .25s,opacity .3s,translate .4s cubic-bezier(.2,.8,.2,1)}
+.studio-go svg{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--amber);color:var(--ink);transition:transform .25s}
+.studio-go:hover{background:var(--amber);color:var(--ink)}
+.studio-go:hover svg{background:var(--ink);color:var(--amber);transform:translateY(2px)}
+.studio-go:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
+.studio-go.away{opacity:0;translate:-50% 16px;pointer-events:none}
+
 /* the server has no ads yet */
 .studio-empty{margin:0;padding:48px 0;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9D9A87}
 
 @media(max-width:600px){
-  .studio-intro{padding-block:108px 40px}
-  .room{padding-block:32px 64px}
+  .room{padding-block:108px 64px}
   .studio-grid{grid-template-columns:1fr;gap:26px}
 }
 @media(prefers-reduced-motion:reduce){
   .film-card{animation:none}
-  .film-art,.film-art img,.film-art video,.film-play{transition:none}
+  .film-art,.film-art img,.film-art video,.film-play,.film-meta,.studio-go{transition:none}
   .film-open:hover .film-art,.film-open:hover .film-art img,.film-open:hover .film-art video{transform:none}
 }

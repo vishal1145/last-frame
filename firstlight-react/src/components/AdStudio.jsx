@@ -20,6 +20,25 @@ const CATEGORY = 'Ad'
 const PlayGlyph = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
 const DownGlyph = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
 
+// 2026-12-29 (user): the "Get your ad made" button that used to sit in the intro now floats at the bottom of the screen, like a
+// "scroll down" pill, and slides away once the contact section it points to is on screen
+function GoPill() {
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    const target = document.getElementById('wrap-sec')
+    if (!target) return
+    // "on screen" = the section's top has climbed into the upper 45% of the viewport — not its first pixel peeking in at the bottom
+    // (with a short catalog the section's top is already inside a tall viewport at load, which hid the pill before anyone saw it)
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting), { rootMargin: '0px 0px -55% 0px', threshold: 0 })
+    io.observe(target)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <a className={'studio-go' + (away ? ' away' : '')} href="#wrap-sec" tabIndex={away ? -1 : undefined} aria-hidden={away || undefined}
+       onClick={() => track('cta_click', { cta: 'get your ad made' })}><DownGlyph /> Get your ad made</a>
+  )
+}
+
 // A film's silent loop. `rolling` while it plays (the loop then fades in over the poster), `progress` 0..1 for the amber line.
 function useLoop() {
   const vid = useRef(null)
@@ -53,10 +72,11 @@ function AdCard({ film, index, onPlay }) {
           <video {...videoProps} src={film.clip} />
           <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
-        </span>
-        <span className="film-meta">
-          {CONCEPT_FILMS.includes(film.title) && <span className="film-tag">Concept film</span>}
-          <b className="film-title">{film.title}</b>
+          {/* 2026-12-29 (user): the caption sits inside the picture, along its bottom edge, and shows on hover (always on touch screens) */}
+          <span className="film-meta">
+            {CONCEPT_FILMS.includes(film.title) && <span className="film-tag">Concept film</span>}
+            <b className="film-title">{film.title}</b>
+          </span>
         </span>
       </button>
     </li>
@@ -72,21 +92,15 @@ export default function AdStudio() {
   const [attempt, setAttempt] = useState(0) // +1 = ask the server for the stream again (the player's retry)
   const stream = usePlayback(open?.id, attempt)
   // a click on a card opens the film in the lightbox and counts as one film_play (GA and Mixpanel)
-  // the contact section's film strips carry the ads' own stills (a film's poster until the worker has made its stills)
-  const frames = films?.flatMap((f) => (f.frames.length ? f.frames : [f.poster]).map((src) => ({ src, alt: `${f.title}, ad film by Last Frame Studio` }))) || []
   const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind }) }
   return (
     <>
       <div className="grain" aria-hidden="true"></div>
       <Nav />
       <main id="studio">
-        <header className="studio-intro gut rail">
-          <div className="studio-lead">
-            <h1 className="sec-h nw one">Ads made to <span className="ser ser-in">stop the scroll.</span></h1>
-            <p className="studio-sub">Product commercials, straight from our edit suite. Tap a film to watch it with sound.</p>
-          </div>
-          <a className="studio-go" href="#wrap-sec" onClick={() => track('cta_click', { cta: 'get your ad made' })}>Get your ad made <DownGlyph /></a>{/* the contact section, below the films (the footer links there too) */}
-        </header>
+        {/* 2026-12-29 (user): the intro (headline, line, "Get your ad made" button) is gone; the page opens on the films.
+            The h1 stays for search engines and screen readers only (the /ads SEO checklist wants one). */}
+        <h1 className="sr-only">Ads made to stop the scroll.</h1>
 
         <section id="screening" className="room">
           <div className="gut rail">
@@ -96,7 +110,8 @@ export default function AdStudio() {
           </div>
         </section>
 
-        <Contact frames={frames} />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
+        <GoPill />
+        <Contact />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
       </main>
       <Lightbox bare item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
     </>
