@@ -86,7 +86,7 @@ function BriefForm({ live, shape, looking }) {
     setErr(found)
     const first = Object.keys(found).find((k) => found[k])
     if (first) { e.currentTarget.elements[first]?.focus(); return } // nothing is sent until every field is right
-    const subject = `Brief: ${g('looking') || 'Ad film'} — ${g('name') || g('phone')}`
+    const subject = `Brief: ${g('looking') || 'Product ad film'} — ${g('name') || g('phone')}`
     const body = [
       `Phone: ${g('phone')}`, `Name: ${g('name')}`, `Email: ${g('email')}`,
       `Looking for: ${g('looking')}`, `Runs on: ${shape.use} (${shape.label})`, '', g('message'),
@@ -109,7 +109,7 @@ function BriefForm({ live, shape, looking }) {
       // the site's conversion, with the WhatsApp clicks (Nav.jsx waLead) — mark generate_lead as a key event in GA to see it in
       // the reports. 2026-12-29 (reviewer): counted only once the brief has gone (EmailJS answered 200), in GA and Mixpanel
       // both; before, it was counted on submit, before sending. The mailto fallback is not counted: the visitor may not send it.
-      track('generate_lead', { method: 'email', looking_for: g('looking') || 'Ad film' })
+      track('generate_lead', { method: 'email', looking_for: g('looking') || 'Product ad film' })
       form.reset(); form.querySelectorAll('.fld').forEach((x) => { x.dataset.full = '' }); form.style.setProperty('--fill', '0') })
       .catch(() => mailto()) // never lose a brief: if EmailJS is down or over its quota, hand it to the visitor's email app
   }
