@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Nav from './Nav.jsx'
-import Contact, { LOOKING } from './Contact.jsx'
+import Contact from './Contact.jsx'
 import Lightbox from './Lightbox.jsx'
 import { useWorkFilms, usePlayback, warmPlayback } from '../api.js'
 import { isTouch, usePlayWhenVisible, warmPlayer } from '../video.js'
@@ -92,7 +92,7 @@ export default function AdStudio() {
           </div>
         </section>
 
-        <Contact looking={['Ad film', ...LOOKING]} />{/* "Got a product? let's make it a film.", with the footer; an "Ad film" chip first on this page */}
+        <Contact />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
       </main>
       <Lightbox bare item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
     </>

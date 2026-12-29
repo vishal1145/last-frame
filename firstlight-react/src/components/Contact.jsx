@@ -35,7 +35,7 @@ const fold = (list) => { const u = [...new Set(list.map((f) => f[1]))]; return l
 // the projector stage: one film per shape, warm and bright clips only
 const STAGE = [['cine', 'coffee'], ['wide', 'sneakers'], ['sq', 'honey'], ['port', 'mascara'], ['tall', 'runway']]
 const WALK = 4600 // long enough to watch each shape break and re-form // ms the amber edge stays on a shape before moving to the next (until the visitor picks)
-export const LOOKING = ['Product ad film', 'Brand film', 'Social reels', 'Explainer / demo', 'Launch film', 'Testimonial film'] // the "I'm looking for" chips; a page can pass its own list (AdStudio.jsx adds "Ad film")
+export const LOOKING = ['Product ad film', 'Brand film', 'Social reels', 'Explainer / demo', 'Launch film', 'Testimonial film'] // the "I'm looking for" chips; a page can pass its own list
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Brief form. With the three EmailJS values set (see .env.example) the brief is sent straight from the page through EmailJS and
