@@ -62,7 +62,7 @@ export default function Team() {
           <h2 className="sec-h nw one">Meet the crew <span className="ser ser-in">behind every frame.</span></h2>
         </div>
         <div className="tm-orbit rv">
-          <div className="tm-marq" aria-hidden="true"><span>Write · Shoot · Edit · Grade · Deliver ·&nbsp;</span><span>Write · Shoot · Edit · Grade · Deliver ·&nbsp;</span></div>
+          <div className="tm-marq" aria-hidden="true"><span>Write · Design · Edit · Grade · Deliver ·&nbsp;</span><span>Write · Design · Edit · Grade · Deliver ·&nbsp;</span></div>
           <svg className="tm-wire" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 120C150 20 250 20 500 110S850 200 1020 70" /><path className="tm-streak" pathLength="100" d="M-20 120C150 20 250 20 500 110S850 200 1020 70" /></svg>
           <ul className="tm-crew">
             {team.map((m, i) => (

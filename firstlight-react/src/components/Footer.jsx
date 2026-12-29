@@ -76,7 +76,7 @@ export default function Footer() {
         <div className="cred-lead">
           <p className="cred-brand"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" loading="lazy" decoding="async" /></p>
           <p className="cred-tag">Cinematic ad films, made in-house.</p>
-          <p className="cred-div">Last Frame Studio, a division of AlgoFolks</p>
+          <p className="cred-div">Last Frame Studio, a division of AlgoFolks · Delhi NCR, India</p>
           <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
         </div>
         {/* one row of links (2026-11-26): the Studio / Office / Legal columns were removed */}

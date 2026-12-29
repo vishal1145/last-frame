@@ -1167,7 +1167,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
             <br />
             <span className="l l2"><i>like <em>cinema.</em></i></span>
           </h1>)}
-          <p className={'vf-sub' + In('cta')}>Product ads, brand films and reels for brands across India.</p>
+          <p className={'vf-sub' + In('cta')}>Product ad films, brand films and social reels for consumer brands across India. Made in Delhi NCR.</p>
           <div className={'vf-cta' + In('cta')}>
             <a className="vf-wa" href={wa(WA_MSG.hero)} target="_blank" rel="noreferrer" onClick={waLead('hero')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg>

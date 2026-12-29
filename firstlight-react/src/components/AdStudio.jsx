@@ -6,6 +6,8 @@ import { useWorkFilms, usePlayback, warmPlayback } from '../api.js'
 import { isTouch, usePlayWhenVisible, warmPlayer } from '../video.js'
 import { useReveal } from '../reveal.js'
 import { track, watchSections } from '../analytics.js'
+import { injectVideoLd } from '../seo.js'
+import { CONCEPT_FILMS } from '../data.js'
 import '../ad-studio.css'
 
 // /ads: the studio's screening room. A paper intro, then one dark band with every ad as a card, then the same
@@ -47,12 +49,13 @@ function AdCard({ film, index, onPlay }) {
       <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
               aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}`}>
         <span className="film-art">
-          <img src={film.poster} alt="" loading="lazy" decoding="async" />
+          <img src={film.poster} alt={`${film.title} — ad film by Last Frame Studio`} loading="lazy" decoding="async" />
           <video {...videoProps} src={film.clip} />
           <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
         </span>
         <span className="film-meta">
+          {CONCEPT_FILMS.includes(film.title) && <span className="film-tag">Concept film</span>}
           <b className="film-title">{film.title}</b>
         </span>
       </button>
@@ -64,6 +67,7 @@ export default function AdStudio() {
   useReveal() // the contact section's .rv blocks fade up as they scroll into view
   useEffect(() => watchSections(), []) // analytics: section_view for the films and the contact section
   const films = useWorkFilms(CATEGORY) // null until the server answers
+  useEffect(() => injectVideoLd(films), [films]) // SEO: a VideoObject per ad once the catalog is in (seo.js)
   const [open, setOpen] = useState(null) // the film playing in the lightbox
   const [attempt, setAttempt] = useState(0) // +1 = ask the server for the stream again (the player's retry)
   const stream = usePlayback(open?.id, attempt)
@@ -79,7 +83,7 @@ export default function AdStudio() {
         <header className="studio-intro gut rail">
           <div className="studio-lead">
             <h1 className="sec-h nw one">Ads made to <span className="ser ser-in">stop the scroll.</span></h1>
-            <p className="studio-sub">Product launches, app ads and brand spots: short films cut to make people watch, remember and buy. Hover to preview, click to watch with sound.</p>
+            <p className="studio-sub">Product commercials, straight from our edit suite. Tap a film to watch it with sound.</p>
           </div>
           <a className="studio-go" href="#wrap-sec" onClick={() => track('cta_click', { cta: 'get your ad made' })}>Get your ad made <DownGlyph /></a>{/* the contact section, below the films (the footer links there too) */}
         </header>

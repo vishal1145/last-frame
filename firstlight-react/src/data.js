@@ -34,7 +34,7 @@ export const projects = [
   { no: 'PRJ 03', title: 'Runway Zero', cat: 'Fashion & Lifestyle Ads', kind: 'Fashion film', meta: '2025 · 01:00', tc: '01:00',
     art: 'repeating-linear-gradient(90deg,#191A16 0 16px,#EFEDE2 16px 32px)',
     clip: '/video/runway.mp4', poster: '/video/runway.jpg', ...H('runway') },
-  { no: 'PRJ 04', title: 'The Unboxing', cat: 'Product Commercials', kind: 'Launch film', meta: '2026 · 00:40', tc: '00:40',
+  { no: 'PRJ 04', title: 'The Unboxing', cat: '', kind: 'Launch film', meta: '2026 · 00:40', tc: '00:40',
     art: 'conic-gradient(from 210deg at 70% 20%,#1E3A8A,#7FA0E8 35%,#DCE6FA 60%,#1E3A8A 95%)',
     clip: '/video/unboxing.mp4', poster: '/video/unboxing.jpg', ...H('unboxing') },
   { no: 'PRJ 05', title: 'House of Ember', cat: 'Brand Films', kind: 'Brand story', meta: '2025 · 01:30', tc: '01:30',
@@ -119,6 +119,10 @@ const SLUG = { Barbarik: 'barbarik', 'Snow Gate': 'snow-gate', ApnaMunshi: 'apna
 // Fragrance Film (workFilms[13]) shown first on request. Nivara Cream (workFilms[14]) added 2026-12-22, shown last. ApnaMunshi (workFilms[10]) and BrokerGully (workFilms[11]) hidden — add them back here to restore.
 export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9], workFilms[14]].map((p, i) => ({ ...p, no: `PRJ 0${i + 1}`, yt: YT[p.title], slug: SLUG[p.title] }))
 
+// Concept / spec ads (not client campaigns): shown with a small "Concept film" tag on the home deck and Ad Studio (reviewer,
+// 2026-12-29). Matched by title, exactly as the catalog names them.
+export const CONCEPT_FILMS = ['Fragrance Film', 'Nivara Cream', 'Chatak Bites', 'Anyra Slushie']
+
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [
   { t: 'Product ad films', clip: '/video/perfume.mp4', poster: '/video/perfume.jpg', tag: '15–60s', art: 'radial-gradient(circle at 30% 70%,#C98A3B,#2A1708 75%)' },
@@ -190,5 +194,5 @@ const VISHAL = { youtube: 'https://www.youtube.com/@VishalKumar1145', instagram:
 export const team = [
   { name: 'Ankur Shahi', role: 'Lead Editor', photo: '/team/ankur.webp', bio: 'Cuts, grades and scores the films — the reason a thirty-second ad feels like cinema.', links: { youtube: 'https://www.youtube.com/@epicstoriesbyankur' } },
   { name: 'Vishal Kumar Gupta', role: 'Founder · Director', photo: '/team/vishal.webp', bio: 'Sets the story for every film and stays on it from the first brief to the last frame.', links: VISHAL },
-  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the shoot, the schedule and the client on the same page, so films ship on time.', links: {} },
+  { name: 'Yash Gupta', role: 'Creative Producer', photo: '/team/yash.webp', bio: 'Keeps the brief, the schedule and the client on the same page, so films ship on time.', links: {} },
 ]

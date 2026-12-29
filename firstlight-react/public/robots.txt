@@ -1,0 +1,5 @@
+# Last Frame Studio - https://lastframe.studio
+User-agent: *
+Allow: /
+
+Sitemap: https://lastframe.studio/sitemap.xml

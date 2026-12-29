@@ -42,6 +42,7 @@
 .film-art:has(video.rolling) .film-play{opacity:0;transform:scale(.8)}
 /* caption: title · running time */
 .film-meta{display:block;padding:16px 4px 0}
+.film-tag{display:block;margin-bottom:7px;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
 .film-title{font-family:var(--disp);font-weight:800;font-size:25px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
 /* the server has no ads yet */
 .studio-empty{margin:0;padding:48px 0;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9D9A87}

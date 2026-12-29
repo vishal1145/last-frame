@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
-import { workShown as fallbackFilms } from '../data.js'
+import { workShown as fallbackFilms, CONCEPT_FILMS } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
+import { injectVideoLd } from '../seo.js'
 import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
 
 // One film frame. The open frame plays its clip; on touch devices clips play while in view. No native video controls.
@@ -28,7 +29,7 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
   // jaye, aur desktop [video] to unke according rahe" - opened, a vertical film stands upright and whole in a 9:16 frame with
   // the other films as thin strips beside it; a wide film opens wide as before. Phones show it as an upright card.
   // (Earlier the same day wide screens played a re-cropped 16:9 cut, `p.wide` in data.js; the files are kept, nothing reads them.)
-  const [tall, setTall] = useState(false)
+  const [tall, setTall] = useState(!!(p.width && p.height) && p.height > p.width) // the catalog gives the shape, so a vertical film sizes the deck right without loading its clip
   const measure = (e) => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setTall(v.videoHeight > v.videoWidth) }
   const f = p
   // What the <video> is showing: the silent loop ('clip'), or the clicked film - streamed from the video server ('js' / 'native', see
@@ -49,6 +50,10 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
   // while the server is being asked (a moment), the loop keeps showing
   const how = !playing ? 'clip' : wantStream ? (stream ? STREAM : 'clip') : f.full ? 'mp4' : 'clip'
   const src = how === 'clip' ? f.clip : how === 'native' ? stream : how === 'mp4' ? f.full : undefined // 'js': hls.js sets it
+  // 2026-12-29 (reviewer: "load only the first film's video at start, each other when it comes into view"): the pinned deck sits
+  // right under the hero, so the old 600px "near" test pulled every film's clip at once (~15 MB). Fetch a film's clip only when
+  // it is the open one (it plays its loop) or it is being streamed on a click; the rest show just their poster until opened.
+  const load = playing || (open && near)
   // Fragrance's card plays its own film with sound only when the SAME file is its loop and its full (the built-in
   // fallback). From the video server the loop is a muted preview and the full streams on click, like every film.
   const autoAudio = f.title === 'Fragrance Film' && f.clip === f.full && open && visible && !playing
@@ -100,10 +105,11 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
     <div role="button" tabIndex={0} className={'frame' + (open ? ' open' : '') + (playing ? ' playing' : '') + (tall ? ' tall' : '')} style={{ '--d': d, '--sh': after ? '30px' : '-30px' }}
          onClick={handleClick} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick() } }} aria-label={`Play ${p.title}`}>
       {p.clip && !broken
-        ? <video ref={vid} className="art" src={src} poster={(near && f.poster) || undefined} muted={!playing && !autoAudio} loop={how === 'clip' && !autoAudio} playsInline preload={near ? 'metadata' : 'none'} onLoadedMetadata={measure} onError={() => { if (how === 'native') setNoStream(true); else if (how !== 'js') setBroken(true) }} aria-hidden={!playing} aria-label={`${p.title}, ${p.kind.toLowerCase()} by Last Frame Studio`} />
+        ? <video ref={vid} className="art" src={load ? src : undefined} poster={(near && f.poster) || undefined} muted={!playing && !autoAudio} loop={how === 'clip' && !autoAudio} playsInline preload={load ? 'metadata' : 'none'} onLoadedMetadata={measure} onError={() => { if (how === 'native') setNoStream(true); else if (how !== 'js') setBroken(true) }} aria-hidden={!playing} aria-label={`${p.title}, ${p.kind.toLowerCase()} by Last Frame Studio`} />
         : <span className="art" style={{ background: p.art }} aria-hidden="true"></span>}
       <span className="fside" aria-hidden="true">{p.title}</span>
       <span className="fmeta">
+        {CONCEPT_FILMS.includes(p.title) && <span className="ftag">Concept film</span>}
         <b>{p.title}</b>
         {p.yt && <a className="fwatch" href={p.yt} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} aria-label={`Watch the full film: ${p.title} (opens YouTube in a new tab)`}>Watch the full film <i aria-hidden="true">→</i></a>}
       </span>
@@ -122,6 +128,7 @@ export default function Work() {
   const playing = pick
   const serverFilms = useWorkFilms() // the admin's published films, in order; null without a server or until it answers
   const listed = serverFilms ?? fallbackFilms // then the built-in list ships as the fallback
+  useEffect(() => injectVideoLd(listed), [listed]) // SEO: a VideoObject per film shown (seo.js)
   // 2026-12-29 (reviewer): the ads come first, then the other films under an "Our films" mark. Within each group the
   // admin's order holds. The mark is a thin labelled strip in the deck (styles.css, .reel-mark); none when a group is empty.
   const isAd = (p) => p.cat === 'Ad'
@@ -157,7 +164,7 @@ export default function Work() {
     <section id="work" style={{ '--n': n, '--marks': mark > 0 ? 1 : 0, '--ms': mark > open ? 1 : -1 }}>{/* --ms: the mark stands right (1) or left (-1) of the open film */}
       <div className="gut rail">
         <div className="sec-head-row rv">
-          <h2 className="sec-h nw one">See what <span className="ser ser-in">we have delivered.</span></h2>
+          <h2 className="sec-h nw one">See what <span className="ser ser-in">we make.</span></h2>
         </div>
         <div className="reel-track" id="films" ref={trackRef}>{/* #films: the hero button lands here, with the film cards filling the screen */}
         <div className="reel-pin" ref={pinRef}>
