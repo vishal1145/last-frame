@@ -122,6 +122,14 @@ export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9
 // Concept / spec ads (not client campaigns): shown with a small "Concept film" tag on the home deck and Ad Studio (reviewer,
 // 2026-12-29). Matched by title, exactly as the catalog names them.
 export const CONCEPT_FILMS = ['Fragrance Film', 'Nivara Cream', 'Chatak Bites', 'Anyra Slushie']
+// 2026-12-29 (user, reference card): one line about each product under its card on /ads, keyed by the film's title in the admin.
+// The catalog API carries no description, so the line lives here (a short paragraph under the card); a film without one shows nothing there.
+export const AD_BLURBS = {
+  'Fragrance Film': 'Perfume concept film: an evening, a memory, and one question — will he remember our first touch?',
+  'Nivara Cream': 'Skincare concept film: a fingertip sinks into the cream, shot close enough to feel the texture.',
+  'Chatak Bites': 'Snack concept film for a masala chips brand: the crackle of the bag and the reach for one more.',
+  'Anyra Slushie': 'Body-wash concept film: strawberry pink, foam, and a grin under the shower.',
+}
 
 // six visual tiles — title + tag only, the picture does the talking
 export const services = [

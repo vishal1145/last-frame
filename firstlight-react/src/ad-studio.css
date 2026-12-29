@@ -17,18 +17,28 @@
 .studio-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:34px 22px;margin:0;padding:0;list-style:none}
 .film-card{min-width:0;animation:ad-in .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms)}
 @keyframes ad-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-.film-open{display:block;width:100%;padding:0;border:0;border-radius:16px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.film-open:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px;border-radius:16px}
+/* 2026-12-29 (user, reference card): the whole card — picture and the line under it — is one tile; it is invisible until hovered or
+   focused, then it darkens with a faint light edge. 10px padding and -10px margin: the tile reaches 10px past the picture with no layout shift. */
+.film-open{display:block;width:calc(100% + 20px);margin:-10px;padding:10px;border:0;border-radius:22px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  transition:background .3s,box-shadow .3s}
+.film-open:hover,.film-open:focus-visible{background:#0B0B09;box-shadow:0 0 0 1px rgba(242,241,236,.14)}
+.film-open:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px}
 .film-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0B0B09;isolation:isolate;
   box-shadow:0 24px 48px -28px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
 .film-art img,.film-art video{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
-.film-open:hover .film-art{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(232,160,19,.55),0 32px 60px -28px rgba(0,0,0,.95)}
+/* on hover the tile does the highlighting; the picture only deepens its shadow and eases in */
+.film-open:hover .film-art,.film-open:focus-visible .film-art{box-shadow:0 32px 60px -28px rgba(0,0,0,.95)}
 .film-open:hover .film-art img,.film-open:hover .film-art video{transform:scale(1.04)}
 /* the play mark: a glass disc, gone while the loop rolls */
 .film-play{position:absolute;z-index:2;left:50%;top:50%;display:grid;place-items:center;width:56px;height:56px;translate:-50% -50%;border-radius:50%;
   border:1px solid rgba(242,241,236,.35);background:rgba(242,241,236,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--paper);transition:opacity .3s,transform .3s}
 .film-play svg{width:20px;height:20px;margin-left:2px}
 .film-art:has(video.rolling) .film-play{opacity:0;transform:scale(.8)}
+/* the "Watch ↗" chip in the top-right corner, on hover/focus only (a touch screen gets the caption instead) */
+.film-cta{position:absolute;z-index:3;top:12px;right:12px;display:inline-flex;align-items:center;padding:7px 12px;border-radius:99px;
+  background:rgba(11,11,9,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(242,241,236,.22);color:var(--paper);
+  font:600 12.5px/1 var(--body);letter-spacing:.01em;white-space:nowrap;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+.film-open:hover .film-cta,.film-open:focus-visible .film-cta{opacity:1;transform:none}
 /* caption: tag · title. 2026-12-29 (user): it lies inside the picture along the bottom edge, on a dark fade, and only shows while the
    card is hovered or focused; a touch screen has no hover, so there it is always on. The amber bar sits above the fade (z-index 3). */
 .film-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;padding:40px 18px 16px;color:var(--paper);
@@ -38,6 +48,8 @@
 @media(hover:none){.film-meta{opacity:1;transform:none}}
 .film-tag{display:block;margin-bottom:7px;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
 .film-title{font-family:var(--disp);font-weight:800;font-size:25px;line-height:1;letter-spacing:.02em;text-transform:uppercase}
+/* under the picture (2026-12-29, user, reference card): one line about the product */
+.film-foot{display:block;padding:14px 2px 0;font-family:var(--body);font-weight:500;font-size:15.5px;line-height:1.45;color:#D8D6CC}
 /* 2026-12-29 (user): "Get your ad made" floats at the bottom centre of the screen, like a "scroll down" pill: ink, a faint light ring so it
    reads on the dark room, amber on hover; the arrow sits in an amber disc. It slides away (.away) once the contact section is on screen.
    z-index 920: above the page and the grain (900), under the nav (940) and the lightbox (2000). */
@@ -59,6 +71,6 @@
 }
 @media(prefers-reduced-motion:reduce){
   .film-card{animation:none}
-  .film-art,.film-art img,.film-art video,.film-play,.film-meta,.studio-go{transition:none}
+  .film-art,.film-art img,.film-art video,.film-play,.film-meta,.film-cta,.studio-go{transition:none}
   .film-open:hover .film-art,.film-open:hover .film-art img,.film-open:hover .film-art video{transform:none}
 }

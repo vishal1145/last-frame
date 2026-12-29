@@ -7,7 +7,7 @@ import { isTouch, usePlayWhenVisible, warmPlayer } from '../video.js'
 import { useReveal } from '../reveal.js'
 import { track, watchSections } from '../analytics.js'
 import { injectVideoLd } from '../seo.js'
-import { CONCEPT_FILMS } from '../data.js'
+import { CONCEPT_FILMS, AD_BLURBS } from '../data.js'
 import '../ad-studio.css'
 
 // /ads: the studio's screening room. A paper intro, then one dark band with every ad as a card, then the same
@@ -63,6 +63,7 @@ function AdCard({ film, index, onPlay }) {
   const warm = useCallback(() => { warmPlayback(film.id); warmPlayer() }, [film.id])
   const preview = () => { roll(); warm() }
   usePlayWhenVisible(vid, isTouch, warm)
+  const concept = CONCEPT_FILMS.includes(film.title), blurb = AD_BLURBS[film.title]
   return (
     <li className="film-card" style={{ '--i': index }}>
       <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
@@ -71,13 +72,16 @@ function AdCard({ film, index, onPlay }) {
           <img src={film.poster} alt={`${film.title} — ad film by Last Frame Studio`} loading="lazy" decoding="async" />
           <video {...videoProps} src={film.clip} />
           <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
+          <span className="film-cta" aria-hidden="true">Watch ↗</span>{/* 2026-12-29 (user): the "Open link ↗" chip of the reference card, on hover */}
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
           {/* 2026-12-29 (user): the caption sits inside the picture, along its bottom edge, and shows on hover (always on touch screens) */}
           <span className="film-meta">
-            {CONCEPT_FILMS.includes(film.title) && <span className="film-tag">Concept film</span>}
+            {concept && <span className="film-tag">Concept film</span>}
             <b className="film-title">{film.title}</b>
           </span>
         </span>
+        {/* 2026-12-29 (user, reference card): one line about the product under the picture (AD_BLURBS in data.js; the title stays inside) */}
+        {blurb && <span className="film-foot">{blurb}</span>}
       </button>
     </li>
   )
