@@ -147,7 +147,10 @@ function BriefForm({ live, shape, looking }) {
 // a REC light with a running timecode, and a soft pool of amber light that follows the pointer.
 const pad2 = (n) => String(n).padStart(2, '0')
 const FX_A = ['b02', 'e03', 's04', 'b06', 'e05', 's09', 'b13', 's01', 'e01', 'b08', 's11'], FX_B = ['s06', 'e06', 'b04', 's12', 'e02', 'b10', 's03', 'b01', 'e04', 's08', 'b12']
-function ContactFx() {
+const still = (n) => ({ src: `/video/real/${n}.jpg`, alt: `${{ b: 'Barbarik', s: 'Snow Gate', e: 'The Broken Wheel' }[n[0]] || 'Film'}, short film by Last Frame Studio` })
+// `frames`: the page's own pictures for the two strips, { src, alt } each (the /ads page passes stills from the ads; an
+// empty list while they load); none = our short films' stills
+function ContactFx({ frames }) {
   const ref = useRef(null), tc = useRef(null)
   useEffect(() => {
     const el = ref.current, host = el.parentElement
@@ -159,15 +162,18 @@ function ContactFx() {
     const id = setInterval(() => { if (!on || !tc.current) return; f += 3; const s = Math.floor(f / 24); tc.current.textContent = `${pad2(Math.floor(s / 3600) % 100)}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}:${pad2(f % 24)}` }, 125)
     return () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerleave', leave); io.disconnect(); clearInterval(id) }
   }, [])
+  const odd = frames?.filter((_, i) => i % 2) // the ads' stills alternate between the two strips
+  const lists = frames ? [frames.filter((_, i) => !(i % 2)), odd.length ? odd : frames] : [FX_A.map(still), FX_B.map(still)]
   return (
     <div className="mk-fx" ref={ref} aria-hidden="true">
       <span className="fx-pool"></span>
       {/* 2026-12-05 ("pta nhi chl rha hai kya creativity hai"): the quiet viewfinder marks were too faint to read as an idea. Now two
           strips of real film run across the top and bottom of the section, our own frames in them, moving in opposite directions. */}
-      {[['top', FX_A], ['bot', FX_B]].map(([k, list]) => (
+      {[['top', lists[0]], ['bot', lists[1]]].map(([k, list]) => (
         <div className={`fx-strip fx-${k}`} key={k}>
           <div className="fx-run">
-            {[0, 1, 2, 3].map((r) => list.map((n) => <span className="fx-fr" key={r + n}><img src={`/video/real/${n}.jpg`} alt={`${{ b: 'Barbarik', s: 'Snow Gate', e: 'The Broken Wheel' }[n[0]] || 'Film'}, short film by Last Frame Studio`} loading="lazy" decoding="async" /></span>))}
+            {/* the run is two identical halves (the animation slides it half-way, then starts over), each of 20+ frames so it fills the widest strip */}
+            {list.length > 0 && Array.from({ length: 2 * Math.ceil(20 / list.length) }, (_, r) => list.map((f, i) => <span className="fx-fr" key={`${r}-${i}`}><img src={f.src} alt={f.alt} loading="lazy" decoding="async" /></span>))}
           </div>
         </div>
       ))}
@@ -176,7 +182,7 @@ function ContactFx() {
   )
 }
 
-export default function Contact({ looking = LOOKING }) {
+export default function Contact({ looking = LOOKING, frames }) {
   const root = useRef(null), glassHost = useRef(null), region = useRef(null), glass = useRef(null), ptr = useRef({ x: 0, y: 0, in: false })
   const [live, setLive] = useState(false) // on screen: the strip runs, clips play, the clapper claps
   const [idx, setIdx] = useState(0)
@@ -214,7 +220,7 @@ export default function Contact({ looking = LOOKING }) {
       <div className="mk" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); ptr.current = { x: e.clientX - r.left, y: e.clientY - r.top, in: true } }} onPointerLeave={() => { ptr.current = { ...ptr.current, in: false } }}>
         <span className="mk-bg" aria-hidden="true"></span>
         <div className="sg" ref={glassHost} aria-hidden="true"></div>
-        <ContactFx />
+        <ContactFx frames={frames} />
         <div className="gut rail rb-ui">
           <div className="rb-left">
             {/* rewritten 2026-11-26 ("thoda behtar tareeke se likho"): a label, the ask, one line on what happens next, and the direct lines */}

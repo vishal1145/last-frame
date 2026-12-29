@@ -65,6 +65,7 @@ export function useWorkFilms(category = '') {
         tc: v.duration || '',
         poster: v.poster,
         width: v.width, height: v.height, // the film's shape, so the player can take exactly that shape
+        frames: v.frames || [], // stills along the film (the ads page runs them through the contact section's film strips)
         clip: v.clip,
         full: null, // the full film comes from the server stream on click; no single-file fallback here
         durationSeconds: v.durationSeconds,

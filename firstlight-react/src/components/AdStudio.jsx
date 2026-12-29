@@ -70,6 +70,8 @@ export default function AdStudio() {
   const [attempt, setAttempt] = useState(0) // +1 = ask the server for the stream again (the player's retry)
   const stream = usePlayback(open?.id, attempt)
   // a click on a card opens the film in the lightbox and counts as one film_play (GA and Mixpanel)
+  // the contact section's film strips carry the ads' own stills (a film's poster until the worker has made its stills)
+  const frames = films?.flatMap((f) => (f.frames.length ? f.frames : [f.poster]).map((src) => ({ src, alt: `${f.title}, ad film by Last Frame Studio` }))) || []
   const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind }) }
   return (
     <>
@@ -92,7 +94,7 @@ export default function AdStudio() {
           </div>
         </section>
 
-        <Contact />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
+        <Contact frames={frames} />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
       </main>
       <Lightbox bare item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
     </>
