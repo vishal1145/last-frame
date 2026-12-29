@@ -64,6 +64,7 @@ export function useWorkFilms(category = '') {
         meta: v.duration ? `2026 · ${v.duration}` : '2026',
         tc: v.duration || '',
         poster: v.poster,
+        width: v.width, height: v.height, // the film's shape, so the player can take exactly that shape
         clip: v.clip,
         full: null, // the full film comes from the server stream on click; no single-file fallback here
         durationSeconds: v.durationSeconds,
@@ -77,28 +78,51 @@ export function useWorkFilms(category = '') {
 }
 
 // LLD step 2, "press play": asks the server where the film's stream is. Resolves to { manifestUrl, … } or null.
-// Asked once per film per page view; a film that could not be started is not asked for again.
+// Asked once per film per page view; a film that could not be started (slow line, server down) can be asked again.
 const started = new Map()
 export const startPlayback = (id) => {
   if (!started.has(id)) {
-    started.set(id, fetch(`${API}/api/videos/${id}/playback`, { method: 'POST', signal: AbortSignal.timeout(6000) })
+    started.set(id, fetch(`${API}/api/videos/${id}/playback`, { method: 'POST', signal: AbortSignal.timeout(15000) })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d) => d.playback)
-      .catch(() => null))
+      .catch(() => { started.delete(id); return null }))
   }
   return started.get(id)
 }
 
-// The stream of one server film for a player: its address once the server has answered "press play", null before that,
-// when the film cannot be streamed, and for films that are not on the server (no id).
-export function usePlayback(id) {
+// Warms the browser's cache with the start of a film's stream while its card is in view: the playlists, the first picture
+// and the first piece at the smallest size (where the player begins, video.js). Opened later, the player then starts at
+// once instead of waiting on the line. Once per film per page view; a failed warm-up is forgotten so a later look tries
+// again, and the player itself never depends on it.
+const warmed = new Set()
+export const warmPlayback = (id) => {
+  if (!id || warmed.has(id)) return
+  warmed.add(id)
+  const text = (u) => fetch(u).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+  const lines = (m3u8) => m3u8.split('\n').map((l) => l.trim())
+  startPlayback(id).then(async (pb) => {
+    if (!pb?.manifestUrl) throw new Error('no stream')
+    const master = lines(await text(pb.manifestUrl))
+    const variants = master.flatMap((l, i) => { const m = /^#EXT-X-STREAM-INF:.*BANDWIDTH=(\d+)/.exec(l); return m ? [{ bw: +m[1], uri: master[i + 1] }] : [] })
+    const smallest = new URL(variants.sort((a, b) => a.bw - b.bw)[0].uri, pb.manifestUrl)
+    const list = lines(await text(smallest))
+    const init = list.map((l) => /^#EXT-X-MAP:URI="([^"]+)"/.exec(l)?.[1]).find(Boolean)
+    const first = list.find((l) => l && !l.startsWith('#'))
+    await Promise.all([init, first].filter(Boolean).map((u) => fetch(new URL(u, smallest))))
+  }).catch(() => warmed.delete(id))
+}
+
+// The stream of one server film for a player: its address once the server has answered "press play", null before that
+// and for films that are not on the server (no id), false when the server could not be asked (the player offers a retry:
+// a new `attempt` asks again).
+export function usePlayback(id, attempt = 0) {
   const [url, setUrl] = useState(null)
   useEffect(() => {
     setUrl(null)
     if (!id) return
     let live = true
-    startPlayback(id).then((pb) => { if (live) setUrl(pb?.manifestUrl || null) })
+    startPlayback(id).then((pb) => { if (live) setUrl(pb?.manifestUrl || false) })
     return () => { live = false }
-  }, [id])
+  }, [id, attempt])
   return url
 }

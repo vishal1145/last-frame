@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Nav from './Nav.jsx'
 import Contact, { LOOKING } from './Contact.jsx'
 import Lightbox from './Lightbox.jsx'
-import { useWorkFilms, usePlayback } from '../api.js'
-import { isTouch, usePlayWhenVisible } from '../video.js'
+import { useWorkFilms, usePlayback, warmPlayback } from '../api.js'
+import { isTouch, usePlayWhenVisible, warmPlayer } from '../video.js'
 import { useReveal } from '../reveal.js'
 import { track, watchSections } from '../analytics.js'
 import '../ad-studio.css'
@@ -38,10 +38,13 @@ function useLoop() {
 // One film: poster, loop, slate number, progress line, title and running time
 function AdCard({ film, index, onPlay }) {
   const { vid, progress, roll, rewind, videoProps } = useLoop()
-  usePlayWhenVisible(vid, isTouch)
+  // a film in view (and a hovered one) is fetched ahead, so a click plays it at once
+  const warm = useCallback(() => { warmPlayback(film.id); warmPlayer() }, [film.id])
+  const preview = () => { roll(); warm() }
+  usePlayWhenVisible(vid, isTouch, warm)
   return (
     <li className="film-card" style={{ '--i': index }}>
-      <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={roll} onMouseLeave={rewind} onFocus={roll} onBlur={rewind}
+      <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
               aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}, ${film.tc}`}>
         <span className="film-art">
           <img src={film.poster} alt="" loading="lazy" decoding="async" />
@@ -64,7 +67,8 @@ export default function AdStudio() {
   useEffect(() => watchSections(), []) // analytics: section_view for the films and the contact section
   const films = useWorkFilms(CATEGORY) // null until the server answers
   const [open, setOpen] = useState(null) // the film playing in the lightbox
-  const stream = usePlayback(open?.id)
+  const [attempt, setAttempt] = useState(0) // +1 = ask the server for the stream again (the player's retry)
+  const stream = usePlayback(open?.id, attempt)
   // a click on a card opens the film in the lightbox and counts as one film_play (GA and Mixpanel)
   const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind }) }
   return (
@@ -90,7 +94,7 @@ export default function AdStudio() {
 
         <Contact looking={['Ad film', ...LOOKING]} />{/* "Got a product? let's make it a film.", with the footer; an "Ad film" chip first on this page */}
       </main>
-      <Lightbox item={open && { title: open.title, sub: `${open.kind} · ${open.tc}`, poster: open.poster, stream }} onClose={() => setOpen(null)} />
+      <Lightbox bare item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
     </>
   )
 }
