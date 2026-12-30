@@ -125,10 +125,10 @@ export const CONCEPT_FILMS = ['Fragrance Film', 'Nivara Cream', 'Chatak Bites', 
 // 2026-12-29 (user, reference card): one line about each product under its card on /ads, keyed by the film's title in the admin.
 // The catalog API carries no description, so the line lives here (a short paragraph under the card); a film without one shows nothing there.
 export const AD_BLURBS = {
-  'Fragrance Film': 'Perfume concept film: an evening, a memory, and one question — will he remember our first touch?',
-  'Nivara Cream': 'Skincare concept film: a fingertip sinks into the cream, shot close enough to feel the texture.',
-  'Chatak Bites': 'Snack concept film for a masala chips brand: the crackle of the bag and the reach for one more.',
-  'Anyra Slushie': 'Body-wash concept film: strawberry pink, foam, and a grin under the shower.',
+  'Fragrance Film': 'An evening, a memory, and one question — will he remember?',
+  'Nivara Cream': 'A fingertip sinks into the cream, close enough to feel.',
+  'Chatak Bites': 'The crackle of the bag, and the reach for one more.',
+  'Anyra Slushie': 'Strawberry pink, foam, and a grin under the shower.',
 }
 
 // six visual tiles — title + tag only, the picture does the talking

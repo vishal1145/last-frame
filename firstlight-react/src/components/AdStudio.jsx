@@ -72,16 +72,16 @@ function AdCard({ film, index, onPlay }) {
           <img src={film.poster} alt={`${film.title} — ad film by Last Frame Studio`} loading="lazy" decoding="async" />
           <video {...videoProps} src={film.clip} />
           <span className="film-play" aria-hidden="true"><PlayGlyph /></span>
-          <span className="film-cta" aria-hidden="true">Watch ↗</span>{/* 2026-12-29 (user): the "Open link ↗" chip of the reference card, on hover */}
+          <span className="film-cta" aria-hidden="true"><span className="film-cta-label">Watch</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>{/* 2026-12-29 (user): the "Open link ↗" chip of the reference card; 2026-12-30: the arrow is always there, "Watch" unfolds on hover */}
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
-          {/* 2026-12-29 (user): the caption sits inside the picture, along its bottom edge, and shows on hover (always on touch screens) */}
-          <span className="film-meta">
-            {concept && <span className="film-tag">Concept film</span>}
-            <b className="film-title">{film.title}</b>
-          </span>
         </span>
-        {/* 2026-12-29 (user, reference card): one line about the product under the picture (AD_BLURBS in data.js; the title stays inside) */}
+        {/* 2026-12-29 (user, reference card): one line about the product under the picture (AD_BLURBS in data.js) */}
         {blurb && <span className="film-foot">{blurb}</span>}
+        {/* 2026-12-30 (user, reference card): the concept tag and the title are small chips under the paragraph, like the "Guides · Blender" chips */}
+        <span className="film-chips">
+          {concept && <span className="film-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Concept film</span>}
+          <span className="film-tag">{film.title}</span>
+        </span>
       </button>
     </li>
   )
