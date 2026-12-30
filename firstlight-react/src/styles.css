@@ -45,11 +45,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* floats transparent over the hero film; turns to paper once you scroll past the hero */
 .nav-wrap{position:fixed;top:0;left:0;right:0;z-index:940;background:transparent;border-bottom:1px solid transparent;
   transition:background .35s,box-shadow .35s,border-color .35s}
-.nav-wrap .brand .lg{height:38px;width:auto;display:block}
-.nav-wrap .brand .lg-dark{display:none} /* light wordmark over the hero film, dark one once the nav turns to paper */
+/* 2026-12-30 (user: "use this logo and match detail to detail"): the LF STUDIO lockup (Logo.jsx). --lf is the monogram's height and
+   everything scales from it: the gap, STUDIO's size (cap height ≈ .39 of the monogram, as in the reference) and its tracking. The
+   word takes the surrounding colour (the nav's --nav-fg, the footer's ink); the monogram keeps the logo's own champagne gold.
+   2026-12-30 (user: "logo match details to details design except color", the gold LF): hollow letters as 30-unit strokes (Logo.jsx);
+   the strokes and the two fold fills take the colour, the centre lines a lighter mix of it. */
+/* 2026-12-30 (user: "studio should be 36 pix", then "studio ko chhota kar do" when its caps stood as tall as the mark): the monogram is
+   36px tall and STUDIO is set at 36px (Figtree's caps are .739 em, so they stand ~27px), centred on a 36px line so the lockup and the nav
+   row stay 36px tall. On phones both come down to 20px so the logo and the nav's three buttons still fit a 360px screen */
+.lf-logo{--lf:36px;--lf-word:var(--lf);--lf-gold:var(--amber);display:inline-flex;align-items:center;gap:calc(var(--lf) * .28);color:inherit;text-decoration:none}
+.lf-logo svg{height:var(--lf);width:auto;display:block;flex:none}
+.lf-logo svg path{stroke:var(--lf-gold)}
+.lf-logo svg .lf-fill{fill:var(--lf-gold);stroke:none}
+.lf-logo svg .lf-hi{stroke:color-mix(in srgb,var(--lf-gold) 70%,#fff)} /* the lighter line down the middle of every wall, as in the reference */
+/* reference: cap height .41 of the monogram (Figtree's caps are .7 em → .58 em), STUDIO 5.3 cap heights wide → .06em tracking */
+.lf-logo .lf-word{font:700 var(--lf-word)/var(--lf) var(--body);letter-spacing:.06em;display:block}
+.nav-wrap .brand{color:var(--nav-fg)}
+.cred-brand .lf-logo{color:var(--ink)} /* 2026-12-30 (user): the footer logo the same size as the nav's (both --lf: 40px, 34px on phones) */
+@media(max-width:600px){.lf-logo{--lf:20px}nav{gap:10px}}
+@media(max-width:400px){.nav-actions{gap:6px}}
+/* 2026-12-30 (user: "color not match our site"): the monogram is in the site's own amber, not the sheet's champagne gold */
 .nav-wrap.scrolled{background:rgba(15,14,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:rgba(242,241,236,.1)}
 .nav-wrap.past{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--line);box-shadow:0 8px 24px -18px rgba(25,26,22,.4)}
-.nav-wrap.past .brand .lg-light{display:none}.nav-wrap.past .brand .lg-dark{display:block}
 html{scroll-padding-top:72px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .brand{display:flex;align-items:center;text-decoration:none}
@@ -65,13 +82,18 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;paddi
    (hero-motion.css sets it to ink over a light hero too, next to the rules that swap the logo) */
 .nav-wrap{--nav-fg:var(--paper)}
 .nav-wrap.past{--nav-fg:var(--ink)}
-/* "Ad Studio": a frosted-glass pill with a 1px gradient edge that starts set-tape amber, a clapperboard and the display face,
-   so it reads as the door to the studio rather than a second WhatsApp button. Hover lifts it, glows amber and runs a sheen across */
-.nav-pill{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px 0 14px;border-radius:99px;overflow:hidden;
+/* "Ad Studio": a frosted-glass pill with a 1px gradient edge that starts set-tape amber and a clapperboard, so it reads as the door
+   to the studio rather than a second WhatsApp button. Hover lifts it, glows amber and runs a sheen across.
+   2026-12-30 (user: "use same size which is in whatsapp"): its text and icon are the WhatsApp button's — Figtree 600 13.5px, 20px icon
+   (it was the display face at 15.5px in caps, which read a size bigger) */
+.nav-pill{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px 0 12px;border-radius:99px;overflow:hidden;
   color:var(--nav-fg);background:color-mix(in srgb,var(--nav-fg) 7%,transparent);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
-  text-decoration:none;font-family:var(--disp);font-size:17px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:1;white-space:nowrap;
+  text-decoration:none;font-family:var(--body);font-size:13.5px;font-weight:600;letter-spacing:.01em;line-height:1;white-space:nowrap;
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nav-fg) 22%,transparent);transition:transform .25s,box-shadow .25s,background .25s,color .25s}
-.nav-pill svg{width:17px;height:17px;flex:0 0 auto;color:var(--amber)}
+.nav-pill svg{width:20px;height:20px;flex:0 0 auto;color:var(--amber)}
+/* 2026-12-30 (user: "reduce size of button"): the three nav controls one size smaller, all 36px tall (42 before) */
+.nav-actions .wa-btn{height:36px;padding:0 15px 0 12px;gap:8px;font-size:13.5px}
+.nav-actions .wa-btn svg{width:20px;height:20px}
 /* the gradient edge: a ring masked out of a padding box, so it follows the pill's curve */
 .nav-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(120deg,var(--amber) 0%,color-mix(in srgb,var(--nav-fg) 55%,transparent) 45%,color-mix(in srgb,var(--nav-fg) 25%,transparent) 100%);
@@ -85,7 +107,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;paddi
 .nav-pill:hover::after{transform:translateX(110%)}
 .nav-pill[aria-current]{background:color-mix(in srgb,var(--nav-fg) 12%,transparent)} /* on the Ad Studio page itself: shown as pressed */
 .nav-pill:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px;border-radius:99px}
-@media(max-width:520px){.nav-pill{padding:0 14px 0 12px;font-size:15.5px;gap:7px}}
+@media(max-width:520px){.nav-pill{padding:0 14px 0 12px;gap:7px}}
 .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer;border:none;font-family:var(--body); /* <button> does not inherit the page font */
   font-weight:600;font-size:15px;padding:13px 24px;border-radius:4px;position:relative;
   transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
@@ -319,7 +341,7 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 
 /* ================= 09:00 — WORK (video grid) ================= */
 /* scroll-pinned reel: heading scrolls away, the reel sticks under the nav and steps through the films (55vh of scroll each) */
-#work{position:relative;background:var(--paper);border-block:1px solid var(--line);padding-block:92px 100px}
+#work{position:relative;background:var(--paper);border-top:1px solid var(--line);padding-block:92px 100px} /* 2026-12-30 (user): no line under it, before the clients section */
 /* the track is the sticky element's container; sticky is clamped to the container's CONTENT box, so the
    scroll distance has to be real content: an empty spacer (55vh per film), not padding */
 .reel-space{height:calc(var(--n,6) * 80vh)} /* scroll distance per film: longer = each film stays open longer */
@@ -549,7 +571,7 @@ footer.wrapfoot{position:relative}
   background:repeating-linear-gradient(90deg,transparent 0 12px,var(--paper) 12px 26px,transparent 26px 38px)}
 .cred{display:flex;justify-content:space-between;gap:34px 48px;flex-wrap:wrap;align-items:flex-start;margin-top:44px}
 .cred-lead{max-width:360px}
-.cred-brand{margin:0}.cred-brand img{display:block;height:38px;width:auto} /* same size as the nav logo */
+.cred-brand{margin:0}
 /* end credits: role in mono on top, names beneath; amber arrow slides in on hover like the work index */
 .credits{display:flex;gap:clamp(28px,5vw,72px);flex-wrap:wrap;margin:0}
 .credits dt{font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
@@ -564,7 +586,7 @@ footer.wrapfoot{position:relative}
   flex-wrap:wrap;align-items:center;font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--ink-2)}
 /* the horizon: giant wordmark on the page's bottom edge; the film plays INSIDE the letters (first light through the type).
    An inline SVG draws the word as <text>; the same text is a clipPath on a <foreignObject> that holds the video. */
-.horizon{position:relative;width:100%;margin-top:36px;aspect-ratio:5.42;overflow:hidden}
+.horizon{position:relative;width:100%;margin-top:101px;aspect-ratio:5.42;overflow:hidden} /* 2026-12-30: 101 = the 64 that stood over the removed rule + the rule + the 36 under it, so the wordmark did not move */
 .horizon .giant-wrap{position:absolute;left:0;bottom:-2.7%;width:100%;height:100%} /* baseline flush with the page edge */
 .horizon .giant-svg{display:block;width:100%;height:100%;overflow:visible}
 .horizon .giant-svg text{font-family:var(--disp);font-weight:800;font-size:194px;letter-spacing:4px} /* sized so the wordmark spans the full 1000-unit box, edge to edge of the page margins */
@@ -1275,7 +1297,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 .mk-reach span{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#8F8C80}
 .mk-reach span svg{width:15px;height:15px;flex:none;color:#F2F1EC} /* icon before the label: email in white */
 .mk-reach li:nth-child(2) span svg{color:#25D366} /* WhatsApp in its own green */
-.mk-reach a{color:#F2F1EC;text-decoration:none;font-size:17px;font-weight:500;text-shadow:0 1px 14px rgba(0,0,0,.8);transition:color .2s}
+.mk-reach a{color:#F2F1EC;text-decoration:none;font-size:13.5px;font-weight:600;text-shadow:0 1px 14px rgba(0,0,0,.8);transition:color .2s}
 .mk-reach a:hover{color:var(--amber)}
 .rb-space{display:none}
 .rb-pick{margin-top:22px}
@@ -1460,7 +1482,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 
 /* ---- direct lines as two pills ("its not looking good" x2): WhatsApp is the same green button as the nav, email its outlined twin ---- */
 .mk-reach{gap:10px;margin-top:26px;align-items:center}
-.mk-reach li{position:relative;flex-direction:row;align-items:center;gap:8px;padding:9px 18px 9px 14px;border:0;border-radius:99px;color:#F2F1EC;
+.mk-reach li{position:relative;flex-direction:row;align-items:center;gap:8px;height:36px;padding:0 15px 0 12px;border:0;border-radius:99px;color:#F2F1EC; /* 2026-12-30 (user): the WhatsApp pill the same 36px as every other; its email twin matches */
   box-shadow:inset 0 0 0 1.5px rgba(242,241,236,.6);background:rgba(12,11,9,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   transition:transform .3s cubic-bezier(.16,1,.3,1),background-color .2s,color .2s,box-shadow .3s}
 .mk-reach li:hover,.mk-reach li:focus-within{transform:translateY(-2px);background:#F2F1EC;color:#191A16;box-shadow:inset 0 0 0 1.5px #F2F1EC,0 14px 24px -12px rgba(242,241,236,.5)}
@@ -1562,14 +1584,13 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 .tm-face::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.11) 48%,transparent 60%);
   translate:calc(var(--mx) * 60% - 10%) 0;mix-blend-mode:screen}
 .tm-name{position:relative}
-.tm-mate::after{content:"";display:block;width:0;height:3px;margin:16px auto 0;background:var(--amber);transition:width .7s cubic-bezier(.2,.75,.25,1)}
-.tm-mate:hover::after,.tm-mate:focus-visible::after{width:64px}
+/* (the amber bar that grew under a hovered crew member is gone; user 2026-12-30: "remove these line team section") */
 @media(max-width:860px){.tm-marq{top:4%}}
 @media(prefers-reduced-motion:reduce){.tm-marq span,.tm-streak{animation:none!important}.tm-orb{transform:none}}
 
 /* ---- contact on the light page (2026-12-05, user: "eska bhi background white kar do jaise sbhi ka hai") ----
    Paper instead of black: the glass wall is off, type goes to ink, the brief card and its fields turn light. Delete this block to get the dark one back. */
-.mk{background:var(--paper);color:var(--ink);border-top:1px solid var(--line)}
+.mk{background:var(--paper);color:var(--ink);border-top:0} /* 2026-12-30 (user: "remove border"): no hairline between the crew and the contact section */
 .mk .mk-bg{background:radial-gradient(40% 54% at 22% 60%,rgba(232,160,19,.16),transparent 70%)}
 .mk .sg{display:none}
 .mk .sec-h{color:var(--ink);text-shadow:none}
@@ -1619,7 +1640,7 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.fx-iris,.fx-iris g,.fx-barrel,.fx-rec b{animation:none}.fx-pool{transition:none}}
 
 /* contact: film strips top and bottom (replaces the faint viewfinder marks) */
-.mk{padding-block:var(--sec-gap)} /* 2026-12-29: film strips removed — section now uses the same rhythm as every other section */
+.mk{padding-block:72px} /* 2026-12-29: film strips removed; 2026-12-30 (user: "padding reduce a little, same at the bottom"): 72px both, was 92 */
 .fx-strip{position:absolute;left:-6%;width:112%;height:112px;background:#131310;box-shadow:0 18px 30px -18px rgba(25,26,22,.55);overflow:hidden}
 .fx-top{top:-14px;rotate:-1.6deg}
 .fx-bot{bottom:-14px;rotate:-1.6deg}
@@ -1631,7 +1652,7 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 .fx-fr{flex:none;height:100%;aspect-ratio:16/9;border-radius:3px;overflow:hidden;background:#2A2B25}
 .fx-fr img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}
 .fx-rec{left:28px;top:138px;color:rgba(25,26,22,.6)}
-@media(max-width:700px){.mk{padding-block:var(--sec-gap)}.fx-strip{height:84px}.fx-run{padding-block:17px}.fx-strip::before,.fx-strip::after{height:7px}.fx-strip::before{top:5px}.fx-strip::after{bottom:5px}.fx-rec{top:100px;left:18px}}
+@media(max-width:700px){.mk{padding-block:56px}.fx-strip{height:84px}.fx-run{padding-block:17px}.fx-strip::before,.fx-strip::after{height:7px}.fx-strip::before{top:5px}.fx-strip::after{bottom:5px}.fx-rec{top:100px;left:18px}}
 @media(prefers-reduced-motion:reduce){.fx-run{animation:none}}
 
 /* ---- one gap between sections (2026-12-05, user: "jitna gap hai deliver se hero section me utna gap sbhi section me") ----
@@ -1651,15 +1672,9 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 /* crew photos stay in colour (user, 2026-12-07: "image black and white kyu lag rha hai") */
 .tm-face img{filter:none}
 
-/* phoenix emblem logo (user, 2026-12-07): taller than the old wordmark */
-.nav-wrap .brand .lg{height:66px}
-.cred-brand img{height:66px}
-@media(max-width:600px){.nav-wrap .brand .lg{height:52px}}
-
 /* crew portraits: cut-outs on a warm studio backdrop, so they sit in the light instead of on flat black */
 .tm-face{background:radial-gradient(circle at 50% 34%,#8A5E14 0%,#4A3310 34%,#1D160C 68%,#0E0D0B 100%)}
 .tm-face img{filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
-@media(max-width:600px){.cred-brand img{height:52px}}
 
 /* crew portraits stand in a place: an out-of-focus studio at night (window, shelves, practical lamps) */
 .tm-face{background:#17110b url(/team/backdrop.jpg) center/cover}
@@ -1720,17 +1735,16 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 
 /* 2026-12-09: WhatsApp buttons with their own pre-typed message (Nav.jsx WA_MSG). .wa-pill is the green button used under the films
    ("Want a film like this?") and under the brief form once it is sent. */
-.wa-pill{display:inline-flex;align-items:center;gap:11px;min-height:54px;padding:0 28px 0 22px;border-radius:99px;background:#25D366;color:#0B2E16;font-family:var(--body);font-weight:600;font-size:17px;line-height:1;text-decoration:none;white-space:nowrap;
+/* 2026-12-30 (user: "same size use every whatsapp button"): every WhatsApp button is the nav's size — 36px tall, 13.5px bold, 20px icon */
+.wa-pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 15px 0 12px;border-radius:99px;background:#25D366;color:#0B2E16;font-family:var(--body);font-weight:700;font-size:13.5px;line-height:1;text-decoration:none;white-space:nowrap;
   box-shadow:0 14px 30px -14px rgba(37,211,102,.9);transition:background .25s,transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
-.wa-pill svg{width:24px;height:24px;flex:0 0 auto}
+.wa-pill svg{width:20px;height:20px;flex:0 0 auto}
 .wa-pill:hover{background:#2EE673;transform:translateY(-2px);box-shadow:0 18px 34px -14px rgba(37,211,102,1)}
 .wa-pill:focus-visible{outline:3px solid var(--amber-deep);outline-offset:4px}
 .work-cta{display:flex;justify-content:center;margin-top:44px}
 @media(max-width:900px){.work-cta{margin-top:32px}}
 .bform .ok-box{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px}
 .bform .ok-box .ok-msg,.mk .bform .ok-box .ok-msg{margin:0;font-family:var(--body);font-size:17px;font-weight:600;letter-spacing:0;text-transform:none}
-.bform .ok-box .wa-pill{min-height:46px;font-size:15.5px;padding:0 22px 0 16px}
-.bform .ok-box .wa-pill svg{width:21px;height:21px}
 
 /* 2026-12-09: "Watch the full film →" on a film card (data.js YT): opens YouTube in a new tab.
    2026-12-22 (manager): title and button share one line, button right after the title, button made thinner. */
@@ -1745,8 +1759,9 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 .frame.open .fwatch{pointer-events:auto}
 @media(max-width:900px){.frame .fwatch{pointer-events:auto;min-height:38px;font-size:14px}.frame .fmeta{gap:10px}}
 
-/* 2026-12-09 (manager's list, 8 + 9): less air under the crew; footer: division line + the studio's own social icons */
-#team{padding-bottom:clamp(20px,2.6vw,36px)}
+/* 2026-12-09 (manager's list, 8 + 9): less air under the crew; footer: division line + the studio's own social icons.
+   2026-12-30 (user: "add more space same as top"): the air under the crew is the same as over the heading again — --sec-gap (92px, 72 on phones) */
+#team{padding-bottom:var(--sec-gap)}
 .cred-div{margin:8px 0 0;font-family:var(--body);font-size:15.5px;color:var(--ink);opacity:.78}
 /* 2026-12-29 (user): two stacked columns on the right — links, and address/phone/email with socials under. Both columns share one type
    size, weight, colour and row rhythm, so "Contact us" sits level with "Delhi NCR", Terms with the phone, Privacy with the email.
@@ -1765,11 +1780,9 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 /* 2026-12-29 (user): both columns in the same muted ink as the "a division of AlgoFolks" line (.cred-div); full ink on hover */
 .cred-links a,.cred-contact-col>span,.cred-contact-col>a{opacity:.78}
 .cred-links a:hover,.cred-contact-col>a:hover{opacity:1}
-.cred-contact-col .cred-soc{justify-content:flex-start;margin:4px 0 0}
-/* 2026-12-29 (user, "give full"): the divider above the wordmark runs edge to edge of the screen, not just the content rail (same
-   full-bleed as .mstage). 100vw counts the scrollbar, so #root clips the few px that would poke out under it — clip, not hidden, so it
-   makes no scroll container and sticky/vertical scrolling are untouched. */
-.foot-rule{height:1px;background:var(--line);width:100vw;margin:30px 0 0 calc(50% - 50vw)}
+/* 2026-12-29 (user, "give full"): full-bleed pieces (.mstage; the footer rule, removed 2026-12-30) use 100vw, which counts the scrollbar,
+   so #root clips the few px that would poke out under it — clip, not hidden, so it makes no scroll container and sticky/vertical
+   scrolling are untouched. */
 #root{overflow-x:clip}
 @media(max-width:800px){.cred{grid-template-columns:1fr 1fr}.cred-lead{grid-column:1/-1}} /* tablet: logo block on top, the two columns side by side */
 @media(max-width:560px){.cred{grid-template-columns:1fr;gap:26px}.cred-contact-col{justify-self:start}} /* phone: everything in one column, flush left */
@@ -1819,3 +1832,126 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
    there, so the button reads as the same flat green as the others. Fill, text and size are unchanged. */
 #call .vf-wa{box-shadow:0 10px 20px -16px rgba(37,211,102,.45)}
 #call .vf-wa:hover{box-shadow:0 12px 22px -14px rgba(37,211,102,.6)}
+
+/* ================= 2026-12-30: the nav's sun / moon button (Nav.jsx) ================= */
+/* the same frosted glass as the Ad Studio pill, round; in dark mode it shows the sun (press for light), in light mode the moon */
+.theme-btn{position:relative;flex:0 0 auto;width:36px;height:36px;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+  color:var(--nav-fg);background:color-mix(in srgb,var(--nav-fg) 7%,transparent);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nav-fg) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--nav-fg) 18%,transparent);
+  transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+.theme-btn svg{grid-area:1/1;width:17px;height:17px;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.theme-btn .sun{opacity:0;transform:rotate(-90deg) scale(.5)}             /* light page: the moon shows, the sun is tucked away */
+html[data-theme="dark"] .theme-btn .sun{opacity:1;transform:none}
+html[data-theme="dark"] .theme-btn .moon{opacity:0;transform:rotate(90deg) scale(.5)}
+.theme-btn:hover{transform:translateY(-2px);color:var(--amber);background:color-mix(in srgb,var(--nav-fg) 12%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nav-fg) 30%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--nav-fg) 24%,transparent),0 12px 26px -12px rgba(232,160,19,.7)}
+.theme-btn:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px;border-radius:50%}
+@media(max-width:520px){.nav-actions{gap:9px}.theme-btn{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.theme-btn,.theme-btn svg{transition:none}}
+
+/* ================= DARK THEME (2026-12-30, user: "poori website ko dark theme me change kr do… light mode jaise abhi hai waise rahe") =================
+   <html data-theme="dark"> is the default (set in each page's <head>, kept in localStorage lf-theme; the nav's sun/moon button flips it).
+   The light look above is untouched: this block re-maps the four paper/ink tokens and fixes the places that were drawn in literal
+   light colours. Same family as the admin console: night #131310, panels #1b1b17 / #22211c, hairlines in paper at 10–20%, amber as the
+   one hot accent. Delete the block (and the html attribute) to get the light-only site back. */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#131310;              /* the page: screening-room black (the hero's own) */
+  --ink:#F2F1EC;                /* type */
+  --ink-2:#A3A196;
+  --line:rgba(242,241,236,.12); /* hairlines */
+  --go:#5BB386;                 /* "confirmed" green, lifted so it reads on black */
+  --panel:#1B1B17;--panel-2:#22211C;
+  --on-amber:#191A16;           /* type on an amber fill never flips */
+}
+html[data-theme="dark"] ::selection{color:var(--on-amber)}
+html[data-theme="dark"] body::before{background:#0A0A08}
+html[data-theme="dark"] .grain{mix-blend-mode:screen;opacity:.035} /* multiply vanishes on black; screen gives the same soft grain */
+/* type on amber: the buttons, chips and marks that used ink on the amber fill keep the dark ink */
+html[data-theme="dark"] .btn-amber,html[data-theme="dark"] .rp-btn:hover,html[data-theme="dark"] .lb-close:hover,html[data-theme="dark"] .lb-play:hover,
+html[data-theme="dark"] .lb-retry:hover,html[data-theme="dark"] .chips li i,html[data-theme="dark"] h1 .tape{color:var(--on-amber)}
+html[data-theme="dark"] .tvplay i,html[data-theme="dark"] .vtile .vplay i::before,html[data-theme="dark"] .ad-play i{border-left-color:var(--on-amber)}
+html[data-theme="dark"] .bform option{background:var(--panel-2)}
+/* nav: over the hero its type is paper (the token flipped to black); once past the hero it is dark glass (not flat paper), and keeps the light logo */
+html[data-theme="dark"] .nav-wrap{--nav-fg:#F2F1EC}
+html[data-theme="dark"] .nav-wrap.past{background:rgba(19,19,16,.86);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
+  border-bottom-color:rgba(242,241,236,.1);box-shadow:0 8px 24px -18px rgba(0,0,0,.8)}
+/* work: the deck's shadows were ink-coloured (invisible on black) — black ones give the tuck-under its depth back */
+html[data-theme="dark"] .reel{box-shadow:0 30px 60px -28px rgba(0,0,0,.85)}
+html[data-theme="dark"] .frame{box-shadow:-8px 0 18px -10px rgba(0,0,0,.8),0 18px 36px -20px rgba(0,0,0,.7)}
+html[data-theme="dark"] .frame.open{box-shadow:-12px 0 24px -12px rgba(0,0,0,.85),12px 0 24px -12px rgba(0,0,0,.7),0 24px 40px -22px rgba(0,0,0,.8)}
+html[data-theme="dark"] .reel-mark{background:var(--panel-2)}
+/* clients: the globe's lines in paper. The client logos sit straight on the black (user: no white discs behind them): the waiting ones
+   are drawn as pale monochrome marks — the tones inverted, so a dark mark turns light and its detail stays — and the lit one is in
+   full colour with the amber glow, as on the light page. */
+html[data-theme="dark"] .net .orbit circle:first-child{stroke:rgba(242,241,236,.22)}
+html[data-theme="dark"] .net-line{stroke:rgba(140,176,210,.45)}
+html[data-theme="dark"] .globe-dots{stroke:#3B6A96}
+html[data-theme="dark"] .bubble img{filter:grayscale(1) invert(1) brightness(1.2);opacity:.72}
+html[data-theme="dark"] .bubble.on img{filter:drop-shadow(0 0 6px rgba(232,160,19,.95)) drop-shadow(0 0 22px rgba(232,160,19,.65));opacity:1}
+html[data-theme="dark"] .pcard-body small{color:var(--ink-2)}
+/* crew */
+html[data-theme="dark"] .tm-sub{color:#A9A69A}
+html[data-theme="dark"] .tm-bio{color:#B8B5A6}
+html[data-theme="dark"] .tm-marq{-webkit-text-stroke-color:rgba(242,241,236,.07)}
+html[data-theme="dark"] .tm-face{box-shadow:0 0 0 2px var(--amber),0 26px 44px -22px rgba(0,0,0,.75)}
+html[data-theme="dark"] #team::before{background:radial-gradient(38% 46% at calc(50% + var(--mx) * 18%) calc(46% + var(--my) * 14%),rgba(232,160,19,.16),transparent 70%)}
+/* contact: the brief card is a dark panel with a hairline, its fields dark glass; the two direct-line pills get a paper ring */
+html[data-theme="dark"] .mk-sub,html[data-theme="dark"] .mk-head .mk-sub{color:#B8B5A6}
+/* (the second pill is the green WhatsApp one — its own rules above stay; only the email pill is restyled) */
+html[data-theme="dark"] .mk-reach li:not(:nth-child(2)){box-shadow:inset 0 0 0 1.5px rgba(242,241,236,.6);background:rgba(255,255,255,.03)}
+html[data-theme="dark"] .mk-reach li:not(:nth-child(2)):hover,html[data-theme="dark"] .mk-reach li:not(:nth-child(2)):focus-within{box-shadow:inset 0 0 0 1.5px var(--ink),0 14px 24px -14px rgba(0,0,0,.8)}
+html[data-theme="dark"] .mk .bform{background:linear-gradient(160deg,rgba(255,255,255,.035),transparent 55%),var(--panel);
+  box-shadow:0 40px 70px -40px rgba(0,0,0,.9),inset 0 0 0 1px rgba(242,241,236,.1),inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-theme="dark"] .mk .bform .fld label,html[data-theme="dark"] .mk .bform .bf-lab{color:#B8B5A6}
+html[data-theme="dark"] .mk .bform input,html[data-theme="dark"] .mk .bform textarea,html[data-theme="dark"] .mk .bform select{border-color:rgba(242,241,236,.18);background-color:rgba(255,255,255,.04);color:var(--ink)}
+html[data-theme="dark"] .mk .bform input:focus,html[data-theme="dark"] .mk .bform textarea:focus,html[data-theme="dark"] .mk .bform select:focus{border-color:var(--amber)}
+html[data-theme="dark"] .mk .bform ::placeholder{color:#7D7B71}
+html[data-theme="dark"] .mk .bform .bf-chip span{border-color:rgba(242,241,236,.22);background:rgba(255,255,255,.04);color:#E4E1D5}
+html[data-theme="dark"] .mk .bform .bf-err{color:#F08A7A}
+html[data-theme="dark"] .mk .bform .fld [aria-invalid="true"]{border-color:#F08A7A;box-shadow:0 0 0 3px rgba(240,138,122,.18)}
+/* footer: the light logo (Footer.jsx renders both), a paper edge on the wordmark */
+html[data-theme="dark"] .horizon .giant-svg text.giant-edge{stroke:rgba(242,241,236,.25)}
+/* legal pages */
+html[data-theme="dark"] .legal p{color:#B8B5A6}
+
+/* ================= 2026-12-30 (user, "redesign this section and add label"): the credits ================= */
+/* The 6-3-3 grid stays. A hairline opens the block; each column has a mono label with a short amber dash (the call sheet's voice,
+   like the section slots); the address, phone and email carry a small amber icon; the rows sit on one 15.5px size. Both themes. */
+.cred{margin-top:64px;padding-top:0;gap:34px 40px} /* 2026-12-30 (user): no hairline over the credits; then "top and bottom same space": 64px above the credits (was 92+44) and 64px below them to the rule (was 30) */
+/* 2026-12-30 (user): labels bold and bigger, no amber dash ("yellow line hta do"); the rows under them smaller ("text size kam karo") */
+.cred-label{margin:0 0 14px;font:700 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.cred-links a,.cred-contact-col .cred-line{font-size:13.5px;font-weight:500;padding-block:6px}
+.cred-line{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.cred-line svg{width:14px;height:14px;flex:none;color:var(--amber)}
+/* 2026-12-30 (user, arrow in the screenshot): the social discs sit beside the WhatsApp button under the logo, not under the contact lines */
+.cred-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:22px}
+.cred-cta .cred-soc{margin:0;justify-content:flex-start}
+.cred-tag{margin-top:12px}
+.cred-div{margin-top:10px;font-size:14.5px}
+@media(max-width:560px){.cred{margin-top:48px;gap:30px}.horizon{margin-top:85px}.cred-label{margin-bottom:10px}}
+/* 2026-12-30 (user: "this section showing blank"): under the logo block, a WhatsApp button (a smaller .wa-pill), so the left column
+   stands as tall as the two beside it. (The services line that sat above it is gone; user: "remove this line") */
+.cred-lead{max-width:480px}
+.cred-lead .cred-wa{margin-top:0}
+/* (the -10px lift for the phoenix's thin wing tips went with the phoenix; the LF monogram's top is a flat line, on the label line) */
+
+/* ================= 2026-12-30: contact — the glass wall is back (dark theme) ================= */
+/* The user asked for the glass wall from the start ("mirror jaisa"): wallGlass.js draws it on the .sg canvas — a wall of dark glass
+   triangles that tip toward the pointer, flip in waves and catch a sheen of light. It was hidden on 2026-12-05 for the white page
+   (.mk .sg{display:none} above); the dark theme shows it again, the light theme keeps its paper. */
+html[data-theme="dark"] .mk .sg{display:block;filter:blur(3px);opacity:.78} /* 2026-12-30 (user: "background thoda dhundhla"): the wall is softened — blurred 3px and pulled back to 78 % */
+html[data-theme="dark"] .mk .sec-h{text-shadow:0 2px 24px rgba(0,0,0,.6)}
+
+/* ================= 2026-12-30: the nav's Ads link ================= */
+/* user: "border remove, icon should be same color which of Ads, and give underline" — the Ads pill is a plain link now: no edge, no glass,
+   no sheen or lift; the clapperboard takes the text's colour; "Ads" is underlined. Still 36px tall, so it lines up with the buttons. */
+.nav-pill,.nav-pill:hover,.nav-pill[aria-current]{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transform:none;padding:0 4px}
+.nav-pill::before,.nav-pill::after{display:none}
+.nav-pill svg{color:currentColor}
+.nav-pill span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.nav-pill:hover{color:var(--amber)}
+
+/* 2026-12-30 (user: "same space give in bottom", marking the 92px between the crew's socials and the contact wall): the air under the
+   form, down to the wall's lower edge, is that same --sec-gap (92px, 72 on phones); the wall's top padding stays 72 / 56 */
+.mk{padding-bottom:var(--sec-gap)}

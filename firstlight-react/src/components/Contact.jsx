@@ -187,6 +187,8 @@ export default function Contact({ looking = LOOKING }) {
     <section id="wrap-sec" ref={root}>
       <div className="mk" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); ptr.current = { x: e.clientX - r.left, y: e.clientY - r.top, in: true } }} onPointerLeave={() => { ptr.current = { ...ptr.current, in: false } }}>
         <span className="mk-bg" aria-hidden="true"></span>
+        {/* 2026-12-30: after bokeh, a projector beam, a tape, a contact sheet and a rack-focus still (all in git before this commit), the user
+            asked for the glass wall from the start ("mirror jaisa") back: the .sg canvas below (wallGlass.js) is shown again on the dark theme. */}
         <div className="sg" ref={glassHost} aria-hidden="true"></div>
         <div className="gut rail rb-ui">
           <div className="rb-left">

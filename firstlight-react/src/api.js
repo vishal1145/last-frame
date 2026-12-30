@@ -61,6 +61,8 @@ export function useWorkFilms(category = '') {
         title: v.title,
         kind: v.kind || 'Film',
         cat: v.category || '',
+        concept: !!v.concept, // the "Concept film" chip, ticked in the admin (2026-12-30; before: a title list in data.js)
+        blurb: v.description || '', // the one line under the card on /ads, written in the admin
         meta: v.duration ? `2026 · ${v.duration}` : '2026',
         tc: v.duration || '',
         poster: v.poster,

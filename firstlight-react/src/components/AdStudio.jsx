@@ -63,7 +63,10 @@ function AdCard({ film, index, onPlay }) {
   const warm = useCallback(() => { warmPlayback(film.id); warmPlayer() }, [film.id])
   const preview = () => { roll(); warm() }
   usePlayWhenVisible(vid, isTouch, warm)
-  const concept = CONCEPT_FILMS.includes(film.title), blurb = AD_BLURBS[film.title]
+  // 2026-12-30: a server film carries its own chip and line (set in the admin: "Concept film" and "Line"); the title lists in
+  // data.js only serve the built-in fallback films, shown when the server cannot be reached
+  const fromServer = film.id != null
+  const concept = fromServer ? film.concept : CONCEPT_FILMS.includes(film.title), blurb = fromServer ? film.blurb : AD_BLURBS[film.title]
   return (
     <li className="film-card" style={{ '--i': index }}>
       <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
@@ -75,7 +78,7 @@ function AdCard({ film, index, onPlay }) {
           <span className="film-cta" aria-hidden="true"><span className="film-cta-label">Watch</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>{/* 2026-12-29 (user): the "Open link ↗" chip of the reference card; 2026-12-30: the arrow is always there, "Watch" unfolds on hover */}
           <span className="bar" style={{ '--p': progress }} aria-hidden="true" />
         </span>
-        {/* 2026-12-29 (user, reference card): one line about the product under the picture (AD_BLURBS in data.js) */}
+        {/* 2026-12-29 (user, reference card): one line about the product under the picture; 2026-12-30: the admin's "Line" field */}
         {blurb && <span className="film-foot">{blurb}</span>}
         {/* 2026-12-30 (user, reference card): the concept tag and the title are small chips under the paragraph, like the "Guides · Blender" chips */}
         <span className="film-chips">

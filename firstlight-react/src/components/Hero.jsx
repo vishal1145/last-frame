@@ -64,9 +64,9 @@ const M = {}; { let a = 0; for (const k in T) { M[k] = [a, a + T[k]]; a += T[k] 
 // dekh liye hai". So the opening plays in full, as before, and only the repeat-visit skip stays: a browser that has seen the intro once
 // goes straight to the hero; ?intro=1 plays it again.
 const INTRO_KEY = 'lf-intro-seen'
-// read once, when the page loads (the effect below then marks the intro as seen)
-const introSeen0 = () => { try { if (new URLSearchParams(location.search).has('intro')) return false; return localStorage.getItem(INTRO_KEY) === '1' } catch { return false } }
-const INTRO_SEEN = !(typeof location !== 'undefined' && new URLSearchParams(location.search).has('hx_t')) && introSeen0()
+// 2026-12-30 (user: "jo intro start hota hai use hta do"): the opening no longer plays for anyone — every visit goes straight to the
+// settled hero (the repeat-visit path below). ?intro=1 still plays it, for a look at it; ?hx_t=<ms> still pins a frame of it.
+const INTRO_SEEN = !(typeof location !== 'undefined' && (new URLSearchParams(location.search).has('intro') || new URLSearchParams(location.search).has('hx_t')))
 const LEAD_MS = 800 // was 2600 until 2026-12-09 ("5 sec ka do": 3 × 1.0 s screens + 0.7 s dock + 1.3 s lead = 5.0 s)
 // 2026-12-09 (user: "abhi sabka 1.5 sec karna, saari screen ka"): the opening keeps every act, but each of its three screens — the
 // earth (space → clouds), the film tunnel (corridor) and the logo (converge → hold) — now plays in SCREEN_MS of real time. The acts keep
@@ -1173,7 +1173,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg>
               <span>Tell us about your product</span>
             </a>
-            <a className="vf-btn" href="#films" onClick={slideToFilms}><span className="vb-t"><b>See our</b><em>films</em></span><i aria-hidden="true">↓</i></a>
+            <a className="vf-btn" href="#films" onClick={slideToFilms}><span className="vb-t"><b>See our</b><em>films</em></span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></i></a>{/* 2026-12-30 (user: "check arrow sat raha hai"): a drawn arrow instead of the ↓ glyph, so it sits dead centre in the disc */}
           </div>
         </div>
 

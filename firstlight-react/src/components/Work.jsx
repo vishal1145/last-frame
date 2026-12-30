@@ -109,7 +109,8 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
         : <span className="art" style={{ background: p.art }} aria-hidden="true"></span>}
       <span className="fside" aria-hidden="true">{p.title}</span>
       <span className="fmeta">
-        {CONCEPT_FILMS.includes(p.title) && <span className="ftag">Concept film</span>}
+        {/* 2026-12-30: a server film carries its own chip (ticked in the admin); the title list only serves the built-in fallback films */}
+        {(p.id != null ? p.concept : CONCEPT_FILMS.includes(p.title)) && <span className="ftag">Concept film</span>}
         <b>{p.title}</b>
         {p.yt && <a className="fwatch" href={p.yt} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} aria-label={`Watch the full film: ${p.title} (opens YouTube in a new tab)`}>Watch the full film <i aria-hidden="true">→</i></a>}
       </span>

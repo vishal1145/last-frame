@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { SOCIAL, EMAIL } from '../data.js'
+import LfLogo from './Logo.jsx'
 const WA_NUMBER = '919953813101' // footer contact line; same number as the WhatsApp buttons (Nav.jsx)
 import { SOC } from './Team.jsx'
+import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
 const FOOT_SOC = ['instagram', 'youtube', 'facebook'].map((k) => SOC.find(([n]) => n === k)).filter(([k]) => SOCIAL[k])
 
 // every letter of the footer wordmark is a different film ("creative attractive and awesome"): nine clips, one per letter —
@@ -11,6 +13,12 @@ const LETTER_FILMS = ['b02', 's04', 'e05', 'b06', 's09', 'e03', 'b13', 's06', 'e
 const WORD = 'LASTFRAME'
 
 const RUN = 7600, HOLD = 1500, REW = 650 // the playhead crosses the name · rests on the last frame · rewinds
+
+// 2026-12-30 (user, "redesign this section and add label"): a small amber icon before the address, the phone and the email
+const ico = (d) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+const PinIcon = () => ico(<><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10.5" r="2.3" /></>)
+const PhoneIcon = () => ico(<path d="M5 4h3.2l1.8 4.6-2.1 1.4a11.5 11.5 0 0 0 6.1 6.1l1.4-2.1L20 15.8V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />)
+const MailIcon = () => ico(<><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7.5 8.5 6 8.5-6" /></>)
 
 export default function Footer() {
   const reelRef = useRef(null), textRef = useRef(null), cellsRef = useRef(null), headRef = useRef(null), tcRef = useRef(null)
@@ -75,29 +83,39 @@ export default function Footer() {
 
       <div className="cred">
         <div className="cred-lead">
-          <p className="cred-brand"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" width="520" height="485" loading="lazy" decoding="async" /></p>
+          {/* 2026-12-30 (user): the LF STUDIO lockup (Logo.jsx), same as the nav */}
+          <p className="cred-brand"><LfLogo /></p>
           <p className="cred-tag">Cinematic ad films, made in-house.</p>
-          <p className="cred-div">Last Frame Studio, a division of AlgoFolks · © 2026</p>
+          <p className="cred-div">© 2026 Last Frame Studio, a division of AlgoFolks</p>{/* 2026-12-30 (user): the © first */}
+          {/* 2026-12-30 (user: "this section showing blank"): the logo block was shorter than the two columns beside it — a WhatsApp
+              button fills the space; the click counts as a lead like every other one. (A services line sat above it for a while; user: "remove this line") */}
+          <div className="cred-cta">
+            <a className="wa-pill cred-wa" href={wa(WA_MSG.nav)} target="_blank" rel="noopener noreferrer" onClick={waLead('footer')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Chat on WhatsApp</span>
+            </a>
+            {/* 2026-12-30 (user, arrow in the screenshot): the social discs moved here from under the contact lines */}
+            <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
+          </div>
         </div>
         {/* 2026-12-29 (user): two stacked columns on the right — the links, and the studio's address/phone/email with its socials */}
+        {/* 2026-12-30 (user): a label over each column, in the call sheet's mono voice, and an icon before each contact line */}
         <div className="cred-cols">
-          <nav className="credits cred-links" aria-label="Footer">
+          <nav className="credits cred-links" aria-labelledby="cred-links-label">
+            <h3 className="cred-label" id="cred-links-label">Links</h3>
             <a href="/#wrap-sec">Contact us</a>
             <a href="/terms">Terms &amp; Conditions</a>
             <a href="/privacy">Privacy Policy</a>
           </nav>
           <div className="cred-contact-col">
-            <span>Delhi NCR, India</span>
-            <a href={`tel:+${WA_NUMBER}`}>+91&nbsp;99538&nbsp;13101</a>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
+            <h3 className="cred-label">Contact</h3>
+            <span className="cred-line"><PinIcon />Delhi NCR, India</span>
+            <a className="cred-line" href={`tel:+${WA_NUMBER}`}><PhoneIcon />+91&nbsp;99538&nbsp;13101</a>
+            <a className="cred-line" href={`mailto:${EMAIL}`}><MailIcon />{EMAIL}</a>
           </div>
         </div>
       </div>
 
-      {/* 2026-12-29 (user, "give full"): the rule between the credits and the wordmark runs edge to edge of the screen */}
-      <div className="foot-rule" aria-hidden="true" />
-
+      {/* 2026-12-30 (user: "remove this border"): the edge-to-edge rule that sat between the credits and the wordmark is gone; .horizon's top margin keeps the same air */}
       <div className="horizon" aria-hidden="true">
         {/* the wordmark is a window — the film plays inside the letters (SVG text clip) */}
         <div className="giant-wrap" ref={reelRef} onPointerMove={onMove} onPointerLeave={() => { hold.current = false }}>

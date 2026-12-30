@@ -121,6 +121,8 @@ export const workShown = [workFilms[13], workFilms[8], workFilms[4], workFilms[9
 
 // Concept / spec ads (not client campaigns): shown with a small "Concept film" tag on the home deck and Ad Studio (reviewer,
 // 2026-12-29). Matched by title, exactly as the catalog names them.
+// 2026-12-30: ONLY for the built-in fallback films now (server unreachable). A server film's chip and line come from the admin
+// ("Concept film" tick, "Line" field — api.js concept/blurb); migration 005 there seeded these four from this list.
 export const CONCEPT_FILMS = ['Fragrance Film', 'Nivara Cream', 'Chatak Bites', 'Anyra Slushie']
 // 2026-12-29 (user, reference card): one line about each product under its card on /ads, keyed by the film's title in the admin.
 // The catalog API carries no description, so the line lives here (a short paragraph under the card); a film without one shows nothing there.
