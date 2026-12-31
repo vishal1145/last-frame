@@ -1726,6 +1726,8 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
 .tm-soc a.s-facebook{color:#1877F2}
 .tm-soc a:hover,.tm-soc a:focus-visible{background:#fff;box-shadow:inset 0 0 0 1px rgba(25,26,22,.12),0 6px 14px rgba(25,26,22,.16)}
 .tm-soc a.s-youtube:hover,.tm-soc a.s-youtube:focus-visible{color:#FF0000}
+.tm-soc a.s-whatsapp,.tm-soc a.s-whatsapp:hover,.tm-soc a.s-whatsapp:focus-visible{color:#25D366} /* 2026-12-31 (user: "WhatsApp ko bhi icon bana do"): the footer's WhatsApp, an icon beside Instagram and YouTube, in its own green */
+.tm-soc a.s-whatsapp svg{width:22px;height:22px} /* same day (user: "teeno icon same size"): the WhatsApp glyph fills its whole 24-unit box, Instagram's spans 20 of 24 — 22px makes the two read the same size (26 → 21.7 visible for Instagram) */
 .tm-soc a.s-facebook:hover,.tm-soc a.s-facebook:focus-visible{color:#1877F2}
 
 /* 2026-12-08 brief form validation: the message under a wrong field, and its red edge */
@@ -1932,10 +1934,10 @@ html[data-theme="dark"] .legal p{color:#B8B5A6}
 .cred-tag,.cred-div,.cred-links a,.cred-contact-col .cred-line{font-size:15.5px;line-height:1.55;font-weight:400;color:#3D3E37;opacity:1} /* 2026-12-31 (user: "same font size, same colour for all the footer text", then "the crew bios' size", then "the bios' colour too"): tagline, © line, links and contact lines exactly as .tm-bio — 15.5px/1.55, regular, the bios' grey in both themes */
 html[data-theme="dark"] .cred-tag,html[data-theme="dark"] .cred-div,html[data-theme="dark"] .cred-links a,html[data-theme="dark"] .cred-contact-col .cred-line{color:#B8B5A6}
 @media(max-width:560px){.cred{gap:30px}.cred-label{margin-bottom:10px}} /* the credits' margin-top is --sec-gap (48 here); the horizon's too, less the letters' offset */
-/* 2026-12-30 (user: "this section showing blank"): under the logo block, a WhatsApp button (a smaller .wa-pill), so the left column
-   stands as tall as the two beside it. (The services line that sat above it is gone; user: "remove this line") */
+/* 2026-12-30 (user: "this section showing blank"): under the logo block, the social row (WhatsApp, Instagram, YouTube), so the left column
+   stands as tall as the two beside it. (The services line that sat above it is gone; user: "remove this line". The WhatsApp pill that
+   stood here became the row's first icon on 2026-12-31) */
 .cred-lead{max-width:480px}
-.cred-lead .cred-wa{margin-top:0}
 /* (the -10px lift for the phoenix's thin wing tips went with the phoenix; the LF monogram's top is a flat line, on the label line) */
 
 /* ================= 2026-12-30: contact — the glass wall is back (dark theme) ================= */

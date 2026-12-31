@@ -90,11 +90,12 @@ export default function Footer() {
           {/* 2026-12-30 (user: "this section showing blank"): the logo block was shorter than the two columns beside it — a WhatsApp
               button fills the space; the click counts as a lead like every other one. (A services line sat above it for a while; user: "remove this line") */}
           <div className="cred-cta">
-            <a className="wa-pill cred-wa" href={wa(WA_MSG.nav)} target="_blank" rel="noopener noreferrer" onClick={waLead('footer')}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Chat on WhatsApp</span>
-            </a>
-            {/* 2026-12-30 (user, arrow in the screenshot): the social discs moved here from under the contact lines */}
-            <p className="tm-soc cred-soc">{FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}</p>
+            {/* 2026-12-30 (user, arrow in the screenshot): the social icons moved here from under the contact lines.
+                2026-12-31 (user: "WhatsApp ko bhi icon bana do"): the "Chat on WhatsApp" pill is now the first icon of that row, in WhatsApp green; the click still counts as a lead */}
+            <p className="tm-soc cred-soc">
+              <a className="s-whatsapp" href={wa(WA_MSG.nav)} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp" onClick={waLead('footer')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg></a>
+              {FOOT_SOC.map(([k, label, icon]) => <a key={k} className={'s-' + k} href={SOCIAL[k]} target="_blank" rel="noopener noreferrer" aria-label={`Last Frame Studio on ${label}`} title={label}>{icon}</a>)}
+            </p>
           </div>
         </div>
         {/* 2026-12-29 (user): two stacked columns on the right — the links, and the studio's address/phone/email with its socials */}
