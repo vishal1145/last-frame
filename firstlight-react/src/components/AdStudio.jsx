@@ -103,11 +103,11 @@ function Groups({ films, onPlay }) {
   return (
     <>
       {wide.length > 0 && <>
-        {both && <h2 className="studio-h">Desktop Ads</h2>}
+        {both && <h2 className="studio-h">Ads for TV, YouTube &amp; web</h2>}{/* 2026-12-31 (user: "title something meaningful"): where each kind runs, instead of "Desktop Ads / Mobile ads" */}
         <ul className="studio-grid">{wide.map((f, i) => <AdCard key={f.slug} film={f} index={i} onPlay={onPlay} />)}</ul>
       </>}
       {tall.length > 0 && <>
-        {both && <h2 className="studio-h">Mobile ads</h2>}
+        {both && <h2 className="studio-h">Ads for Reels, Shorts &amp; Stories</h2>}
         <ul className="studio-grid">{tall.map((f, i) => <AdCard key={f.slug} film={f} index={wide.length + i} onPlay={onPlay} />)}</ul>
       </>}
     </>
