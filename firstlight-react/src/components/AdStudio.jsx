@@ -67,9 +67,9 @@ function AdCard({ film, index, onPlay }) {
   // data.js only serve the built-in fallback films, shown when the server cannot be reached
   const fromServer = film.id != null
   const concept = fromServer ? film.concept : CONCEPT_FILMS.includes(film.title), blurb = fromServer ? film.blurb : AD_BLURBS[film.title]
-  // 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe" … "mobile ads: side side black"): a film shot for phones, told by
-  // the catalog's own size like on the home deck (Work.jsx), keeps the same 16:9 card with the upright film whole inside it on black
-  // (ad-studio.css .tall), listed under "Mobile ads" (Groups)
+  // 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe" … "mobile section make like this, card size use this"): a film shot
+  // for phones, told by the catalog's own size like on the home deck (Work.jsx), gets an upright 9:16 card of the same width as the
+  // wide cards, the film filling it (ad-studio.css .tall), listed under "Mobile ads" (Groups)
   const tall = isTall(film)
   return (
     <li className={'film-card' + (tall ? ' tall' : '')} style={{ '--i': index }}>

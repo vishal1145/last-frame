@@ -67,6 +67,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 /* 2026-12-30 (user: "color not match our site"): the monogram is in the site's own amber, not the sheet's champagne gold */
 .nav-wrap.scrolled{background:rgba(15,14,11,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom-color:rgba(242,241,236,.1)}
 .nav-wrap.past{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:var(--line);box-shadow:0 8px 24px -18px rgba(25,26,22,.4)}
+.nav-wrap,.nav-wrap.scrolled,.nav-wrap.past{border-bottom-color:transparent} /* 2026-12-31 (user: "/ads jaisa home par bhi nav ka border hata do"): no hairline under the nav anywhere */
 html{scroll-padding-top:72px}
 nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
 .brand{display:flex;align-items:center;text-decoration:none}
@@ -341,7 +342,7 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 
 /* ================= 09:00 — WORK (video grid) ================= */
 /* scroll-pinned reel: heading scrolls away, the reel sticks under the nav and steps through the films (55vh of scroll each) */
-#work{position:relative;background:var(--paper);border-top:1px solid var(--line);padding-block:92px 100px} /* 2026-12-30 (user): no line under it, before the clients section */
+#work{position:relative;background:var(--paper);border-top:0;padding-block:92px 100px} /* 2026-12-30 (user): no line under it, before the clients section; 2026-12-31 (user: "hero aur deliver section alag alag dikh rahe, border hata do"): and none above it either */
 /* the track is the sticky element's container; sticky is clamped to the container's CONTENT box, so the
    scroll distance has to be real content: an empty spacer (55vh per film), not padding */
 .reel-space{height:calc(var(--n,6) * 80vh)} /* scroll distance per film: longer = each film stays open longer */
@@ -434,6 +435,8 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 .hub{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,#fff 64%,rgba(255,255,255,.75) 78%,rgba(255,255,255,0))}
 .hub img{display:block;width:62%;height:62%;object-fit:contain}
+.hub svg{display:block;width:52%;height:52%;--lf-gold:var(--amber)} /* 2026-12-31 (user: "fix this", the nav's LF mark pointed at the old badge): the LF mark in the hub, coloured like the nav's */
+.hub svg .lf-s{stroke:var(--lf-gold)}.hub svg .lf-fill{fill:var(--lf-gold);stroke:none}.hub svg .lf-hi{stroke:color-mix(in srgb,var(--lf-gold) 70%,#fff)}
 .bubble{position:absolute;width:15.5%;aspect-ratio:1;display:grid;place-items:center;transform:translate(-50%,-50%)}
 .bubble img{display:block;width:80%;height:80%;object-fit:contain;opacity:.5;filter:grayscale(.55) drop-shadow(0 6px 10px rgba(25,26,22,.12));transform:scale(.94);transition:filter .45s,opacity .45s,transform .45s cubic-bezier(.2,.75,.25,1)}
 /* only the lit logo is full colour, enlarged and glowing */
@@ -563,7 +566,7 @@ footer.wrapfoot{position:relative}
   background:repeating-linear-gradient(90deg,transparent 0 12px,var(--paper) 12px 26px,transparent 26px 38px)}
 .cred{display:flex;justify-content:space-between;gap:34px 48px;flex-wrap:wrap;align-items:flex-start;margin-top:44px}
 .cred-lead{max-width:360px}
-.cred-brand{margin:0}
+.cred-brand{margin:-1.1px 0 0} /* 2026-12-31: the LF mark's ink starts 1.1px under its svg box (0.6 on phones); so the eye gets --sec-gap from the wall to the mark, like every other edge */
 /* end credits: role in mono on top, names beneath; amber arrow slides in on hover like the work index */
 .credits{display:flex;gap:clamp(28px,5vw,72px);flex-wrap:wrap;margin:0}
 .credits dt{font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
@@ -578,7 +581,7 @@ footer.wrapfoot{position:relative}
   flex-wrap:wrap;align-items:center;font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--ink-2)}
 /* the horizon: giant wordmark on the page's bottom edge; the film plays INSIDE the letters (first light through the type).
    An inline SVG draws the word as <text>; the same text is a clipPath on a <foreignObject> that holds the video. */
-.horizon{position:relative;width:100%;margin-top:101px;aspect-ratio:5.42;overflow:hidden} /* 2026-12-30: 101 = the 64 that stood over the removed rule + the rule + the 36 under it, so the wordmark did not move */
+.horizon{position:relative;width:100%;margin-top:calc(2 * var(--sec-gap) - 1.27%);aspect-ratio:5.42;overflow:hidden} /* 2026-12-30: 101, so the wordmark did not move when the rule over it went. 2026-12-31 (user, red lines over the footer: "match WhatsApp button to LASTFRAME", then "jitna gap hai utna aur add karo"): the air from the WhatsApp pill down to the letters' tops is two --sec-gap (128; 96 on phones); the letters' tops sit 1.27% of the width under this box's top (font metrics: 14.4px at 1136 wide; a % margin resolves against the width, so it scales with the wordmark) */
 .horizon .giant-wrap{position:absolute;left:0;bottom:-2.7%;width:100%;height:100%} /* baseline flush with the page edge */
 .horizon .giant-svg{display:block;width:100%;height:100%;overflow:visible}
 .horizon .giant-svg text{font-family:var(--disp);font-weight:800;font-size:194px;letter-spacing:4px} /* sized so the wordmark spans the full 1000-unit box, edge to edge of the page margins */
@@ -932,7 +935,7 @@ html.js .car-row.rev{animation:mqR 56s linear infinite}
 @media(prefers-reduced-motion:reduce){#process::before,#process::after{animation:none}.px-item.on .px-bar,.on .sc *{animation:none!important}.s1 .type{clip-path:none;border:0}.s1 .bchips i,.s1 .att,.s1 .fl,.s2 .fr,.s4 .rt,.s4 .files i,.s4 .stamp{opacity:1!important;transform:none!important}.s1 .sk u{width:90%}.s3 .trk u{transform:none}.s4 .rt b{transform:none}.px-bar{transform:scaleX(1)}}
 
 .call-cta.mt{margin-top:26px}
-.cred-tag{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.2;color:var(--amber-deep);margin-top:8px}
+.cred-tag{font-family:var(--body);font-weight:500;font-size:14.5px;line-height:1.5;color:var(--amber-deep);margin-top:8px} /* 2026-12-31 (user: "this text simple, like the links", then "the © line's size"): the footer's body type at the © line's 14.5px (was Instrument Serif italic 24px) */
 
 /* hero ad-player monitor (replaces the paper slate) */
 .admon{position:relative;max-width:440px;width:100%;margin-left:auto;aspect-ratio:16/11;
@@ -1381,7 +1384,7 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 .mk .mk-bg::after{display:none;content:"";position:absolute;inset:0;background:radial-gradient(rgba(242,241,236,.08) 1px,transparent 1.6px) 0 0/22px 22px;
   -webkit-mask:radial-gradient(60% 70% at 30% 60%,#000,transparent 75%);mask:radial-gradient(60% 70% at 30% 60%,#000,transparent 75%)}
 .sg{position:absolute;inset:0;z-index:0;pointer-events:none}
-.sg-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sg-cv{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 6px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 6px,#000 calc(100% - 28px),transparent)} /* 2026-12-31 (user: "remove this border", a light strip where the glass meets the footer): the glass's lower band is a shade lighter than the page, so its hard bottom edge read as a line; the canvas now dissolves into the page colour over its last 28px (6 at the top), so no edge shows */
 .sg-region{position:relative;margin-top:clamp(22px,2.4vw,32px);height:clamp(280px,30vw,400px);max-width:660px}
 .sg-label{position:absolute;left:0;bottom:-6px;font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(242,241,236,.55)}
 .sg-label b{color:var(--amber);font-weight:500;margin-right:6px;display:inline-block;animation:mkIn .5s .5s ease-out both}
@@ -1651,8 +1654,12 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
    The hero ends and "See what we've delivered." starts 92px later (72px on phones). Every other join now measures the same from the
    last thing in one section to the first thing in the next: half the gap below, half above.
    Same day, later ("space hi nhi dikh rha hai"): half-and-half read as cramped — every section now has the full gap above AND below. */
-:root{--sec-gap:92px}
-@media(max-width:900px){:root{--sec-gap:72px}}
+/* 2026-12-31 (user: "sabhi section ke baad same gap"): one measure for the air at every section edge — 64px, 48 on phones — the
+   footer's own measure (2026-12-30: "64 above the credits"); was 92 / 72 (≤900px) */
+:root{--sec-gap:64px}
+@media(max-width:560px){:root{--sec-gap:48px}}
+/* /ads takes the same measure at its section edges (ad-studio.css: .room, .studio-grid+.studio-h) — 2026-12-31, user, with a red line
+   over the wall-to-credits gap: "navbar se Desktop title tak itna gap ho" (101 and 128 were tried the same day and sent back) */
 #work{padding-block:var(--sec-gap)}
 #craft{padding-block:var(--sec-gap)}
 #team{padding-block:var(--sec-gap)}
@@ -1864,7 +1871,7 @@ html[data-theme="dark"] .bform option{background:var(--panel-2)}
 /* nav: over the hero its type is paper (the token flipped to black); once past the hero it is dark glass (not flat paper), and keeps the light logo */
 html[data-theme="dark"] .nav-wrap{--nav-fg:#F2F1EC}
 html[data-theme="dark"] .nav-wrap.past{background:rgba(19,19,16,.86);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
-  border-bottom-color:rgba(242,241,236,.1);box-shadow:0 8px 24px -18px rgba(0,0,0,.8)}
+  border-bottom-color:transparent;box-shadow:none} /* 2026-12-31 (user: "nav ka border kahin na dikhe, hero jaisa"): no hairline and no shadow under the scrolled nav — this dark-theme rule outranked the plain one above */
 /* work: the deck's shadows were ink-coloured (invisible on black) — black ones give the tuck-under its depth back */
 html[data-theme="dark"] .reel{box-shadow:0 30px 60px -28px rgba(0,0,0,.85)}
 html[data-theme="dark"] .frame{box-shadow:-8px 0 18px -10px rgba(0,0,0,.8),0 18px 36px -20px rgba(0,0,0,.7)}
@@ -1896,6 +1903,9 @@ html[data-theme="dark"] .mk .bform input,html[data-theme="dark"] .mk .bform text
 html[data-theme="dark"] .mk .bform input:focus,html[data-theme="dark"] .mk .bform textarea:focus,html[data-theme="dark"] .mk .bform select:focus{border-color:var(--amber)}
 html[data-theme="dark"] .mk .bform ::placeholder{color:#7D7B71}
 html[data-theme="dark"] .mk .bform .bf-chip span{border-color:rgba(242,241,236,.22);background:rgba(255,255,255,.04);color:#E4E1D5}
+/* 2026-12-31 (user: "select karne pe pata nahi chal raha"): the rule above weighs the same as the checked rule (1471) and comes later, so
+   in the dark theme it painted a picked chip like the others — the amber fill is restated here for the dark theme */
+html[data-theme="dark"] .mk .bform .bf-chip input:checked+span{background:var(--amber);border-color:var(--amber);color:#191A16}
 html[data-theme="dark"] .mk .bform .bf-err{color:#F08A7A}
 html[data-theme="dark"] .mk .bform .fld [aria-invalid="true"]{border-color:#F08A7A;box-shadow:0 0 0 3px rgba(240,138,122,.18)}
 /* footer: the light logo (Footer.jsx renders both), a paper edge on the wordmark */
@@ -1906,18 +1916,22 @@ html[data-theme="dark"] .legal p{color:#B8B5A6}
 /* ================= 2026-12-30 (user, "redesign this section and add label"): the credits ================= */
 /* The 6-3-3 grid stays. A hairline opens the block; each column has a mono label with a short amber dash (the call sheet's voice,
    like the section slots); the address, phone and email carry a small amber icon; the rows sit on one 15.5px size. Both themes. */
-.cred{margin-top:64px;padding-top:0;gap:34px 40px} /* 2026-12-30 (user): no hairline over the credits; then "top and bottom same space": 64px above the credits (was 92+44) and 64px below them to the rule (was 30) */
+.cred{margin-top:var(--sec-gap);padding-top:0;gap:34px 40px} /* 2026-12-30 (user): no hairline over the credits; then "top and bottom same space": 64px above the credits (was 92+44) and 64px below them to the rule (was 30). 2026-12-31: that 64 (48 on phones) is now --sec-gap, the measure of every section edge */
 /* 2026-12-30 (user): labels bold and bigger, no amber dash ("yellow line hta do"); the rows under them smaller ("text size kam karo") */
-.cred-label{margin:0 0 14px;font:700 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.cred-label{margin:-.5px 0 14px;font:700 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)} /* −.5px: the label's letters start .5px under the line box; so the eye gets exactly --sec-gap from the wall to the letters, like every other edge (2026-12-31) */
 .cred-links a,.cred-contact-col .cred-line{font-size:13.5px;font-weight:500;padding-block:6px}
 .cred-line{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 .cred-line svg{width:14px;height:14px;flex:none;color:var(--amber)}
 /* 2026-12-30 (user, arrow in the screenshot): the social discs sit beside the WhatsApp button under the logo, not under the contact lines */
 .cred-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:22px}
 .cred-cta .cred-soc{margin:0;justify-content:flex-start}
+.tm-soc a,.tm-soc a:hover,.tm-soc a:focus-visible{background:transparent;box-shadow:none;transform:none} /* 2026-12-31 (user: "remove background", then "also from here", the crew): the brand-colour icons sit straight on the dark, no white disc — footer and crew */
+.tm-soc a svg{width:26px;height:26px} /* same day (user: "size thoda increase"): without the disc the 20px glyphs read small; 26 in the same 36px hit area */
 .cred-tag{margin-top:12px}
 .cred-div{margin-top:10px;font-size:14.5px}
-@media(max-width:560px){.cred{margin-top:48px;gap:30px}.horizon{margin-top:85px}.cred-label{margin-bottom:10px}}
+.cred-tag,.cred-div,.cred-links a,.cred-contact-col .cred-line{font-size:15.5px;line-height:1.55;font-weight:400;color:#3D3E37;opacity:1} /* 2026-12-31 (user: "same font size, same colour for all the footer text", then "the crew bios' size", then "the bios' colour too"): tagline, © line, links and contact lines exactly as .tm-bio — 15.5px/1.55, regular, the bios' grey in both themes */
+html[data-theme="dark"] .cred-tag,html[data-theme="dark"] .cred-div,html[data-theme="dark"] .cred-links a,html[data-theme="dark"] .cred-contact-col .cred-line{color:#B8B5A6}
+@media(max-width:560px){.cred{gap:30px}.cred-label{margin-bottom:10px}} /* the credits' margin-top is --sec-gap (48 here); the horizon's too, less the letters' offset */
 /* 2026-12-30 (user: "this section showing blank"): under the logo block, a WhatsApp button (a smaller .wa-pill), so the left column
    stands as tall as the two beside it. (The services line that sat above it is gone; user: "remove this line") */
 .cred-lead{max-width:480px}
@@ -1940,9 +1954,12 @@ html[data-theme="dark"] .mk .sec-h{text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .nav-pill span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .nav-pill:hover{color:var(--amber)}
 
-/* 2026-12-30 (user: "same space give in bottom", marking the 92px between the crew's socials and the contact wall): the air under the
-   form, down to the wall's lower edge, is that same --sec-gap (92px, 72 on phones); the wall's top padding stays 72 / 56 */
-.mk{padding-bottom:var(--sec-gap)}
+/* 2026-12-30 (user: "same space give in bottom"): the air under the form, down to the wall's lower edge, was --sec-gap (92px).
+   2026-12-31 (user: "gap is not equal and looking odd", marking the 92 under the form against the 64 between the wall's edge and the
+   credits): both are now the credits' 64px (48 on phones, like .cred's margin below), so the wall's edge sits midway between the form
+   and the footer; then "same give in top also" and "sabhi section ke baad same gap": the wall's padding is --sec-gap on both sides,
+   which is now that 64 / 48 everywhere (:root above), so the crew → wall and wall → footer edges all carry the same air */
+.mk{padding-block:var(--sec-gap)}
 
 /* 2026-12-31 (user, after apex-chess-academy's "Meet the Coach"): "Trusted by brands" plays as a pinned scene. The title first
    stands in the middle of the screen as two centred lines ("TRUSTED BY BRANDS" / "across india."); scrolling, its three lines
@@ -1974,7 +1991,6 @@ html[data-theme="dark"] .mk .sec-h{text-shadow:0 2px 24px rgba(0,0,0,.6)}
   .sphere{width:min(100%,440px,46svh)} /* phones: title + globe stacked have to share the one screen */
 }
 
-/* 2026-12-31 (user: "make this white", "it should be white"): the footer's tagline and the contact icons (pin, phone, mail) in the
-   text colour, like the lines beside them, not gold */
-.cred-tag{color:var(--ink)}
+/* 2026-12-31 (user: "make this white", "it should be white"): the contact icons (pin, phone, mail) in the text colour, like the lines
+   beside them, not gold (the tagline's own colour now follows the bios' grey, set with the rest of the footer text above) */
 .cred-line svg{color:currentColor}

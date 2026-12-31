@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { clients } from '../data.js'
 import { LAND, INDIA } from '../globeDots.js'
+import { LfMark } from './Logo.jsx'
 
 // 2026-12-31 (user, after apex-chess-academy's "Meet the Coach"): the section plays as a pinned scene. The title first stands in
 // the middle of the screen as two centred lines — "TRUSTED BY BRANDS" / "across india." — then, scrolling, its three pieces move
@@ -179,7 +180,7 @@ export default function Clients() {
             <circle className="net-ring" cx="50" cy="50" r="11" />
             <circle className="net-ring late" cx="50" cy="50" r="11" />
           </svg>
-          <span className="hub"><img src="/brand/logo-phoenix-paper.webp?v=6" alt="Last Frame Studio logo" loading="lazy" decoding="async" /></span>
+          <span className="hub"><LfMark /></span>{/* 2026-12-31 (user, a line from the nav's LF mark to the old badge here: "fix this"): the hub carries the LF mark, like the nav and the footer, not the phoenix badge */}
           {BUBBLES.map((b, i) => (
             <span className={'bubble' + (b.odd ? ' odd' : '') + (i === active ? ' on' : '')} key={b.name} style={{ left: `${b.x}%`, top: `${b.y}%`, '--rot': `${b.rot}deg`, '--sc': b.sc, '--wd': `${i * -.7}s` }}
                   onMouseEnter={() => { setHold(true); setActive(i) }} onMouseLeave={() => setHold(false)}>

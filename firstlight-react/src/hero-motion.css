@@ -248,6 +248,7 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 .ld-path.on{opacity:1;transition:none}
 .ld-path.done{opacity:0;transition:opacity .9s ease .2s}
 .ld-path.gone{display:none}
+.ld-path{display:none} /* 2026-12-31 (user: "remove this line"): the amber lead line that ran down the hero's edge to the comet is gone; the JS still times the comet, nothing shows */
 .ld-path .ld-trace{fill:none;stroke:rgba(232,160,19,.3);stroke-width:1.2}
 .ld-path .ld-cometglow{fill:none;stroke:rgba(232,160,19,.32);stroke-width:9;stroke-linecap:round}
 .ld-path .ld-comet{fill:none;stroke:#FFD88F;stroke-width:2;stroke-linecap:round}
@@ -309,9 +310,8 @@ html.hx-day .nav-wrap:not(.past) .brand .lg-dark{display:block}
 .sk-count button:hover{color:#F2F1EC}
 .sk-count .on button{color:var(--hot-2)}.sk-count .on button::after{opacity:1;background:var(--hot)}
 #call.hx-sky .sk-count button{cursor:pointer}
-/* the CTA leans toward a pointer that comes near (--bx/--by from Hero.jsx) */
-.vf-btn{transform:translate(var(--bx,0px),var(--by,0px));transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s}
-.vf-btn:hover{transform:translate(var(--bx,0px),calc(var(--by,0px) - 2px))}
+/* 2026-12-31 (user: "this button should be stable, do not move"): no magnet lean, no hover lift — the button stays put in every state */
+.vf-btn,.vf-btn:hover,.vf-btn:focus-visible{transform:none;transition:background .25s,color .25s,box-shadow .25s}
 .sk-card>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#0a0908;
   outline:1px solid rgba(255,255,255,.16);outline-offset:-1px;transition:opacity .6s calc(var(--i) * .14s + .2s)}
 .sk-ring:not(.in) .sk-card>span{opacity:0}
@@ -604,3 +604,10 @@ html.hx-lt .nav-wrap:not(.past) .brand .lg-dark{display:block}
 #call.settled .dv-copy.tn{z-index:11}
 /* the pointer's "AF" focus bracket belongs to the settled hero; it was showing over the opening (user's screenshot, 2026-12-09) */
 #call:not(.settled) .vf-focus{display:none}
+
+/* 2026-12-31 (user: "give it simple"): "See our films" in one colour, and a plain arrow — no disc around it */
+.vf-btn{padding:0 15px;gap:8px}
+.vf-btn .vb-t b,.vf-btn .vb-t em,.vf-btn:hover .vb-t b,.vf-btn:hover .vb-t em{color:inherit}
+.vf-btn i,.vf-btn:hover i{width:auto;height:auto;background:transparent;color:inherit;animation:none}
+.vf-btn i svg{width:13px;height:13px}
+.vf-btn,.vf-btn:hover,.vf-btn:focus-visible{transform:none;transition:background .25s,color .25s,box-shadow .25s} /* 2026-12-31 (user: "this button should be stable, do not move"): no lift on hover either */

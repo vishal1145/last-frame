@@ -3,7 +3,7 @@
 
 /* the screening room: one dark band, a hairline of set-tape light along its top edge. 2026-12-29 (user): the intro above it is gone,
    so the room is the first thing on the page and takes the clearance under the fixed nav that the intro used to hold (136px / 108px) */
-.room{position:relative;min-height:380px;padding-block:136px 67px;background:var(--night);color:var(--paper)} /* 2026-12-30 (user: "same gap in bottom"): 136 holds the 69px nav, so the eye sees 67 above and 67 below */ /* min-height: the band is there before the server has answered */
+.room{position:relative;min-height:380px;padding-block:calc(64px + var(--sec-gap) - 5.7px) var(--sec-gap);background:var(--night);color:var(--paper)} /* −5.7px: the 22px heading's letters start 5.7px under their line box (font metrics), so the eye gets exactly --sec-gap from the nav to the letters — the eye (user's red lines, 2026-12-31) measures to the letters */ /* 2026-12-30 (user: "same gap in bottom"): the top holds the 64px nav, so the eye sees the same air above the first heading and below the last chips; 2026-12-31 (user: "sabhi section ke baad same gap", then with a red line over the wall-to-credits gap: "navbar se Desktop title tak itna gap"): that air is --sec-gap (styles.css: 64, 48 on phones), the measure of every section edge on the site (101 and 128 were tried the same day and sent back) */ /* min-height: the band is there before the server has answered */
 .room::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent 5%,rgba(232,160,19,.65) 50%,transparent 95%)}
 
 /* a card's picture: the poster, with the silent loop fading in over it while it rolls; the amber line along the bottom
@@ -30,14 +30,15 @@
 .film-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0B0B09;isolation:isolate;
   box-shadow:0 24px 48px -28px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
 .film-art img,.film-art video{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
-/* 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe", the mockup "Desktop Ads / Mobile ads", then "mobile ads: side side
-   black"): the films shot for phones (AdStudio.jsx .tall, from the catalog's width < height) list under their own heading, in the
-   same grid of 16:9 cards as the wide films; inside the card the upright poster and loop stand whole, with black at either side.
-   (Also tried and sent back the same day: a blurred poster behind the sides, narrow 9:16 cards, a small phone frame.) */
+/* 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe", the mockup "Desktop Ads / Mobile ads"): the films shot for phones
+   (AdStudio.jsx .tall, from the catalog's width < height) list under their own heading, in the same grid — and so at the same card
+   width — as the wide films; the card itself stands upright, 9:16, and the film fills it edge to edge like the wide films fill theirs.
+   Same day, later (user, pointing at the upright mockup and at a desktop card: "mobile section make like this, card size use this"):
+   this replaced the 16:9 card with the upright film whole inside on black. (Also tried and sent back: a blurred poster behind the
+   sides, narrower 9:16 cards, a small phone frame.) */
 .studio-h{margin:0 0 26px;font-family:var(--body);font-weight:700;font-size:22px;line-height:1.2;letter-spacing:-.01em} /* colour: the room's (paper; #F2F1EC in the dark theme, below) */
-.studio-grid+.studio-h{margin-top:72px}
-.film-card.tall .film-art{background:#000}
-.film-card.tall .film-art img,.film-card.tall .film-art video{object-fit:contain}
+.studio-grid+.studio-h{margin-top:calc(1.5 * var(--sec-gap) - 4.7px)} /* 2026-12-31 (user: "give a little more gap between both sections"): one and a half --sec-gap, 96 (72 on phones), to the letters. −4.7px: "Mobile ads" (an x-height word after the cap M) starts 4.7px under its line box */ /* 2026-12-31 (user: "/ads par bhi section ke baad same space … in dono me bhi same gap"): "Desktop Ads" → "Mobile ads" is a section edge like the others on this page, so it breathes the same --sec-gap (64; 48 on phones). Was 72 / 48 */
+.film-card.tall .film-art{aspect-ratio:9/16} /* the picture keeps the wide cards' object-fit:cover */
 /* on hover the tile does the highlighting; the picture only deepens its shadow and eases in */
 .film-open:hover .film-art,.film-open:focus-visible .film-art{box-shadow:0 32px 60px -28px rgba(0,0,0,.95)}
 .film-open:hover .film-art img,.film-open:hover .film-art video{transform:scale(1.04)}
@@ -62,7 +63,7 @@
   font-family:var(--body);font-weight:600;font-size:12px;line-height:1;color:#C9C6BC;white-space:nowrap}
 .film-tag svg{width:12px;height:12px;flex:none;opacity:.9}
 /* under the picture (2026-12-29, user, reference card): one line about the product */
-.film-foot{display:block;padding:14px 2px 0;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.3;letter-spacing:-.01em;color:#fff}
+.film-foot{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding:14px 2px 0;font-family:var(--body);font-weight:700;font-size:16px;line-height:1.3;letter-spacing:-.01em;color:#fff} /* 2026-12-31 (user: "add … after 2 line"): two lines at most, an ellipsis after the second, so every card's chips sit at the same height */
 /* 2026-12-29 (user): "Get your ad made" floats at the bottom centre of the screen, like a "scroll down" pill: ink, a faint light ring so it
    reads on the dark room, amber on hover; the arrow sits in an amber disc. It slides away (.away) once the contact section is on screen.
    z-index 920: above the page and the grain (900), under the nav (940) and the lightbox (2000). */
@@ -79,9 +80,7 @@
 .studio-empty{margin:0;padding:48px 0;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9D9A87}
 
 @media(max-width:600px){
-  .room{padding-block:108px 46px}
-  .studio-grid{grid-template-columns:1fr;gap:26px}
-  .studio-grid+.studio-h{margin-top:48px}
+  .studio-grid{grid-template-columns:1fr;gap:26px} /* the gap over "Mobile ads" is --sec-gap (48 here) */
 }
 @media(prefers-reduced-motion:reduce){
   .film-card{animation:none}

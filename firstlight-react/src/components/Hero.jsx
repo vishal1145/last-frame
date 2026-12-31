@@ -1022,14 +1022,9 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
       const p = +clamp01(scrollY / (H * .9)).toFixed(3); root.style.setProperty('--p', p)
     }
     raf = requestAnimationFrame(frame)
-    const btn = root.querySelector('.vf-btn')
-    const magnet = (x, y) => { // the button leans toward a pointer that comes near
-      if (!btn) return
-      const b = btn.getBoundingClientRect(), r = root.getBoundingClientRect(), dx = x - (b.left - r.left + b.width / 2), dy = y - (b.top - r.top + b.height / 2), d = Math.hypot(dx, dy)
-      const k = d < 120 ? .3 : 0; btn.style.setProperty('--bx', (dx * k).toFixed(1) + 'px'); btn.style.setProperty('--by', (dy * k).toFixed(1) + 'px')
-    }
-    const move = (e) => { const r = root.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = true; ptr.hot = !!e.target.closest?.('a, button'); magnet(ptr.x, ptr.y) }
-    const leave = () => { ptr.in = false; ptr.hot = false; magnet(-1e4, -1e4) }
+    // 2026-12-31 (user: "this button should be stable, do not move"): the magnet that leaned the button toward a near pointer is gone
+    const move = (e) => { const r = root.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; ptr.in = true; ptr.hot = !!e.target.closest?.('a, button') }
+    const leave = () => { ptr.in = false; ptr.hot = false }
     root.addEventListener('pointermove', move); root.addEventListener('pointerleave', leave)
     const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); raf = 0; if (e.isIntersecting) { last = 0; raf = requestAnimationFrame(frame) } }, { threshold: 0 })
     io.observe(root)
