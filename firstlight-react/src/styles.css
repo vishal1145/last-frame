@@ -402,10 +402,9 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
    right edge — measured widths at 100px: "TRUSTED BY" 441, "BRANDS" 300, "across india." 476 (serif) */
 .sphere-grid .sec-h.lockup{font-size:22cqw;line-height:1;display:flex;flex-direction:column;align-items:flex-start}
 .sec-h.lockup .lk{display:block;white-space:nowrap}
-/* the typed "BRANDS": a hidden ghost holds the size, the typed text and an amber caret sit on top */
-.sec-h.lockup .tw{position:relative}
-.tw-ghost{visibility:hidden}
-.tw-type{position:absolute;left:0;top:0;white-space:nowrap}
+/* 2026-12-31 (user: "erase na ho"): "BRANDS" no longer types and erases itself; the amber caret stays. .li is the line's inner,
+   which the scene's entrance animates (the .lk outside is what the scene moves) */
+.sec-h.lockup .li{display:block}
 .tw-caret{display:inline-block;width:.06em;height:.78em;margin-left:.05em;vertical-align:-.02em;background:var(--amber);animation:tw-blink 1s steps(1) infinite}
 @keyframes tw-blink{50%{opacity:0}}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1944,3 +1943,38 @@ html[data-theme="dark"] .mk .sec-h{text-shadow:0 2px 24px rgba(0,0,0,.6)}
 /* 2026-12-30 (user: "same space give in bottom", marking the 92px between the crew's socials and the contact wall): the air under the
    form, down to the wall's lower edge, is that same --sec-gap (92px, 72 on phones); the wall's top padding stays 72 / 56 */
 .mk{padding-bottom:var(--sec-gap)}
+
+/* 2026-12-31 (user, after apex-chess-academy's "Meet the Coach"): "Trusted by brands" plays as a pinned scene. The title first
+   stands in the middle of the screen as two centred lines ("TRUSTED BY BRANDS" / "across india."); scrolling, its three lines
+   move and resize into the usual lockup on the left, then the globe rises in on the right. Clients.jsx moves each .lk line
+   (inline translate/scale, measured from the real layout) and drives --t2 (globe: 0 hidden → 1 in) from the scroll position.
+   The section is the track; the stage sticks to the viewport while --scene of scroll runs past. Off (the plain layout) for
+   reduced motion and on short screens — the same condition as SCENE in Clients.jsx — so the prerender (reduced motion)
+   snapshots the settled page. */
+@media (prefers-reduced-motion:no-preference) and (min-height:560px){
+  #craft{--scene:150vh;padding-block:0;height:calc(100svh + var(--scene))}
+  .sphere-stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center}
+  .sphere-stage>.sphere-grid{width:100%} /* .rail's auto margins would otherwise shrink the flex item to its content (nothing) */
+  .sphere{opacity:var(--t2,1);translate:0 calc((1 - var(--t2,1)) * 70px);scale:calc(.92 + .08 * var(--t2,1));
+    width:min(100%,620px,calc(100svh - 104px))} /* the globe always fits the pinned screen under the 64px nav, with air */
+  /* no caret in the two-line title (user: "cursor hata do bas is place se"): it grows up from the baseline as the lockup lands (--tc) */
+  .sphere-fly .tw-caret{scale:1 var(--tc,1);transform-origin:50% 100%}
+  /* the title's words rise up out of their own line, one after another, as the title arrives (user: "aisa feel ho uth kar aa raha
+     hai", then "jab aaye to animation ho"): a mask at each line's foot (clip-path, with room above and at the sides for the glyphs)
+     hides what is still below. The words wait 1.3em under their line; when the title's top is inside the lower 12% of the screen
+     Clients.jsx adds .up and they rise into place on a clock, 95ms apart, on a soft ease-out — the same entrance at any scroll
+     speed (a rise scrubbed by the scroll itself looked still under a fast wheel). No fade: the text comes up from the floor */
+  .sphere-fly .lk{clip-path:inset(-40% -12% -6% -12%)}
+  .sphere-fly .w{display:inline-block;translate:0 1.3em}
+  .sphere-fly.up .w{animation:lk-rise .9s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--n,0) * 95ms)}
+}
+@keyframes lk-rise{from{translate:0 1.3em}to{translate:0 0}}
+@media (prefers-reduced-motion:no-preference) and (min-height:560px) and (max-width:900px){
+  #craft{--scene:110vh}
+  .sphere{width:min(100%,440px,46svh)} /* phones: title + globe stacked have to share the one screen */
+}
+
+/* 2026-12-31 (user: "make this white", "it should be white"): the footer's tagline and the contact icons (pin, phone, mail) in the
+   text colour, like the lines beside them, not gold */
+.cred-tag{color:var(--ink)}
+.cred-line svg{color:currentColor}

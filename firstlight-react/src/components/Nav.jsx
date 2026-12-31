@@ -3,7 +3,7 @@ import { track } from '../analytics.js'
 import LfLogo from './Logo.jsx'
 
 // WhatsApp number, country code + digits only (e.g. 919876543210). Empty = opens WhatsApp without a number.
-const WA_NUMBER = '919953813101'
+const WA_NUMBER = '919953813100' // 2026-12-31 (user): was …3101
 // every WhatsApp button opens the chat with its own pre-typed message, so the studio can tell where on the site the visitor wrote from
 export const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`
 // 2026-12-29 (reviewer): a click on any WhatsApp button counts as a lead, in GA and Mixpanel both, like a sent brief;

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { SOCIAL, EMAIL } from '../data.js'
 import LfLogo from './Logo.jsx'
-const WA_NUMBER = '919953813101' // footer contact line; same number as the WhatsApp buttons (Nav.jsx)
+const WA_NUMBER = '919953813100' // footer contact line; same number as the WhatsApp buttons (Nav.jsx). 2026-12-31 (user): was …3101
 import { SOC } from './Team.jsx'
 import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
 const FOOT_SOC = ['instagram', 'youtube', 'facebook'].map((k) => SOC.find(([n]) => n === k)).filter(([k]) => SOCIAL[k])
@@ -109,7 +109,7 @@ export default function Footer() {
           <div className="cred-contact-col">
             <h3 className="cred-label">Contact</h3>
             <span className="cred-line"><PinIcon />Delhi NCR, India</span>
-            <a className="cred-line" href={`tel:+${WA_NUMBER}`}><PhoneIcon />+91&nbsp;99538&nbsp;13101</a>
+            <a className="cred-line" href={`tel:+${WA_NUMBER}`}><PhoneIcon />+91&nbsp;99538&nbsp;13100</a>
             <a className="cred-line" href={`mailto:${EMAIL}`}><MailIcon />{EMAIL}</a>
           </div>
         </div>

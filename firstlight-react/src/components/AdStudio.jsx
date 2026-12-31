@@ -67,8 +67,12 @@ function AdCard({ film, index, onPlay }) {
   // data.js only serve the built-in fallback films, shown when the server cannot be reached
   const fromServer = film.id != null
   const concept = fromServer ? film.concept : CONCEPT_FILMS.includes(film.title), blurb = fromServer ? film.blurb : AD_BLURBS[film.title]
+  // 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe" … "mobile ads: side side black"): a film shot for phones, told by
+  // the catalog's own size like on the home deck (Work.jsx), keeps the same 16:9 card with the upright film whole inside it on black
+  // (ad-studio.css .tall), listed under "Mobile ads" (Groups)
+  const tall = isTall(film)
   return (
-    <li className="film-card" style={{ '--i': index }}>
+    <li className={'film-card' + (tall ? ' tall' : '')} style={{ '--i': index }}>
       <button type="button" className="film-open" onClick={() => onPlay(film)} onMouseEnter={preview} onMouseLeave={rewind} onFocus={preview} onBlur={rewind}
               aria-label={`Play ${film.title}, ${film.kind.toLowerCase()}`}>
         <span className="film-art">
@@ -87,6 +91,26 @@ function AdCard({ film, index, onPlay }) {
         </span>
       </button>
     </li>
+  )
+}
+
+// 2026-12-31 (user, mockup "Desktop Ads / Mobile ads"): the wide films first, then the films shot for phones in a grid of their own
+// (the same card size; the upright film stands inside on black, ad-studio.css .tall). The two headings only when there are both
+// kinds; one kind alone lists as before.
+const isTall = (f) => !!(f.width && f.height) && f.height > f.width
+function Groups({ films, onPlay }) {
+  const wide = films.filter((f) => !isTall(f)), tall = films.filter(isTall), both = wide.length > 0 && tall.length > 0
+  return (
+    <>
+      {wide.length > 0 && <>
+        {both && <h2 className="studio-h">Desktop Ads</h2>}
+        <ul className="studio-grid">{wide.map((f, i) => <AdCard key={f.slug} film={f} index={i} onPlay={onPlay} />)}</ul>
+      </>}
+      {tall.length > 0 && <>
+        {both && <h2 className="studio-h">Mobile ads</h2>}
+        <ul className="studio-grid">{tall.map((f, i) => <AdCard key={f.slug} film={f} index={wide.length + i} onPlay={onPlay} />)}</ul>
+      </>}
+    </>
   )
 }
 
@@ -112,7 +136,7 @@ export default function AdStudio() {
         <section id="screening" className="room">
           <div className="gut rail">
             {films && (films.length > 0
-              ? <ul className="studio-grid">{films.map((f, i) => <AdCard key={f.slug} film={f} index={i} onPlay={play} />)}</ul>
+              ? <Groups films={films} onPlay={play} />
               : <p className="studio-empty">Nothing here yet. The first ads go up soon.</p>)}
           </div>
         </section>

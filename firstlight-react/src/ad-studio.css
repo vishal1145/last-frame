@@ -30,6 +30,14 @@
 .film-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#0B0B09;isolation:isolate;
   box-shadow:0 24px 48px -28px rgba(0,0,0,.9);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
 .film-art img,.film-art video{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s}
+/* 2026-12-31 (user: "mobile wali 2 video mobile format me dikhe", the mockup "Desktop Ads / Mobile ads", then "mobile ads: side side
+   black"): the films shot for phones (AdStudio.jsx .tall, from the catalog's width < height) list under their own heading, in the
+   same grid of 16:9 cards as the wide films; inside the card the upright poster and loop stand whole, with black at either side.
+   (Also tried and sent back the same day: a blurred poster behind the sides, narrow 9:16 cards, a small phone frame.) */
+.studio-h{margin:0 0 26px;font-family:var(--body);font-weight:700;font-size:22px;line-height:1.2;letter-spacing:-.01em} /* colour: the room's (paper; #F2F1EC in the dark theme, below) */
+.studio-grid+.studio-h{margin-top:72px}
+.film-card.tall .film-art{background:#000}
+.film-card.tall .film-art img,.film-card.tall .film-art video{object-fit:contain}
 /* on hover the tile does the highlighting; the picture only deepens its shadow and eases in */
 .film-open:hover .film-art,.film-open:focus-visible .film-art{box-shadow:0 32px 60px -28px rgba(0,0,0,.95)}
 .film-open:hover .film-art img,.film-open:hover .film-art video{transform:scale(1.04)}
@@ -73,6 +81,7 @@
 @media(max-width:600px){
   .room{padding-block:108px 46px}
   .studio-grid{grid-template-columns:1fr;gap:26px}
+  .studio-grid+.studio-h{margin-top:48px}
 }
 @media(prefers-reduced-motion:reduce){
   .film-card{animation:none}
