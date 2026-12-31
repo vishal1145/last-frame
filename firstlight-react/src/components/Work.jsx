@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { wa, waLead, WA_MSG, WA_ICON } from './Nav.jsx'
-import { workShown as fallbackFilms, CONCEPT_FILMS } from '../data.js'
+import { workShown as fallbackFilms } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
 import { injectVideoLd } from '../seo.js'
 import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
@@ -109,8 +109,7 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
         : <span className="art" style={{ background: p.art }} aria-hidden="true"></span>}
       <span className="fside" aria-hidden="true">{p.title}</span>
       <span className="fmeta">
-        {/* 2026-12-30: a server film carries its own chip (ticked in the admin); the title list only serves the built-in fallback films */}
-        {(p.id != null ? p.concept : CONCEPT_FILMS.includes(p.title)) && <span className="ftag">Concept film</span>}
+        {/* 2026-12-30 (user: "concept remove kar do"): no "Concept film" chip on the home deck any more; the admin's tick still drives it on /ads */}
         <b>{p.title}</b>
         {p.yt && <a className="fwatch" href={p.yt} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} aria-label={`Watch the full film: ${p.title} (opens YouTube in a new tab)`}>Watch the full film <i aria-hidden="true">→</i></a>}
       </span>
@@ -130,11 +129,10 @@ export default function Work() {
   const serverFilms = useWorkFilms() // the admin's published films, in order; null without a server or until it answers
   const listed = serverFilms ?? fallbackFilms // then the built-in list ships as the fallback
   useEffect(() => injectVideoLd(listed), [listed]) // SEO: a VideoObject per film shown (seo.js)
-  // 2026-12-29 (reviewer): the ads come first, then the other films under an "Our films" mark. Within each group the
-  // admin's order holds. The mark is a thin labelled strip in the deck (styles.css, .reel-mark); none when a group is empty.
+  // 2026-12-29 (reviewer): the ads come first, then the other films. Within each group the admin's order holds.
+  // 2026-12-30 (user: "remove this"): the "Our films" strip that stood between the two groups is gone; the order stays.
   const isAd = (p) => p.cat === 'Ad'
   const projects = [...listed.filter(isAd), ...listed.filter((p) => !isAd(p))]
-  const mark = projects.findIndex((p) => !isAd(p)) // the first of the other films; -1 = only ads, 0 = only films
   const n = projects.length
   const catalog = useCatalog() // null without a video server, or until it answers
   // click plays the film right inside its frame (no popup)
@@ -162,7 +160,7 @@ export default function Work() {
     return () => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [n])
   return (
-    <section id="work" style={{ '--n': n, '--marks': mark > 0 ? 1 : 0, '--ms': mark > open ? 1 : -1 }}>{/* --ms: the mark stands right (1) or left (-1) of the open film */}
+    <section id="work" style={{ '--n': n }}>
       <div className="gut rail">
         <div className="sec-head-row rv">
           <h2 className="sec-h nw one">See what <span className="ser ser-in">we make.</span></h2>
@@ -170,10 +168,7 @@ export default function Work() {
         <div className="reel-track" id="films" ref={trackRef}>{/* #films: the hero button lands here, with the film cards filling the screen */}
         <div className="reel-pin" ref={pinRef}>
           <div className="reel rv" style={{ '--oi': open }}>{/* --oi: which film is open, so an upright film can be centred on the page */}
-            {projects.map((p, i) => <React.Fragment key={p.no}>
-              {i === mark && mark > 0 && <div className="reel-mark" style={{ '--d': Math.abs(mark - 0.5 - open) }} aria-hidden="true"><span>Our films</span></div>}
-              <Frame p={p} i={i} open={i === open} after={i > open} d={Math.abs(i - open)} playing={i === playing} onOpen={openFilm} remote={catalog?.get(p.slug)?.canStream ? catalog.get(p.slug) : undefined} asking={!!API && !!p.slug && !catalog} />
-            </React.Fragment>)}
+            {projects.map((p, i) => <Frame key={p.no} p={p} i={i} open={i === open} after={i > open} d={Math.abs(i - open)} playing={i === playing} onOpen={openFilm} remote={catalog?.get(p.slug)?.canStream ? catalog.get(p.slug) : undefined} asking={!!API && !!p.slug && !catalog} />)}
           </div>
           {/* phones: the WhatsApp button rides with the pinned deck, so the screen under it is not empty (styles.css, 2026-12-09) */}
           <div className="work-cta pin-cta"><a className="wa-pill" href={wa(WA_MSG.films)} target="_blank" rel="noopener noreferrer" onClick={waLead('films')}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON} /></svg><span>Want a film like this?</span></a></div>

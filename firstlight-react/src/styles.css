@@ -363,13 +363,7 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 .frame{margin-left:-60px;z-index:calc(40 - 2 * var(--d,0));box-shadow:-8px 0 18px -10px rgba(25,26,22,.55),0 18px 36px -20px rgba(25,26,22,.5)}
 .frame:first-child{margin-left:0}
 .frame.open{z-index:50;box-shadow:-12px 0 24px -12px rgba(25,26,22,.6),12px 0 24px -12px rgba(25,26,22,.5),0 24px 40px -22px rgba(25,26,22,.6)}
-/* 2026-12-29 (reviewer): the ads come first, then the other films under an "Our films" mark: a thin labelled strip in the
-   deck. It joins the tuck-under chain like a frame (its box is the label plus the 60px that go under a neighbour) and its
-   z-index is the half-step between its two neighbours' (which is why the frames' steps are 2 apart, above), so the chain's
-   direction holds through it: left of the open film each strip shows its first 44px, right of it its last 44px (--ms) */
-.reel-mark{position:relative;z-index:calc(40 - 2 * var(--d,0));flex:0 0 calc(var(--mark) + 60px);margin-left:-60px;background:var(--ink)}
-.reel-mark span{position:absolute;left:calc(30px + var(--ms,1) * 30px);top:0;bottom:0;width:var(--mark);display:grid;place-items:center;writing-mode:vertical-rl;transform:rotate(180deg);
-  font:600 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--amber);white-space:nowrap;border-inline:1px solid rgba(242,241,236,.12)}
+/* 2026-12-30 (user: "remove this"): the "Our films" strip between the ads and the other films is gone (Work.jsx) */
 .frame .art{position:absolute;inset:0;filter:saturate(.8) brightness(.85);transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .5s}
 .frame.open .art{transform:scale(1.04);filter:none}
 .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 40%,rgba(0,0,0,.74))}
@@ -384,8 +378,7 @@ h1 .tape::before{content:"";position:absolute;inset:4% -2% 2%;background:var(--a
 .frame.playing{cursor:default}.frame.playing::after,.frame.playing .fmeta,.frame.playing .fdur{display:none}.frame.playing .art{filter:none;transform:none;object-fit:cover}
 .frame .fmeta{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(10px);transition:opacity .35s .12s,transform .45s .12s}
 .frame.open .fmeta{opacity:1;transform:none}
-.frame .ftag{align-self:flex-start;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
-.frame .fmeta b{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.5vw,38px);line-height:.95;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame .fmeta b{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:24px;/* 2026-12-30 (user: "title thoda chhota kar do", then "do that 24px"): was clamp(22px,2.5vw,38px) */line-height:.95;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){ /* phones + portrait tablets: a plain stacked list, no scroll-pinning */
   .reel{flex-direction:column;height:auto;gap:12px;border-radius:0;overflow:visible;box-shadow:none}
   .frame,.frame.open{flex:none;width:auto;aspect-ratio:16/9;margin-left:0;z-index:auto;border-radius:14px}
@@ -1804,16 +1797,13 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
   .frame,.frame.open,.frame.tall,.frame.tall.open{flex:none;aspect-ratio:auto;width:auto;height:var(--strip);margin:0;border-radius:0;z-index:auto;box-shadow:inset 0 1px 0 rgba(242,241,236,.14);transition:height .7s cubic-bezier(.3,.75,.2,1)}
   .frame.open{height:var(--openh)}
   .frame.tall.open{height:min(calc(100cqw * 1.1),calc(100svh - 190px - (var(--n,6) - 1) * var(--strip) - var(--marks,0) * 36px))}
-  /* the "Our films" mark: a labelled row between the ads and the other films */
-  .reel-mark{flex:none;height:36px;margin:0;z-index:auto}
-  .reel-mark span{position:static;left:auto;width:auto;height:100%;display:flex;align-items:center;padding-left:16px;writing-mode:horizontal-tb;transform:none;border:0;box-shadow:inset 0 1px 0 rgba(242,241,236,.14)}
   .frame .art{filter:saturate(.8) brightness(.7)}.frame.open .art{filter:none;transform:none}
   .frame video.art{object-position:50% 30%}.frame.open video.art{object-position:50% 50%}
   .frame::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1) 70%)}
   .frame.open::after{background:linear-gradient(180deg,rgba(0,0,0,.05) 45%,rgba(0,0,0,.74))}
   .frame .fside{display:block;writing-mode:horizontal-tb;transform:none;left:16px;top:50%;bottom:auto;translate:0 -50%;font-size:19px}
   .frame .fmeta{opacity:0;transform:translateY(10px);left:16px;right:16px;bottom:12px;gap:8px}.frame.open .fmeta{opacity:1;transform:none}
-  .frame .fmeta b{font-size:26px;line-height:1}
+  .frame .fmeta b{font-size:24px;line-height:1}
   .frame .fwatch{pointer-events:none;min-height:36px}.frame.open .fwatch{pointer-events:auto}
 }
 /* 2026-12-09 (user: "mobile screen what we deliver section se text remove kar do, only mobile"): no film names on the phone deck -
@@ -1880,7 +1870,6 @@ html[data-theme="dark"] .nav-wrap.past{background:rgba(19,19,16,.86);backdrop-fi
 html[data-theme="dark"] .reel{box-shadow:0 30px 60px -28px rgba(0,0,0,.85)}
 html[data-theme="dark"] .frame{box-shadow:-8px 0 18px -10px rgba(0,0,0,.8),0 18px 36px -20px rgba(0,0,0,.7)}
 html[data-theme="dark"] .frame.open{box-shadow:-12px 0 24px -12px rgba(0,0,0,.85),12px 0 24px -12px rgba(0,0,0,.7),0 24px 40px -22px rgba(0,0,0,.8)}
-html[data-theme="dark"] .reel-mark{background:var(--panel-2)}
 /* clients: the globe's lines in paper. The client logos sit straight on the black (user: no white discs behind them): the waiting ones
    are drawn as pale monochrome marks — the tones inverted, so a dark mark turns light and its detail stays — and the lit one is in
    full colour with the amber glow, as on the light page. */

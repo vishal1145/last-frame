@@ -46,7 +46,7 @@ export default function Nav() {
           <div className="nav-actions">
             {/* 2026-12-30 (user: "remove studio only give Ads"): the link reads "Ads"; the tracked cta name stays "ad studio" so the analytics series
                 is unbroken. (It was moved to the nav's centre for a moment the same day; the user asked for it back here.) */}
-            <a className="nav-pill" href={AD_STUDIO_URL} aria-current={onAdStudio ? 'page' : undefined} onClick={() => track('cta_click', { cta: 'ad studio' })}><span>Ads</span></a>
+            <a className="nav-pill" href={AD_STUDIO_URL} aria-current={onAdStudio ? 'page' : undefined} onClick={() => track('cta_click', { cta: 'ad studio' })}><span>Cinematic Ads</span></a>
             <a className="wa-btn" href={wa(WA_MSG.nav)} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" onClick={waLead('nav')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={WA_ICON}/></svg>
               <span>Chat on WhatsApp</span>
