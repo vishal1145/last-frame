@@ -123,7 +123,7 @@ export default function AdStudio() {
   const [attempt, setAttempt] = useState(0) // +1 = ask the server for the stream again (the player's retry)
   const stream = usePlayback(open?.id, attempt)
   // a click on a card opens the film in the lightbox and counts as one film_play (GA and Mixpanel)
-  const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind }) }
+  const play = (film) => { setOpen(film); track('film_play', { film: film.title, kind: film.kind, from: 'ads' }) } // 2026-12-31 (user): from tells the /ads cards from the home deck (Work.jsx: 'work')
   return (
     <>
       <div className="grain" aria-hidden="true"></div>

@@ -9,6 +9,7 @@ import { VX_TOTAL } from '../vortexTiming.js'
 import { createShards } from '../shards.js'
 import { createTunnel } from '../tunnel.js'
 import { createGlass3d } from '../glass3d.js'
+import { track } from '../analytics.js'
 
 // the hero's colours, one palette for the whole section (2026-12-03: black, midnight blue, three pastels, ivory, blue-violet, wine, two
 // emeralds and royal purple were each tried in one afternoon, so the candidates live here side by side; ?bg=name previews one).
@@ -215,6 +216,7 @@ function pathFrom(pts, r = 14) {
 // the hero button: glide down to the film cards (2026-12-05, "slide hokr nhi aa rha hai" — the browser's own anchor jump was instant
 // here), landing with the cards right under the nav. Our own eased scroll, so it works whatever the browser's smooth-scroll setting.
 const slideToFilms = (e) => {
+  track('cta_click', { cta: 'see our films' }) // 2026-12-31 (user): GA + Mixpanel, like the other buttons (cta_click, cta = the button)
   const el = document.getElementById('films'); if (!el) return
   e.preventDefault()
   const from = scrollY, to = Math.max(0, el.getBoundingClientRect().top + scrollY - 80), t0 = performance.now(), dur = Math.min(1400, 700 + Math.abs(to - from) * .5)

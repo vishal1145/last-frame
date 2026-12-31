@@ -4,6 +4,7 @@ import { workShown as fallbackFilms } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
 import { injectVideoLd } from '../seo.js'
 import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
+import { track } from '../analytics.js'
 
 // One film frame. The open frame plays its clip; on touch devices clips play while in view. No native video controls.
 // `remote` = this film's entry on the video server, when the site is built with one and the server can stream it (else undefined);
@@ -136,7 +137,9 @@ export default function Work() {
   const n = projects.length
   const catalog = useCatalog() // null without a video server, or until it answers
   // click plays the film right inside its frame (no popup)
-  const openFilm = (i) => { if (projects[i].clip) setPick(i) }
+  // 2026-12-31 (user): one film_play per click, GA + Mixpanel, the same event and properties as the /ads cards (a tap on a film that
+  // is already playing only pauses / resumes it, handleClick above, and does not count again)
+  const openFilm = (i) => { const p = projects[i]; if (!p.clip) return; setPick(i); track('film_play', { film: p.title, kind: p.kind, from: 'work' }) } // from: work (home deck) / ads (the /ads cards)
   useEffect(() => { setPick(null) }, [scrollOpen]) // scrolling on hands control back to the scroll
   useEffect(() => {
     const pinned = () => matchMedia('(prefers-reduced-motion: no-preference)').matches
