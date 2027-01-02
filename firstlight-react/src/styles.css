@@ -581,7 +581,7 @@ footer.wrapfoot{position:relative}
   flex-wrap:wrap;align-items:center;font-family:var(--body);font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--ink-2)}
 /* the horizon: giant wordmark on the page's bottom edge; the film plays INSIDE the letters (first light through the type).
    An inline SVG draws the word as <text>; the same text is a clipPath on a <foreignObject> that holds the video. */
-.horizon{position:relative;width:100%;margin-top:calc(2 * var(--sec-gap) - 1.27%);aspect-ratio:5.42;overflow:hidden} /* 2026-12-30: 101, so the wordmark did not move when the rule over it went. 2026-12-31 (user, red lines over the footer: "match WhatsApp button to LASTFRAME", then "jitna gap hai utna aur add karo"): the air from the WhatsApp pill down to the letters' tops is two --sec-gap (128; 96 on phones); the letters' tops sit 1.27% of the width under this box's top (font metrics: 14.4px at 1136 wide; a % margin resolves against the width, so it scales with the wordmark) */
+.horizon{position:relative;width:100%;margin-top:calc(2.5 * var(--sec-gap) - 1.27%);aspect-ratio:5.42;overflow:hidden} /* 2027-01-02 (manager, red box icons→letters: "increase some more gap here"): 2 → 2.5 --sec-gap, 160 (120 on phones) */ /* 2026-12-30: 101, so the wordmark did not move when the rule over it went. 2026-12-31 (user, red lines over the footer: "match WhatsApp button to LASTFRAME", then "jitna gap hai utna aur add karo"): the air from the WhatsApp pill down to the letters' tops is two --sec-gap (128; 96 on phones); the letters' tops sit 1.27% of the width under this box's top (font metrics: 14.4px at 1136 wide; a % margin resolves against the width, so it scales with the wordmark) */
 .horizon .giant-wrap{position:absolute;left:0;bottom:-2.7%;width:100%;height:100%} /* baseline flush with the page edge */
 .horizon .giant-svg{display:block;width:100%;height:100%;overflow:visible}
 .horizon .giant-svg text{font-family:var(--disp);font-weight:800;font-size:194px;letter-spacing:4px} /* sized so the wordmark spans the full 1000-unit box, edge to edge of the page margins */
@@ -1545,13 +1545,12 @@ html.js .rv.in .shp{opacity:1;translate:0 0;transition:opacity .7s calc(var(--i)
 html.js .tm-orbit.rv .tm-name span{translate:0 110%;rotate:8deg}
 html.js .tm-orbit.rv.in .tm-name span{translate:0 0;rotate:0deg;transition:translate .8s cubic-bezier(.2,.75,.25,1) calc(.3s + var(--i) * .25s + var(--k) * 35ms),rotate .8s cubic-bezier(.2,.75,.25,1) calc(.3s + var(--i) * .25s + var(--k) * 35ms)}
 .tm-mate:hover .tm-name,.tm-mate:focus-visible .tm-name{color:var(--amber)}
-.tm-role{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#131310;background:var(--amber);padding:5px 10px;border-radius:3px}
 .tm-bio{margin:14px auto 0;font-size:15.5px;line-height:1.55;color:#3D3E37;max-width:30ch}
 html.js .tm-orbit.rv .tm-orb{scale:.4;opacity:0}
 html.js .tm-orbit.rv.in .tm-orb{scale:1;opacity:1;transition:scale 1.1s cubic-bezier(.2,1.4,.3,1) calc(var(--i) * .25s),opacity .6s calc(var(--i) * .25s)}
 html.js .tm-orbit.rv.in .tm-mate:hover .tm-orb{scale:1.07;transition:scale .7s cubic-bezier(.2,.75,.25,1)}
-html.js .tm-orbit.rv .tm-role,html.js .tm-orbit.rv .tm-bio{opacity:0;translate:0 14px}
-html.js .tm-orbit.rv.in .tm-role,html.js .tm-orbit.rv.in .tm-bio{opacity:1;translate:0 0;transition:opacity .7s calc(.8s + var(--i) * .25s),translate .7s calc(.8s + var(--i) * .25s)}
+html.js .tm-orbit.rv .tm-bio{opacity:0;translate:0 14px}
+html.js .tm-orbit.rv.in .tm-bio{opacity:1;translate:0 0;transition:opacity .7s calc(.8s + var(--i) * .25s),translate .7s calc(.8s + var(--i) * .25s)}
 html.js .tm-orbit.rv{opacity:1;transform:none}
 @media(max-width:860px){
   #team{padding-block:56px 72px}.tm-top{margin-bottom:40px}
@@ -1562,7 +1561,7 @@ html.js .tm-orbit.rv{opacity:1;transform:none}
 }
 @media(prefers-reduced-motion:reduce){
   .tm-float,.tm-halo,.tm-ring,.tm-dash,.tm-spark,.tm-num,.tm-wire path{animation:none}
-  html.js .tm-orbit.rv .tm-name span,html.js .tm-orbit.rv .tm-orb,html.js .tm-orbit.rv .tm-role,html.js .tm-orbit.rv .tm-bio{translate:none;rotate:none;scale:1;opacity:1}
+  html.js .tm-orbit.rv .tm-name span,html.js .tm-orbit.rv .tm-orb,html.js .tm-orbit.rv .tm-bio{translate:none;rotate:none;scale:1;opacity:1}
 }
 
 /* crew, more show (2026-12-05 "good, not awesome"): huge outlined words drifting behind, a comet tail on each orbit, a streak of

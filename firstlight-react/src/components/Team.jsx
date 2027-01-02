@@ -80,7 +80,7 @@ export default function Team() {
                   </div>
                 </div>
                 <h3 className="tm-name" aria-label={m.name}>{[...m.name].map((ch, k) => <span key={k} aria-hidden="true" style={{ '--k': k }}>{ch === ' ' ? ' ' : ch}</span>)}</h3>
-                <span className="tm-role">{m.role}</span>
+                {/* 2027-01-02 (user: "remove these red mark section"): the amber role pill is gone; the role still turns round the portrait (ringText) and is in the photo's alt */}
                 <p className="tm-bio">{m.bio}</p>
                 {m.links && <span className="tm-soc">{SOC.filter(([k]) => m.links[k]).map(([k, label, icon]) => <a key={k} className={'s-' + k} href={m.links[k]} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on ${label}`} title={label}>{icon}</a>)}</span>}
               </li>

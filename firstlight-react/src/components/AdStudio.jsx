@@ -62,7 +62,7 @@ function useLoop() {
 }
 
 // One film: poster, loop, progress line and title (2026-12-29: the slate number and the running time were dropped)
-function AdCard({ film, index, onPlay, noun }) {
+function AdCard({ film, index, onPlay, noun, genre }) {
   const { vid, progress, roll, rewind, videoProps } = useLoop()
   // a film in view (and a hovered one) is fetched ahead, so a click plays it at once
   const warm = useCallback(() => { warmPlayback(film.id); warmPlayer() }, [film.id])
@@ -92,6 +92,7 @@ function AdCard({ film, index, onPlay, noun }) {
         {/* 2026-12-30 (user, reference card): the concept tag and the title are small chips under the paragraph, like the "Guides · Blender" chips */}
         <span className="film-chips">
           {concept && <span className="film-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>Concept film</span>}
+          {genre && <span className="film-tag">{genre}</span>}{/* 2027-01-02 (manager: "use movie genre in the pills"): on /movies the film's genre (its admin category) before the title */}
           <span className="film-tag">{film.title}</span>
         </span>
       </button>
@@ -130,8 +131,8 @@ function CategoryGroups({ films, onPlay, noun }) {
     return (
       <React.Fragment key={c}>
         {cats.length > 1 && <h2 className="studio-h">{c}</h2>}
-        {wide.length > 0 && <ul className="studio-grid">{wide.map((f) => <AdCard key={f.slug} film={f} index={n++} onPlay={onPlay} noun={noun} />)}</ul>}
-        {tall.length > 0 && <ul className="studio-grid">{tall.map((f) => <AdCard key={f.slug} film={f} index={n++} onPlay={onPlay} noun={noun} />)}</ul>}
+        {wide.length > 0 && <ul className="studio-grid">{wide.map((f) => <AdCard key={f.slug} film={f} index={n++} onPlay={onPlay} noun={noun} genre={f.cat} />)}</ul>}
+        {tall.length > 0 && <ul className="studio-grid">{tall.map((f) => <AdCard key={f.slug} film={f} index={n++} onPlay={onPlay} noun={noun} genre={f.cat} />)}</ul>}
       </React.Fragment>
     )
   })
