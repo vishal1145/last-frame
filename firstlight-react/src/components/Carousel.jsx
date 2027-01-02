@@ -91,7 +91,7 @@ export default function Carousel({ id, tiles, tiles2, tilt = false, head, sub, s
         <p className="car-head num"><b>{head}</b><span>{sub}</span></p>
       </div>
       {tilt ? <div className="tiltL">{body}</div> : body}
-      <Lightbox item={open} onClose={() => setOpen(null)} />
+      <Lightbox from="carousel" item={open} onClose={() => setOpen(null)} />
     </section>
   )
 }

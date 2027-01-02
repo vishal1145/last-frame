@@ -1233,7 +1233,7 @@ gl_FragColor=vec4(1.-exp(-col*1.35),1.);}`))
         <span ref={el('focus')} className="vf-focus" aria-hidden="true"><i></i><i></i><i></i><i></i><em>AF</em></span>
         <div className="hx-grain" aria-hidden="true"></div>
       </section>
-      <Lightbox item={play} onClose={() => setPlay(null)} />
+      <Lightbox from="hero" item={play} onClose={() => setPlay(null)} />
     </>
   )
 }

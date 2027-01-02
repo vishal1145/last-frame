@@ -144,7 +144,7 @@ export default function AdStudio() {
         <GoPill />
         <Contact />{/* "Got a product? let's make it a film.", with the footer; the same chips as the landing page ("Product ad film" first) */}
       </main>
-      <Lightbox bare item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
+      <Lightbox bare from="ads" item={open && { title: open.title, poster: open.poster, width: open.width, height: open.height, stream }} onClose={() => setOpen(null)} onRetry={() => setAttempt((a) => a + 1)} />
     </>
   )
 }

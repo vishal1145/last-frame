@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { STREAM, useHls } from '../video.js'
+import { useFilmProgress } from '../analytics.js'
 
 // Full-screen player. Rendered into <body> (portal) so transformed ancestors can't trap position:fixed.
 // `item`: { title, sub?, poster?, src?, stream?, width?, height? }: `src` is a video file; `stream` the address of a film's
@@ -15,7 +16,8 @@ import { STREAM, useHls } from '../video.js'
 const PlayGlyph = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12-7.5z" /></svg>
 const canFullscreen = typeof document !== 'undefined' && !!document.fullscreenEnabled
 
-export default function Lightbox({ item, onClose, onRetry, bare = false }) {
+// `from`: where this player was opened (ads, hero, carousel, services), on the film-watching events (analytics.js useFilmProgress)
+export default function Lightbox({ item, onClose, onRetry, bare = false, from = 'player' }) {
   const vid = useRef(null), box = useRef(null)
   const [failed, setFailed] = useState(null) // 'network' (too slow, offline, blocked) or 'media' (this browser cannot play it)
   const [doing, setDoing] = useState('loading') // what the film is doing: loading | playing | paused
@@ -23,6 +25,7 @@ export default function Lightbox({ item, onClose, onRetry, bare = false }) {
   useEffect(() => { setFailed(null); setDoing('loading') }, [item?.stream, item?.src]) // the next film, or a retry, gets a fresh try
   const stream = STREAM && !failed ? item?.stream || null : null
   useHls(vid, STREAM === 'js' ? stream : null, onFail)
+  useFilmProgress(vid, item ? item.title : null, from) // 2027-01-02: how far each film is watched, and where it is left
   useEffect(() => {
     if (!item) return
     const onKey = (e) => { if (e.key === 'Escape') onClose() }

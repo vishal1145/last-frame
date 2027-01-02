@@ -4,7 +4,7 @@ import { workShown as fallbackFilms } from '../data.js'
 import { API, useCatalog, useWorkFilms, startPlayback } from '../api.js'
 import { injectVideoLd } from '../seo.js'
 import { STREAM } from '../video.js' // how this browser plays a stream ('js' / 'native'); null = it cannot, so the film plays as its single file
-import { track } from '../analytics.js'
+import { track, useFilmProgress } from '../analytics.js'
 
 // One film frame. The open frame plays its clip; on touch devices clips play while in view. No native video controls.
 // `remote` = this film's entry on the video server, when the site is built with one and the server can stream it (else undefined);
@@ -51,6 +51,9 @@ function Frame({ p, i, open, after, d, playing, onOpen, remote, asking }) {
   // while the server is being asked (a moment), the loop keeps showing
   const how = !playing ? 'clip' : wantStream ? (stream ? STREAM : 'clip') : f.full ? 'mp4' : 'clip'
   const src = how === 'clip' ? f.clip : how === 'native' ? stream : how === 'mp4' ? f.full : undefined // 'js': hls.js sets it
+  // 2027-01-02 (user: "kitna video dekha, kahan chhoda"): film_progress / film_stop for the clicked film only — never the muted loop,
+  // nor the moment the clip still shows while the server is asked for the stream (analytics.js useFilmProgress)
+  useFilmProgress(vid, playing && how !== 'clip' ? p.title : null, 'work')
   // 2026-12-29 (reviewer: "load only the first film's video at start, each other when it comes into view"): the pinned deck sits
   // right under the hero, so the old 600px "near" test pulled every film's clip at once (~15 MB). Fetch a film's clip only when
   // it is the open one (it plays its loop) or it is being streamed on a click; the rest show just their poster until opened.

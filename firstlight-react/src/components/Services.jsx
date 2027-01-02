@@ -61,7 +61,7 @@ export default function Services() {
           </ol>
         </div>
       </div>
-      <Lightbox item={film} onClose={() => setFilm(null)} />
+      <Lightbox from="services" item={film} onClose={() => setFilm(null)} />
     </section>
   )
 }
