@@ -91,7 +91,7 @@ export const useFilmProgress = (ref, film, from) => {
 // at 90 % of the page, so this is what shows how far down people get. Register `section` as an event-scoped custom
 // dimension in GA (Admin → Custom definitions) to break the event down per section in the reports; Mixpanel breaks it down
 // by the property as it is. Called once per page: App.jsx (the landing page) and AdStudio.jsx.
-const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', team: 'team', 'wrap-sec': 'contact', legal: 'legal', screening: 'ad films' }
+const SECTION_NAMES = { call: 'hero', work: 'work', craft: 'clients', team: 'team', 'wrap-sec': 'contact', legal: 'legal', screening: 'ad films', movies: 'movies' }
 export const watchSections = () => {
   if (!(GA_ON || MP_ON) || typeof IntersectionObserver === 'undefined') return () => {}
   const seen = new Set()

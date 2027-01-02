@@ -78,7 +78,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;paddi
 .wa-btn:focus-visible{outline:3px solid var(--amber-deep);outline-offset:3px}
 @media(max-width:520px){.wa-btn{padding:10px 14px 10px 12px}.wa-btn span{display:none}}
 /* right side of the nav: the Ad Studio button next to the WhatsApp button */
-.nav-actions{display:flex;align-items:center;gap:12px}
+.nav-actions{display:flex;align-items:center;gap:20px} /* 2027-01-02 (user: "add little more gap in these buttons"): 12 → 20px between Movies, Cinematic Ads and WhatsApp; phone gaps below unchanged */
 /* text colour of the nav: paper over the hero film and the dark glass, ink once the nav is paper
    (hero-motion.css sets it to ink over a light hero too, next to the rules that swap the logo) */
 .nav-wrap{--nav-fg:var(--paper)}
@@ -1771,7 +1771,7 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
    .cred-cols is display:contents, so its two columns are grid items of .cred themselves. */
 .cred{display:grid;grid-template-columns:6fr 3fr 3fr;gap:34px 32px;align-items:start}
 .cred-cols{display:contents}
-.cred-contact-col{justify-self:end} /* the last column hugs the rail's right edge, so the footer ends where the wordmark ends (no loose space on the right) */
+.cred-contact-col{justify-self:start} /* 2027-01-02 (user: "6 3 3 stays, contact should START at its line"): the contact column begins at its own grid line, like the links column, instead of hugging the right rail */
 .cred-links,.cred-contact-col{display:flex;flex-direction:column;align-items:flex-start;gap:0} /* 2026-12-29 (user, "itna gap kyu"): the rows sit close; each item's own 5px padding is the only spacing */
 .cred-links{padding-block:0}
 .cred-contact-col{font-family:var(--body)}
@@ -1786,7 +1786,7 @@ html.js .tm-orbit.rv.in .tm-soc{opacity:1;translate:0 0;transition:opacity .7s c
    scrolling are untouched. */
 #root{overflow-x:clip}
 @media(max-width:800px){.cred{grid-template-columns:1fr 1fr}.cred-lead{grid-column:1/-1}} /* tablet: logo block on top, the two columns side by side */
-@media(max-width:560px){.cred{grid-template-columns:1fr;gap:26px}.cred-contact-col{justify-self:start}} /* phone: everything in one column, flush left */
+@media(max-width:560px){.cred{grid-template-columns:1fr;gap:26px}} /* phone: everything in one column, flush left */
 /* 2026-12-09 (user, on a phone: Contact / Terms on one row, Privacy alone on the next): on phones the footer links stack in one tidy column */
 @media(max-width:600px){.cred-row{flex-direction:column;align-items:flex-start;align-self:flex-start;gap:4px;width:100%}.cred-row a:hover{padding-left:0}.cred-row a:hover::before{opacity:0}}
 /* 2026-12-09 (user: "saare whatsapp button ka same color ho, na ki alag alag"): the four WhatsApp buttons (nav, hero, under the films, contact)

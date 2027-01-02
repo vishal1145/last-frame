@@ -18,8 +18,8 @@ const DIST = resolve('dist')
 const PORT = 5099
 const CHROME = process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/google-chrome'
 // route -> file in dist (Cloudflare serves the extensionless URLs this way in production)
-const ROUTES = { '/': 'index.html', '/ads': 'ads.html', '/terms': 'terms.html', '/privacy': 'privacy.html' }
-const WAIT_FOR = { '/': '#work', '/ads': '#screening' }
+const ROUTES = { '/': 'index.html', '/ads': 'ads.html', '/movies': 'movies.html', '/terms': 'terms.html', '/privacy': 'privacy.html' }
+const WAIT_FOR = { '/': '#work', '/ads': '#screening', '/movies': '#movies' }
 
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
